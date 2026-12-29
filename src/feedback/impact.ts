@@ -1,11 +1,12 @@
 import * as T from 'three'
 import { texture } from '../world/surfaces'
 import type { Impact } from '../weapons/pulse'
-import type { Part } from '../world/campus'
+import type { Part, Substance } from '../world/campus'
 
 const jitter = () => Math.random() - .5
 const additive = { transparent: true, blending: T.AdditiveBlending, depthWrite: false }
 const sparks = { glass: 0x69ebff, metal: 0xff8a28, stone: 0xffddac }
+const whiteSpark = new T.Color(0xffffff).multiplyScalar(1.7)
 const forward = new T.Vector3(0,0,1)
 const up = new T.Vector3(0,1,0)
 
@@ -38,6 +39,86 @@ function radialCracks() {
     new T.LineBasicMaterial({ ...additive, color: 0x9effff }))
 }
 
+// The cannon can fire four times within a dust cloud's 0.85 s lifetime.
+const dustLife = .85
+const sparkDecay = 1.9
+
+class ImpactTrail {
+  readonly group = new T.Group()
+  private streaks = new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(additive),110)
+  private speeds = Array.from({length:this.streaks.instanceMatrix.count},()=>new T.Vector3())
+  private offsets = new T.BufferAttribute(new Float32Array(18*3),3)
+  private cloud: T.Points<T.BufferGeometry,T.PointsMaterial>
+  private axis = new T.Vector3()
+  private particle = new T.Object3D()
+  private tint = new T.Color()
+  private size = 1
+  private age = 0
+
+  constructor(glow: T.Texture) {
+    const geometry = new T.BufferGeometry().setAttribute('position',this.offsets)
+    this.cloud = new T.Points(geometry, new T.PointsMaterial({
+      map:glow, transparent:true, depthWrite:false,
+    }))
+    this.cloud.frustumCulled = this.streaks.frustumCulled = false
+    this.streaks.setColorAt(0,this.tint)
+    this.group.add(this.streaks,this.cloud)
+    this.group.visible = false
+  }
+
+  emit(center: T.Vector3, normal: T.Vector3, material: Substance, size: number) {
+    this.age = 0
+    this.size = size
+    this.group.position.copy(center)
+    this.group.visible = true
+    this.streaks.count = material === 'metal' ? this.speeds.length : 72
+    this.tint.setHex(sparks[material]).multiplyScalar(1.7)
+    for (let i=0;i<this.streaks.count;i++) {
+      const speed = this.speeds[i]!
+      speed.set(jitter(),jitter(),jitter()).normalize()
+      speed.addScaledVector(normal,.85).multiplyScalar((.45+Math.random())*size*5)
+      speed.y += material === 'stone' ? 3 : 1
+      this.streaks.setColorAt(i, i%3===0 ? whiteSpark : this.tint)
+    }
+    if (this.streaks.instanceColor) this.streaks.instanceColor.needsUpdate = true
+    this.cloud.visible = material !== 'glass'
+    if (!this.cloud.visible) return
+    this.cloud.material.color.setHex(material === 'stone' ? 0xe4caae : 0x9eacb6)
+    for (let i=0;i<this.offsets.count;i++) {
+      this.axis.set(jitter(),jitter()+.16,jitter()).addScaledVector(normal,.38)
+      this.offsets.setXYZ(i,this.axis.x,this.axis.y,this.axis.z)
+    }
+    this.offsets.needsUpdate = true
+  }
+
+  update(dt: number) {
+    if (!this.group.visible) return
+    const t = this.age += dt
+    this.streaks.visible = t * sparkDecay < 1
+    this.group.visible = this.streaks.visible || (this.cloud.visible && t < dustLife)
+    if (this.cloud.visible) {
+      this.cloud.scale.setScalar(Math.sqrt(t)*1.59*this.size)
+      this.cloud.material.size = (.72+3.6*t)*this.size
+      this.cloud.material.opacity = Math.max(0,1-t/dustLife)*.56
+    }
+    if (!this.streaks.visible) return
+    for (let i=0;i<this.streaks.count;i++) {
+      const speed = this.speeds[i]!
+      const life = Math.max(0,1-t*(sparkDecay+(i%7)*.34))
+      const p = this.particle
+      p.position.copy(speed).multiplyScalar(t)
+      p.position.y -= 6*t*t
+      this.axis.copy(speed)
+      this.axis.y -= 12*t
+      p.quaternion.setFromUnitVectors(up,this.axis.normalize())
+      p.scale.set(.018,(.12+.082*(i%6))*life,.018).multiplyScalar(this.size*life)
+      p.updateMatrix()
+      this.streaks.setMatrixAt(i,p.matrix)
+    }
+    this.streaks.instanceMatrix.needsUpdate = true
+  }
+}
+
 export class ImpactFX {
   private group = new T.Group()
   private repaired = new T.InstancedMesh(new T.BoxGeometry(),
@@ -51,26 +132,18 @@ export class ImpactFX {
   private rings = [0x7cfaff,0xffffff].map(color =>
     new T.Mesh(new T.RingGeometry(.963,1,72),new T.MeshBasicMaterial({ ...additive, color, side:T.DoubleSide })))
   private cracks = radialCracks()
-  private streaks = new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(additive),110)
-  private speeds = Array.from({length:this.streaks.instanceMatrix.count},()=>new T.Vector3())
-  private clouds = Array.from({length:18},()=>({
-    velocity: new T.Vector3(),
-    puff: new T.Sprite(new T.SpriteMaterial({ map:this.glow, transparent:true, depthWrite:false })),
-  }))
-  private axis = new T.Vector3()
+  private trails = Array.from({length:4},()=>new ImpactTrail(this.glow))
+  private nextTrail = 0
   private particle = new T.Object3D()
   private center = new T.Vector3()
-  private tint = new T.Color()
   private size = 1
   private age = 2
   private reduced = false
 
   constructor(scene: T.Scene) {
-    this.streaks.frustumCulled = false
     this.repaired.frustumCulled = false
-    this.streaks.setColorAt(0,this.tint)
-    this.group.add(...this.bolts,...this.rings,this.cracks,this.streaks,this.flash,this.muzzle)
-    for (const {puff} of this.clouds) this.group.add(puff)
+    this.group.add(...this.bolts,...this.rings,this.cracks,this.flash,this.muzzle)
+    for (const trail of this.trails) scene.add(trail.group)
     // Keep the light count stable so firing does not recompile the whole scene.
     scene.add(this.group, this.light, this.repaired)
     this.clear()
@@ -106,6 +179,7 @@ export class ImpactFX {
       bolt.scale.z = start.distanceTo(point)
     }
     for(const ring of this.rings) {
+      ring.visible = !!part
       ring.position.copy(this.center)
       ring.quaternion.setFromUnitVectors(forward,normal)
     }
@@ -113,19 +187,9 @@ export class ImpactFX {
     this.cracks.visible = material === 'glass'
     this.cracks.position.copy(this.center)
     this.cracks.quaternion.copy(this.rings[0]!.quaternion)
-    this.streaks.count = material ? material === 'metal' ? this.speeds.length : 72 : 0
-    for(let i=0;i<this.streaks.count;i++) {
-      const speed = this.speeds[i]!
-      speed.set(jitter(),jitter(),jitter()).normalize()
-      speed.addScaledVector(normal,.85).multiplyScalar((.45+Math.random())*this.size*5)
-      speed.y += material === 'stone' ? 3 : 1
-      this.streaks.setColorAt(i,this.tint.setHex(i%3===0 ? 0xffffff : sparks[material!]).multiplyScalar(1.7))
-    }
-    if (this.streaks.instanceColor) this.streaks.instanceColor.needsUpdate = true
-    for (const {puff,velocity} of this.clouds) {
-      puff.visible = material === 'stone' || material === 'metal'
-      puff.material.color.setHex(material === 'stone' ? 0xe4caae : 0x9eacb6)
-      velocity.set(jitter(),jitter()+.16,jitter()).addScaledVector(normal,.38).multiplyScalar(this.size*3)
+    if (material) {
+      this.trails[this.nextTrail]!.emit(this.center, normal, material, this.size)
+      this.nextTrail = (this.nextTrail + 1) % this.trails.length
     }
     this.flash.visible = !!part && !reduced
     this.update(0)
@@ -139,13 +203,18 @@ export class ImpactFX {
   }
 
   update(dt: number) {
+    for (const trail of this.trails) trail.update(dt)
     if (this.repaired.visible) {
       this.repaired.material.opacity -= dt*2.6
       if (this.repaired.material.opacity <= 0) this.repaired.visible = false
     }
     if(!this.group.visible) return
     const t = this.age += dt
-    if(t > .85) return this.clear()
+    if (t > .33) {
+      this.group.visible = false
+      this.light.intensity = 0
+      return
+    }
     const duration = this.reduced ? .09 : .18
     const pulse = Math.max(0,1-t/duration)
     const size = this.size
@@ -161,35 +230,15 @@ export class ImpactFX {
     this.flash.material.opacity = pulse
     this.light.intensity = this.flash.visible ? 46*pulse : 0
     this.rings.forEach((ring,i) => {
-      ring.visible = this.streaks.count > 0 && t < .33
       ring.scale.setScalar(size*(.17+Math.sqrt(t*4)*(1.33-i*.46)))
       ring.material.opacity = Math.max(0,1-t*3) * (this.reduced ? .32 : 1)
     })
     this.cracks.scale.setScalar(size*(.42+t*3.6))
     this.cracks.material.opacity = Math.max(0,1-t*4)
-    for (let i=0;i<this.streaks.count;i++) {
-      const speed=this.speeds[i]!
-      const life=Math.max(0,1-t*(1.9+(i%7)*.34))
-      const p = this.particle
-      p.position.copy(this.center).addScaledVector(speed,t)
-      p.position.y -= 6*t*t
-      this.axis.copy(speed)
-      this.axis.y -= 12*t
-      p.quaternion.setFromUnitVectors(up,this.axis.normalize())
-      p.scale.set(.018,(.12+.082*(i%6))*life,.018).multiplyScalar(size*life)
-      p.updateMatrix()
-      this.streaks.setMatrixAt(i,p.matrix)
-    }
-    this.streaks.instanceMatrix.needsUpdate = true
-    for (const {puff, velocity} of this.clouds) {
-      if (!puff.visible) continue
-      puff.position.copy(this.center).addScaledVector(velocity,Math.sqrt(t)*.53)
-      puff.scale.setScalar((.4+2*t)*size)
-      puff.material.opacity = (1-t/.85)*.56
-    }
   }
 
   clear() {
+    for (const trail of this.trails) trail.group.visible = false
     this.repaired.visible = false
     this.group.visible = false
     this.light.intensity = 0

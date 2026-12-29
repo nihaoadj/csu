@@ -201,7 +201,7 @@ export function disposeScene(scene: T.Scene) {
   const materials = new Set<T.Material>()
   const geometries = new Set<T.BufferGeometry>()
   scene.traverse(node => {
-    if (!(node instanceof T.Mesh || node instanceof T.Sprite || node instanceof T.Line)) return
+    if (!(node instanceof T.Mesh || node instanceof T.Sprite || node instanceof T.Line || node instanceof T.Points)) return
     if (node instanceof T.InstancedMesh) node.dispose()
     geometries.add(node.geometry)
     for(const m of [node.material].flat()) materials.add(m)
