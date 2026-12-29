@@ -17,6 +17,10 @@ export class CameraRig {
   constructor(readonly camera: PerspectiveCamera) {}
 
   toggle() { this.third = !this.third }
+  reset() {
+    this.third = true
+    this.reach = 1
+  }
 
   update(world: RAPIER.World, eye: Vector3, dir: Vector3, dt: number) {
     const { camera, right, ray, offset, muzzle } = this

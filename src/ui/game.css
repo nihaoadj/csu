@@ -99,3 +99,37 @@ body:not([data-phase=ready],[data-phase=playing]) :is(footer,#hud,.tools),
 #view-label { position: absolute; display: flex; gap: 7px; align-items: center; top: calc(var(--edge) + 78px); left: var(--edge); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-shadow: 0 1px 2px #122136; padding: 5px 10px; background: #10223999; border-radius: 3px }
 #view-label svg { stroke-width: 1.9; stroke: currentColor; fill: none; width: 17px }
 @media (max-width:960px) { #view-label { top: calc(var(--edge) + 59px) } }
+
+#damage,#weapon { position: absolute; bottom: var(--edge); background: var(--glass); clip-path: var(--cut); font-size: 12px }
+#damage { display: flex; align-items: center; left: var(--edge); padding: 8px 21px 8px 12px; gap: 12px; color: #d6e5f0; font-weight: 600 }
+#damage svg { width: 35px; fill: var(--orange) }
+#count { font-size: 24px; font-variant-numeric: tabular-nums; color: white; line-height: 1.1; margin-right: 4px }
+#count::before { content: ""; display: block }
+#total { font: bold 13px "Segoe UI",sans-serif; color: #c0cdda }
+#weapon { right: var(--edge); padding: 6px 17px 12px; border-right: 3px solid var(--orange) }
+.gun { display: flex; align-items: center; gap: 14px; height: 44px }
+.gun svg { width: 95px }
+.gun b { font-size: 16px; letter-spacing: .075em }
+.gun strong { color: #8af7ff; font: bold 28px Arial }
+.charge { height: 5px; background: #071f31; mask-image: repeating-linear-gradient(110deg, black 0 15px,transparent 15px 17px) }
+.charge i { display: block; height: 100%; background: #50e4ff; transform-origin: left }
+#notice { position: absolute; left: 50%; top: calc(50% + 41px); translate: -50%; font-size: 14px; font-weight: bold; color: #fff; text-shadow: 1px 1px 3px #061c2e; opacity: 0; padding: 4px 13px; background: #0c2039c9; border-left: 3px solid var(--material); clip-path: var(--cut) }
+#reticle.hit i { background: var(--material); rotate: calc(45deg + var(--angle, 0deg)); height: 10px }
+#reticle :nth-child(2) { --angle:90deg }
+#reticle :nth-child(3) { --angle:180deg }
+#reticle :nth-child(4) { --angle:270deg }
+@media(max-width:980px) {
+  #weapon,#damage { bottom: 48px; transform: scale(.82) }
+  #weapon { transform-origin: bottom right }
+  #damage { transform-origin: bottom left }
+}
+@media(max-width:580px) {
+  #damage,#weapon { bottom: 42px; transform: scale(.72) }
+  .gun svg { width: 70px }
+}
+@media(max-width:390px) {
+  #weapon,#damage { transform: scale(.65) }
+}
+
+.credit { position: fixed; bottom: 4px; right: var(--edge); text-shadow: 0 1px 3px #14283e; font-size: 11px; color: #fff; text-decoration: none; z-index: 2 }
+@media(max-width:980px) { .credit { bottom: 29px; font-size: 10px } }

@@ -143,6 +143,10 @@ export function armor() {
   held.scale.setScalar(.87)
   return {
     root, first, eyeCamera,
+    emissionPoint(camera: T.PerspectiveCamera) {
+      const tip = new T.Vector3(0,.01,-.835)
+      return root.visible ? gun.localToWorld(tip) : camera.localToWorld(held.localToWorld(tip))
+    },
     pose(yaw: number, pitch: number, stride: number, aspect: number, kick: number) {
       root.rotation.y = yaw
       head.rotation.x = pitch * .62

@@ -1,0 +1,82 @@
+import type { Impact } from '../weapons/pulse'
+import type { Substance } from '../world/campus'
+
+type Timbres = Record<Substance, { filter: number; pitch: number; decay: number; chips: number }>
+
+export class ImpactAudio {
+  private playing = new Set<AudioScheduledSourceNode>()
+  private noise?: AudioBuffer
+  private bus?: GainNode
+
+  constructor(private sounds: Timbres) {}
+
+  play(ctx: AudioContext | undefined, volume: number, hit: Impact | 'reset') {
+    if (!ctx || !volume || ctx.state !== 'running') return
+    if (!this.bus) {
+      this.bus = ctx.createGain()
+      const limit = ctx.createDynamicsCompressor()
+      limit.threshold.value = -10
+      this.bus.connect(limit).connect(ctx.destination)
+      this.noise = ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate)
+      const data = this.noise.getChannelData(0)
+      for(let i=0;i<data.length;i++) data[i] = Math.random()*2-1
+    }
+    const { bus, noise } = this
+    bus.gain.value = volume
+    const now = ctx.currentTime
+    const burst = (hz: number, gain: number, delay: number, length: number, end?: number) => {
+      if (this.playing.size >= 48) return
+      const start = now + delay
+      const envelope = ctx.createGain()
+      envelope.gain.setValueAtTime(0,start)
+      envelope.gain.linearRampToValueAtTime(gain,start+.004)
+      envelope.gain.exponentialRampToValueAtTime(.0001,start+length)
+      envelope.connect(bus)
+      let source: AudioScheduledSourceNode
+      if (end) {
+        const tone = ctx.createOscillator()
+        tone.frequency.setValueAtTime(hz,start)
+        tone.frequency.exponentialRampToValueAtTime(end,start+length*.7)
+        tone.connect(envelope)
+        source = tone
+      } else {
+        const crack = ctx.createBufferSource()
+        crack.buffer = noise!
+        const filter = ctx.createBiquadFilter()
+        filter.type = 'bandpass'
+        filter.frequency.value = hz
+        filter.Q.value = .65
+        crack.connect(filter).connect(envelope)
+        source = crack
+      }
+      this.playing.add(source)
+      source.onended = () => {
+        this.playing.delete(source)
+        source.disconnect()
+        envelope.disconnect()
+      }
+      source.start(start)
+      source.stop(start+length)
+    }
+
+    if (hit === 'reset') return burst(420,.24,0,.16,1170)
+    burst(174,.77,0,.29,35)
+    burst(1720,.21,0,.148,86)
+    burst(3500,.34,0,.105)
+    if (!hit.part) return
+    const spec = this.sounds[hit.part.material]
+    const gain = 1 / (1 + hit.distance*.018)
+    const delay = .018 + Math.min(.085,hit.distance*.0015)
+    burst(spec.filter,gain,delay,spec.decay)
+    burst(spec.pitch,.25*gain,delay,spec.decay,spec.pitch*.86)
+    for (let i = 0; i < spec.chips; i++) {
+      const p = spec.pitch*(1+Math.random()*2.6)
+      burst(p,gain*.17,delay+.018+Math.random()*spec.decay*.66,.17,p*.68)
+    }
+  }
+
+  stop() {
+    for (const source of this.playing) source.stop()
+    this.playing.clear()
+  }
+}

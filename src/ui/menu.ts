@@ -38,6 +38,7 @@ export function show(phase: Phase) {
   document.body.dataset.phase = phase
   message()
   document.querySelector('#title')!.textContent = phase === 'paused' ? '已暂停' : '游戏设置'
+  reset.textContent = '复原场景'
   enter.querySelector('span')!.textContent = phase === 'paused' ? '继续游戏'
     : phase === 'settings' ? '返回' : '开始破坏'
 }

@@ -64,9 +64,15 @@ export async function loadCampus() {
   const group = new T.Group()
   const slots = new Map<string, { batch: T.InstancedMesh; index: number; pose: T.Matrix4 }>()
   const materials = facadeMaterials()
+  const batches = new Map<string, {id: string; mesh: T.Mesh}[]>()
+  for (const part of parts.values()) {
+    const batch = batches.get(part.finish)
+    if (batch) batch.push(part)
+    else batches.set(part.finish,[part])
+  }
   for (const [finish, material] of Object.entries(materials)) {
-    const entries = [...parts.values()].filter(p => p.finish === finish)
-    if (!entries.length) continue
+    const entries = batches.get(finish)
+    if (!entries) continue
     const geo = entries[0]!.mesh.geometry
     // Blender's cube atlas packs six faces. Map each front face to a full panel.
     const xyz = geo.getAttribute('position')

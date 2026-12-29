@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { grounds, bicycles } from './grounds'
 import type { Physics } from '../physics/world'
 import type { Vec3 as Point } from './campus'
 import { randomSequence, texture } from './surfaces'
@@ -9,7 +10,7 @@ function daylight(scene: T.Scene) {
     vertexShader: `varying vec3 pos;
       void main(){
         pos = position - cameraPosition;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
+        gl_Position = (projectionMatrix * modelViewMatrix * vec4(position,1.)).xyww;
       }`,
     fragmentShader: `varying vec3 pos;
       float hash(vec2 p){return fract(sin(dot(p,vec2(43.38,91.7)))*16232.31);}
@@ -33,12 +34,12 @@ function daylight(scene: T.Scene) {
       }`,
   }))
   sky.renderOrder = -20
-  scene.fog = new T.FogExp2(0xc8e8ff, .0056)
+  scene.fog = new T.FogExp2(0xc8e8ff, .0042)
   const sun = new T.DirectionalLight(0xffebcc, 2.6)
-  sun.position.set(-46, 58, 48)
+  sun.position.set(-75, 98, 83)
   sun.castShadow = true
   sun.shadow.mapSize.set(2048, 2048)
-  Object.assign(sun.shadow.camera, { left: -66, right: 66, top: 56, bottom: -56, near: .5, far: 185 })
+  Object.assign(sun.shadow.camera, { left: -106, right: 106, top: 88, bottom: -88, near: .5, far: 295 })
   sun.shadow.normalBias = .035
   sun.shadow.bias = -.0002
   scene.add(sky, sun, new T.HemisphereLight(0xd3e6ff, 0xffe1c4, 1.74))
@@ -66,23 +67,21 @@ function paving() {
     c.putImageData(pixels, 0, 0)
   })
   map.wrapS = map.wrapT = T.RepeatWrapping
-  map.repeat.set(12, 10)
+  map.repeat.set(28, 25)
   return map
 }
 
 export function plaza(scene: T.Scene, physics: Physics) {
   daylight(scene)
   const random = randomSequence(731)
-  const ground = new T.Mesh(new T.PlaneGeometry(148, 120),
+  const ground = new T.Mesh(new T.PlaneGeometry(356,320),
     new T.MeshStandardMaterial({ map: paving() }))
   ground.rotation.x = -Math.PI / 2
   ground.position.z = 10
   ground.receiveShadow = true
   scene.add(ground)
-  const water = new T.Mesh(new T.PlaneGeometry(490, 470), new T.MeshPhongMaterial({ color: 0x57bbcd }))
-  water.position.y = -.15
-  water.rotation.x = -Math.PI / 2
-  scene.add(water)
+  grounds(scene,physics)
+  bicycles(scene)
 
   const batches = new Map<T.BufferGeometry, { matrix: T.Matrix4; color: number }[]>()
   const cube = new T.BoxGeometry()
@@ -151,22 +150,38 @@ export function plaza(scene: T.Scene, physics: Physics) {
     for (let j=-2;j<=2;j++) putBox([x,.49,z+j*.14],[3.35,.075,.12],0xb57136)
     physics.box([x,.25,z],[3.35,.52,.72])
   }
-  for (const x of [-54,-39,-26,9,24,42,57]) {
-    bed(x,16,6,4, 6.3+random()*3.1)
-    bench(x,18.65)
-    lamp(x+4,17)
+  for (const [x,z] of [[-59,28],[-48,26],[-36,33],[19,13],[36,10],[51,2],[67,-4]] as const) {
+    bed(x,z,5,4,6.6+random()*2.3)
+    bench(x,z+2.7)
+    lamp(x+3.8,z)
   }
-  for (const x of [-34,12]) for (const z of [30,46,62]) {
-    bed(x,z,13,11,8.3+random()*2.9)
-    lamp(x + (x>0?-7.8:7.8), z)
+  const drum = new T.CylinderGeometry(1,1,1,44)
+  for (const [y,r,h,tint] of [[.29,5.4,.58,0xb96842],[.63,5.55,.14,0xece0ca],[.73,5.2,.1,0x94a649]] as const) {
+    place(drum,[0,y,29.7],[r,h,r],tint)
   }
-  for (const x of [-64,64]) for (let z=-43; z<=63; z+=12) bed(x,z,8,10,7+random()*5)
-  for (const z of [-37,60]) for (let x=-54; x<62; x+=14) bed(x,z,10,6,7+random()*5)
-  for (const x of [-24,-7,2]) putBox([x,.001,31],[.46,.002,58],0x777b7a)
-  for (const z of [11,21,36,50]) putBox([0,.002,z],[143,.002,.32],0x888683)
+  for (let j=0;j<2;j++) tree(-1.6+j*3,29.7,10.2+j)
+  for (let j=0;j<6;j++) {
+    const a=j*Math.PI/6
+    physics.box([0,.35,29.7],[10.4,.7,2.72]).setRotation(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),a))
+  }
+  for(const z of [14,19]) physics.box([-37.8,.48,z],[12,.96,1.8])
+  physics.box([-1.2,.48,15.5],[1.85,.96,14.7])
+  for (const x of [-114,-102,-90,-78,-66,-50,-36,-9,1]) {
+    if(x !== -36) lamp(x,46.5)
+    bed(x,50,4.3,4.3,6.1+random()*3.65)
+  }
+  for(const z of [62,77,93,109]) {
+    for(const x of [-120,-5,28]) bed(x,z,4.5,5,7.3+random()*2.5)
+    for(const x of [8.5,20]) bed(x,z-2,2.5,3,6.3+random()*2)
+  }
+  for(const x of [-122,-98,-79,-55,-29,-9,15,34,62]) bed(x,131,12,7,10)
+  for(const z of [-71,-55,-39,-22,-9,10,26]) bed(-95,z,7,9,8.5)
+  for(const x of [-68,-57,-41,-33,-28,16,27,38,50,61]) bed(x,-79,6,6,6.8+random()*4)
+  for (const x of [-28.5,-3,5.4]) putBox([x,.001,18],[.40,.002,35],0x817f7a)
+  for (const z of [10,24,35]) putBox([-13,.002,z],[59,.002,.29],0x878684)
   for(let i=0;i<52;i++) {
     const a=i*2.4, h=12+random()*23
-    place(hill,[Math.sin(a)*158,-4,Math.cos(a)*158],[36,h,32],0x4e8791)
+    place(hill,[Math.sin(a)*229,-4,Math.cos(a)*229],[36,h,32],0x4e8791)
   }
   const tint = new T.Color()
   for (const [geo, instances] of batches) {
@@ -182,7 +197,7 @@ export function disposeScene(scene: T.Scene) {
   const materials = new Set<T.Material>()
   const geometries = new Set<T.BufferGeometry>()
   scene.traverse(node => {
-    if (!(node instanceof T.Mesh)) return
+    if (!(node instanceof T.Mesh || node instanceof T.Sprite || node instanceof T.Line)) return
     if (node instanceof T.InstancedMesh) node.dispose()
     geometries.add(node.geometry)
     for(const m of [node.material].flat()) materials.add(m)

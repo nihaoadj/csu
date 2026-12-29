@@ -2,9 +2,9 @@ import RAPIER from '@dimforge/rapier3d-compat'
 import { MathUtils, Vector3 } from 'three'
 import { PLAYER } from '../physics/world'
 
-const spawn = new Vector3(-17.5, .91, 47.4)
-const yaw = -.256
-const pitch = .182
+const spawn = new Vector3(-29.6, .91, 58.1)
+const yaw = -.323
+const pitch = .146
 
 export class Player {
   readonly position = spawn.clone()
@@ -45,8 +45,8 @@ export class Player {
     motion.copy(controller.computedMovement())
     if (controller.computedGrounded()) this.falling = 0
     position.add(motion)
-    position.x = MathUtils.clamp(position.x, -72, 72)
-    position.z = MathUtils.clamp(position.z, -48, 68)
+    position.x = MathUtils.clamp(position.x, -132, 137)
+    position.z = MathUtils.clamp(position.z, -83, 123)
     this.body.setNextKinematicTranslation(position)
     const distance = Math.hypot(motion.x, motion.z)
     this.stride += distance * 2.25

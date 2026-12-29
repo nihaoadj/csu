@@ -10,6 +10,7 @@
 <body data-phase="loading">
   <canvas id="world" aria-label="中南大学潇湘校区三维场景"></canvas>
   <div class="shade"></div>
+  <a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
   <header>
     <div class="badge">
       <svg viewBox="0 0 48 46" aria-hidden="true"><path d="m3 11 21-10 20 10-15 7-6-6-6 6zM2 14l13 7 3 5 4 18L2 33zm44 0L26 24l6 3-6 17 20-11z" fill="currentColor"/></svg>
@@ -28,6 +29,23 @@
   <div id="hud">
     <div id="reticle"><i></i><i></i><i></i><i></i><b></b></div>
     <div id="view-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="view">第三人称</span></div>
+    <div id="damage">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><path d="m4 12 13-7 6 3-4 6 7-1-8 5zm0 3 12 6v12L4 26zm15 6 5-3-1 5 7-7v10l-11 7zM26 3l-3 8 7-4 1-6zm3 9 5-4 1 4-5 2z"/></svg>
+      <div>已破坏<strong id="count">0</strong><small id="total"></small></div>
+    </div>
+    <div id="weapon">
+      <div class="gun">
+        <svg viewBox="0 0 130 50" aria-hidden="true">
+          <path fill="#afbdcb" d="M5 13h41v13H5zm91 1h27v13L108 31H93z"/>
+          <path fill="#5ae4ff" d="M11 12h4v16h-4zm8 0h4v16h-4zm8 0h4v16h-4zm15 4h27v8H42z"/>
+          <path fill="#f6f9fc" fill-rule="evenodd" d="M34 8h47l5 5h18v18H87l6 13H79L68 31H41l-7-7zm9 7v9h26v-9zM2 11h6v17H2zM70 3h17v5H70zm38 10h16l4 4v10l-20 5z"/>
+          <path fill="#ff992d" d="M73 11h6v16h-6zm36 6h15v4h-15zM35 30h19l-4 6H39z"/>
+        </svg>
+        <b>脉冲炮</b><strong>∞</strong>
+      </div>
+      <div class="charge"><i id="ready"></i></div>
+    </div>
+    <div id="notice" role="status"></div>
   </div>
   <div id="loading"><b></b> 正在载入图书馆</div>
   <div id="panel">

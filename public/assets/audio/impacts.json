@@ -1,0 +1,5 @@
+{
+  "glass": { "filter": 6100, "pitch": 2370, "decay": 0.7, "chips": 9 },
+  "metal": { "filter": 3100, "pitch": 760, "decay": 0.44, "chips": 5 },
+  "stone": { "filter": 730, "pitch": 108, "decay": 0.53, "chips": 7 }
+}

@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { expect, it, beforeAll } from 'vitest'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { bindParts, type Manifest } from '../../src/world/campus'
+import site from '../../src/world/site.json'
 import ids from '../fixtures/library-bay.json'
 
 const base = 'public/assets/campus/xiaoxiang/'
@@ -31,4 +32,23 @@ it('拒绝重复编号、缺失网格和错位的碰撞，提示具体编号', (
   const moved = structuredClone(manifest)
   moved.parts[0]!.center[0] += 1
   expect(() => bindParts(moved, model)).toThrow(moved.parts[0]!.id)
+})
+
+it('模型包含北翼、主馆与南翼，包围盒与选定设计尺度一致', () => {
+  const bounds = [0,1,2].map(axis => {
+    const high = manifest.parts.map(p => p.center[axis]! + p.size[axis]!/2)
+    const low = manifest.parts.map(p => p.center[axis]! - p.size[axis]!/2)
+    return Math.max(...high) - Math.min(...low)
+  })
+  expect(bounds[0]).toBeCloseTo(144.6,2)
+  expect(bounds[1]).toBeCloseTo(33.6,2)
+  expect(bounds[2]).toBeCloseTo(72,2)
+})
+
+it('天鹅路的两条车道分别与桥面相接，自行车停放区位于图书馆西侧前坪', () => {
+  expect([site.unit, site.x, site.z]).toEqual(['m','south','west'])
+  const path = (way: number) => site.features.find(f=>f.way===way)!.points
+  expect(path(382804977)[0]).toEqual(path(382807524).at(-1))
+  expect(path(1026958181).at(-1)).toEqual(path(1026958182)[0])
+  expect(path(601858255).every(([, z])=>z! > 9 && z! < 37)).toBe(true)
 })

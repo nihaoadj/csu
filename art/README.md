@@ -17,7 +17,9 @@
 
 ## 图书馆样板
 
-2026-12-29，项目组用 Blender 根据 L1 正面及斜侧照片的可见比例原创建模。照片仅作参照，未嵌入游戏。几何、程序材质、招牌与广场配景可随本项目发布。高度、进深、牌面和未拍到的结构按游戏场景估算，差异见[外观核对](../tests/manual/campus.md)。
+2026-12-29，项目组用 Blender 根据 L1 正面及斜侧照片的可见比例原创建模。照片仅作参照，未嵌入游戏。几何、程序材质、招牌与广场配景可随本项目发布。外框采用[历史设计尺度](../docs/research/xiaoxiang-campus.md#图书馆和前坪的米制校准)，局部进深、牌面和未拍到的结构按照片估算，差异见[外观核对](../tests/manual/campus.md)。
 
 - [建模脚本](campus/build_library.py) 生成 [Blender 源文件](campus/library.blend)、[运行模型](../public/assets/campus/xiaoxiang/library.glb) 和[部件清单](../public/assets/campus/xiaoxiang/campus.json)。从根目录使用装有 `bpy==5.3.1` 的 Python 执行 `python art/campus/build_library.py`。脚本会覆盖三份产物，直接修改源文件前请先保存自己的版本。
 - Blender 中的每个部件使用单位立方体网格和局部缩放，导出时保留 `partId` 和 `finish`。立面和广场材质由 [surfaces.ts](../src/world/surfaces.ts) 与 [plaza.ts](../src/world/plaza.ts) 生成。
+- 场地采用[转换脚本](campus/extract_site.py)和[地图数据](../src/world/site.json)。原版来自 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，派生数据集使用 ODbL 1.0。Python 安装 `shapely==2.1.2` 后，可执行 `python art/campus/extract_site.py 路径/区域.json`。省略参数会读取实时数据，版本可能改变，需复查道路接点与水岸。
+- 角色和脉冲炮由 [armor.ts](../src/player/armor.ts) 构造，冲击特效与[材质参数](../public/assets/audio/impacts.json)由 [feedback](../src/feedback) 在运行时生成。均为项目自制，未使用第三方角色、游戏资产或音乐。

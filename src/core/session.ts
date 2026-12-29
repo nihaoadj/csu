@@ -1,10 +1,11 @@
 import { FixedClock } from './loop'
-import { canvas, enter, message, preferences, setVolume, settings, show, type Phase } from '../ui/menu'
+import { canvas, enter, message, preferences, reset, setVolume, settings, show, type Phase } from '../ui/menu'
 
 export interface Game {
   tick(dt: number): void
   draw(alpha: number): void
   pause(): void
+  restore(): void
   resize(): void
   dispose(): void
 }
@@ -15,6 +16,8 @@ export class Session {
   audio?: AudioContext
 
   get playing() { return this.phase === 'playing' }
+
+  resetClock() { this.clock.reset() }
 
   start(game: Game) {
     try { game.resize() } catch (error) {
@@ -49,6 +52,8 @@ export class Session {
     canvas.onclick = () => { if (this.phase === 'ready') void begin() }
     enter.onclick = begin
     settings.onclick = () => change('settings')
+    reset.hidden = false
+    reset.onclick = () => game.restore()
     document.addEventListener('pointerlockchange', () => {
       if (document.pointerLockElement === canvas) change('playing')
       else pause()
@@ -57,6 +62,7 @@ export class Session {
     window.addEventListener('blur', pause, { signal })
     document.addEventListener('visibilitychange', () => { if (document.hidden) pause() }, { signal })
     window.addEventListener('keydown', event => {
+      if (this.phase === 'paused' && event.code === 'KeyR' && !event.repeat) game.restore()
       if (event.code === 'Escape') {
         if (this.phase === 'settings') change('ready')
         else pause()
