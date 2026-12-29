@@ -4,6 +4,7 @@
 # Source models, runtime meshes and physics binaries.
 *.blend binary -eol
 *.glb binary -eol
+*.zip binary -eol
 *.wasm binary -eol
 *.jpg binary -eol
 *.png binary -eol
