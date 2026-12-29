@@ -15,4 +15,9 @@
 - 以原始建筑轮廓制作完整网格，同时准备脱落件、破损边缘和简化碰撞。给材质分配可读分组，避免把玻璃与石质墙板合成无法区分的单一表面。
 - 每个导出物登记一条可追溯记录，注明文件路径、制作者、来源、日期、使用范围、许可或原创依据、署名、对应镜头编号及推定细节。权属未核实的内容不进入发布目录。
 
-当前尚无模型、纹理或音效入库。第一份模型从图书馆 L1 开间开始。
+## 图书馆样板
+
+2026-12-29，项目组用 Blender 根据 L1 正面及斜侧照片的可见比例原创建模。照片仅作参照，未嵌入游戏。几何、程序材质、招牌与广场配景可随本项目发布。高度、进深、牌面和未拍到的结构按游戏场景估算，差异见[外观核对](../tests/manual/campus.md)。
+
+- [建模脚本](campus/build_library.py) 生成 [Blender 源文件](campus/library.blend)、[运行模型](../public/assets/campus/xiaoxiang/library.glb) 和[部件清单](../public/assets/campus/xiaoxiang/campus.json)。从根目录使用装有 `bpy==5.3.1` 的 Python 执行 `python art/campus/build_library.py`。脚本会覆盖三份产物，直接修改源文件前请先保存自己的版本。
+- Blender 中的每个部件使用单位立方体网格和局部缩放，导出时保留 `partId` 和 `finish`。立面和广场材质由 [surfaces.ts](../src/world/surfaces.ts) 与 [plaza.ts](../src/world/plaza.ts) 生成。

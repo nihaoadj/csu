@@ -1,35 +1,41 @@
-import * as THREE from 'three'
+import * as T from 'three'
 import RAPIER from '@dimforge/rapier3d-compat'
 import { Session, type Game } from './core/session'
 import { canvas, message, retry, show } from './ui/menu'
+import { buildWorld } from './physics/world'
+import { loadCampus } from './world/campus'
+import { disposeScene, plaza } from './world/plaza'
 
 async function createGame(): Promise<Game> {
   const context = canvas.getContext('webgl2', { antialias: true, alpha: false })
   if (!context) throw new Error('需要 WebGL 2，请在支持硬件加速的浏览器中打开。')
-  await RAPIER.init()
-  const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 })
-  const renderer = new THREE.WebGLRenderer({ canvas, context })
-  const scene = new THREE.Scene()
-  const camera = new THREE.PerspectiveCamera(52, 1, 0.05, 400)
-  scene.background = new THREE.Color(0x83c6fb)
-  const ground = new THREE.Mesh(new THREE.BoxGeometry(100, 0.2, 100), new THREE.MeshBasicMaterial({ color: 0x8f9d87 }))
-  ground.position.y = -0.1
-  scene.add(ground)
-  camera.position.set(0, 2, 24)
+  const [campus] = await Promise.all([loadCampus(), RAPIER.init()])
+  const physics = buildWorld(campus.parts)
+  const { world } = physics
+  const renderer = new T.WebGLRenderer({ canvas, context })
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = T.PCFShadowMap
+  const scene = new T.Scene()
+  const camera = new T.PerspectiveCamera(58, 1, 0.045, 450)
+  scene.add(campus.group)
+  plaza(scene, physics)
+  world.step()
+  camera.position.set(-17, 2.14, 49)
+  camera.rotation.set(.182,-.256,0,'YXZ')
   const draw = () => renderer.render(scene, camera)
   return {
     tick: dt => { world.timestep = dt; world.step() },
     pause() {},
     draw,
     resize() {
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))
       renderer.setSize(innerWidth, innerHeight, false)
       camera.aspect = innerWidth / innerHeight
       camera.updateProjectionMatrix()
       draw()
     },
     dispose() {
-      ground.geometry.dispose()
-      ground.material.dispose()
+      disposeScene(scene)
       world.free()
       renderer.dispose()
     },
