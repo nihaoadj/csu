@@ -1,5 +1,6 @@
 import {T,scene,data,layer,enableLayers} from './core.js';
-import {landscape,bridgework,water,greenery} from './land.js';
+import {bridgework} from './waterside.js';
+import {landscape,water,greenery} from './land.js';
 import {buildings} from './architecture.js';
 import {sports} from './athletics.js';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
@@ -37,7 +38,9 @@ window.makeModel=async()=>{
  const model=new T.Scene(),groups=new Map();
  model.name='中南大学 · 潇湘校区';
  model.userData={source:data.credits,localOrigin:data.origin,xOffset:-1000,zOffset:-1000,xPerDegree:data.xPerDegree,zPerDegree:data.zPerDegree,notes:'Metres, X east, Y up, Z south. Approximate geometry only.'};
- for(let obj of [...scene.children]){
+ // group.add() removes children from scene, so always traverse a snapshot.
+ const sourceObjects=scene.children.slice();
+ for(let obj of sourceObjects){
   if(['周边建筑','远景占位'].includes(obj.name))throw Error('Unexpected exterior geometry');
   if(obj.isInstancedMesh)obj=vegetation(obj);
   if(obj.material.isMeshLambertMaterial){
@@ -58,7 +61,7 @@ window.makeModel=async()=>{
    const group=new T.Group();group.name=obj.name;groups.set(obj.name,group);model.add(group)
   }
   const group=groups.get(obj.name);
-  obj.name=group.name+' '+(obj.material.transparent?'标识':obj.material.map?'贴图':'结构')+' '+(group.children.length+1);
+  obj.name=group.name+' '+(obj.material.transparent?(obj.material.map?'标识':'玻璃'):obj.material.map?'贴图':'结构')+' '+(group.children.length+1);
   obj.position.x-=1000;obj.position.z-=1000;
   if(!obj.geometry.index&&obj.geometry.attributes.position.count>256)obj.geometry=mergeVertices(obj.geometry);
   group.add(obj)

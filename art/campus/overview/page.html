@@ -3,12 +3,13 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover">
 <title>中南大学 · 潇湘校区｜三维鸟瞰</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23102d39'/%3E%3Cpath fill='%23ffe39c' d='M4 12 16 5 28 12v2H4zm3 4h3v8H7zm8 0h3v8h-3zm7 0h3v8h-3zM5 25h22v2H5z'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#cbdedc;color:white;font-family:"Microsoft YaHei",sans-serif}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 #boundary{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 header em{display:none;font:13px "Microsoft YaHei";color:#fff4d7;letter-spacing:1px;margin-top:9px;align-items:center;gap:9px}
 header em::before{content:"";width:26px;height:3px;background:#ffe39c;border-radius:2px}.overview header em{display:flex}
-#scene{position:absolute;inset:0;outline:0;cursor:grab}#scene:active{cursor:grabbing}#veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#092a3b68,transparent 22%,transparent 78%,#09242c80)}
+#scene{position:absolute;inset:0;width:100%;height:100%;outline:0;cursor:grab}#scene:active{cursor:grabbing}#veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#092a3b68,transparent 22%,transparent 78%,#09242c80)}
 header{position:absolute;left:34px;top:28px;text-shadow:0 2px 10px #112c3c55;pointer-events:none}
 header span{font:600 11px system-ui;letter-spacing:3.3px;opacity:.93}
 h1{font-size:clamp(21px,2vw,32px);font-weight:600;letter-spacing:2px;margin:4px 0}
@@ -48,6 +49,18 @@ dialog{color:#193542;background:#fbfdf5;border:none;border-radius:18px;max-width
 #index section{border-top:1px solid #dfe7df;padding-bottom:7px}
 @media(max-width:690px) and (min-height:650px){.overview .rail{top:26%;flex-direction:row}.overview .rail button{height:30px}.overview .rail #north{display:flex;align-items:center;justify-content:center;gap:2px}.overview .rail #north:before{border-bottom-width:9px;border-left-width:4px;border-right-width:4px}}
 @media(max-width:375px){#tools button{padding:7px 8px}footer{font-size:9px}#index{padding:0 16px 12px}}
+#details{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 16px}
+#details button{font-size:13px;padding:6px 12px}
+#details button[aria-current=true]{background:#b8642d}
+#detailBar{position:absolute;bottom:123px;left:50%;transform:translateX(-50%);align-items:center;background:#0e2c38ee;border:1px solid #ffffff55;color:#fff;border-radius:22px;box-shadow:0 3px 14px #10283740}
+#detailBar:not([hidden]){display:flex}
+#detailBar button{border-radius:20px;width:39px;height:39px;font:21px system-ui}
+#detailBar span{font-size:14px;white-space:nowrap;min-width:150px;text-align:center}
+#detailBar small{font:12px system-ui;color:#ffe39c;margin-right:10px}
+body.detail:not(.walk) #hint,body.walk #detailBar:not([hidden]),body.walk #labels{display:none}
+@media(max-height:550px){#detailBar{bottom:78px}#detailBar button{height:31px}#detailBar span{font-size:12px}}
+@media(max-width:690px) and (min-height:650px){body.detail .rail{top:19%;flex-direction:row}body.detail .rail #north{display:flex;align-items:center;justify-content:center;gap:2px}body.detail .rail #north:before{border-bottom-width:9px}}
+@media(max-width:375px){#detailBar span{font-size:12px;min-width:127px}#details button{padding:5px 9px}}
 </style></head>
 <body>
 <canvas id="scene" tabindex="0" aria-label="潇湘校区三维场景"></canvas>
@@ -57,9 +70,10 @@ dialog{color:#193542;background:#fbfdf5;border:none;border-radius:18px;max-width
 <header><span>CENTRAL SOUTH UNIVERSITY</span><h1>中南大学 · 潇湘校区</h1><em>潇湘校区参考范围</em></header>
 <div id="tools"><button id="find">定位</button><button id="labels" aria-pressed="true">地标</button><button id="sun">切换黄昏</button><button id="walk">漫游</button><button id="info" aria-label="使用说明">说明</button><button id="full" title="全屏" aria-label="切换全屏"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 6V1H6M12 1H17V6M17 12V17H12M6 17H1V12"/></svg></button></div>
 <div class="rail"><button id="north" title="朝北" aria-label="朝北">N</button><button id="plus" title="放大">+</button><button id="minus" title="缩小">−</button><button id="reset" title="恢复初始机位" aria-label="恢复初始机位">⟲</button></div>
-<div id="hint"></div><nav class="nav" aria-label="切换机位"></nav>
+<div id="hint"></div>
+<div id="detailBar" hidden><button aria-label="上一处近景" id="prevDetail">‹</button><span aria-live="polite"></span><button aria-label="下一处近景" id="nextDetail">›</button><button title="返回片区" aria-label="返回片区" id="leaveDetail">×</button></div><nav class="nav" aria-label="切换机位"></nav>
 <footer><span>潇湘校区独立模型　·　楼高与立面为估算</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
-<dialog id="guide"><h2>潇湘校区导览</h2><p>左键拖动旋转，右键拖动平移，滚轮缩放。双击地面可移近，点击地标可近看，点“定位”查找建筑或桥梁，点底部机位返回片区。触屏可单指旋转、双指缩放和平移。</p><p>键盘 1–9、0、减号和等号依次选择 12 个视角，H 隐藏或显示界面。漫游模式下按 WASD 移动，按住 Shift 加速，拖动环顾，Esc 返回。漫游仅用于看景，不含碰撞检测。</p><p>建筑轮廓、水系和路网参考 OpenStreetMap（ODbL 1.0），部分建筑外形对照校方照片搭建。仅展示潇湘校区。植被、楼高和部分立面为示意。金贵楼旁四处施工标记仅保留平面轮廓。模型未包含室内，无法作为测绘依据。</p><button id="close">返回场景</button></dialog>
-<dialog id="index"><div class="head"><h2>校内定位</h2><button id="closeIndex" aria-label="关闭定位">关闭</button></div><article></article></dialog>
+<dialog id="guide"><h2>潇湘校区导览</h2><p>左键拖动旋转，右键拖动平移，滚轮缩放。双击地面可移近，点击地标可近看，点“定位”查找地标或进入近景导览。按 V 依次看近景，按 Esc 退出近景，点底部机位返回片区。触屏可单指旋转、双指缩放和平移。</p><p>键盘 1–9、0、减号和等号依次选择 12 个视角，H 隐藏或显示界面。漫游模式下按 WASD 移动，按住 Shift 加速，拖动环顾，Esc 返回。选择“东侧天桥内部”再点“漫游”，即可在桥面上行走。普通地面漫游不含建筑碰撞检测。</p><p>建筑轮廓、水系和路网参考 OpenStreetMap（ODbL 1.0），教学区另参考杨瑛的设计图与校园照片。仅展示潇湘校区。植被、楼高和部分立面为示意。金贵楼旁四处施工标记仅保留平面轮廓。模型未包含室内，无法作为测绘依据。</p><button id="close">返回场景</button></dialog>
+<dialog id="index"><div class="head"><h2>校内定位</h2><button id="closeIndex" aria-label="关闭定位">关闭</button></div><section><h3>近景导览</h3><div id="details"></div></section><article></article></dialog>
 <div id="loading">正在搭建潇湘校区…</div>
 <script>/*bundle*/</script></body></html>

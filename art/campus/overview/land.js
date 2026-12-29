@@ -1,4 +1,6 @@
-import {T,scene,data,layer,base,walls,rect,eachSegment,inside,rand,pick,map,surface,block,bar,mesh,slab,TAU} from './core.js';
+import {T,scene,data,layer,walls,rect,eachSegment,inside,rand,pick,map,surface,block,mesh,quad,TAU} from './core.js';
+import {crownGeometry,courtyardTrees} from './grove.js';
+import {courts} from './teaching-court.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 const S=4096, side=2048,x0=0,z0=0,scale=S/side,ctx=surface(S),occ=surface(side);
 ctx.scale(scale,scale);ctx.translate(-x0,-z0);occ.translate(-x0,-z0);
@@ -13,6 +15,29 @@ export function paving(p,c='#cec8b8',edge=0){
 const ways=data.roads;
 const width=(id,t)=>[382809538,382846121,1026539896,983566663].includes(id)?15:({trunk:14,primary:13,secondary:11,tertiary:9,unclassified:7,residential:7,service:5,footway:3,steps:3,path:2.5,cycleway:3,track:4,pedestrian:4})[t]||4;
 
+// A painted lane stripe was only one terrain texel wide. Keep the 4 m / 5 m
+// pattern continuous around bends, with the same edges in WebGL and the GLB.
+function laneMarkings(){
+ for(const [id,t,bridge,p] of ways){
+  if(bridge||width(id,t)<=6||t==='footway')continue;
+  let travelled=0;
+  eachSegment(p,(x,z,X,Z,len,angle)=>{
+   const c=Math.cos(angle),s=Math.sin(angle);
+   for(let start=-(travelled%9);start<len;start+=9){
+    const a=Math.max(0,start),b=Math.min(len,start+4);
+    if(b-a<.02)continue;
+    const mid=(a+b)/2,mx=x+mid*c,mz=z+mid*s;
+    if((id===382863584||id===382863577)&&mx>978&&mx<1228)continue;
+    // The separate zebra crossing in front of the library covers both lanes.
+    if(Math.abs(mx-1305)<5.3&&Math.abs(mz-1445.75)<9.2)continue;
+    const corners=rect(mx,mz,b-a,.52,angle);
+    if(corners.every(([u,v])=>inside(u,v,data.bound)))quad(...corners.map(([u,v])=>[u,.045,v]),'#e5e1cb')
+   }
+   travelled+=len
+  })
+ }
+}
+
 export function landscape(){
  ctx.fillStyle='#88a482';ctx.fillRect(x0,z0,side,side);
  paint(ctx,data.bound,'#8eac67');
@@ -20,7 +45,7 @@ export function landscape(){
  for(let i=0;i<15000;i++){
   ctx.fillStyle=pick(['#546f3410','#e0de9520','#56764b09','#3573580a']);ctx.beginPath();ctx.ellipse(rand()*side+x0,rand()*side+z0,rand()*30+2,rand()*15+1,rand()*3,0,TAU);ctx.fill()
  }
- for(const [id,n,lv,own,p]of data.buildings){
+ for(const [id,,,own,p]of data.buildings){
   if(!own || [1304083515,1253896187,1253896188].includes(id))continue;
   if([1029393717,1029393718,1029410057,1029410058].includes(id)){
    paint(ctx,p,'#b2b78d');paint(ctx,p,'#d4cbaa',.75,true);avoid(p);continue
@@ -50,22 +75,22 @@ export function landscape(){
  paving(rect(1414,1796,92,35),'#ded4bf');
  paving(rect(943,1460,38,33),'#d4cbb5');
  for(let i=0;i<2;i++){
-  for(const [id,t,br,p]of ways){
+  for(const [id,t,,p]of ways){
    const w=width(id,t),trail=w<4||t=='footway',size=i?w:w+(trail?1.8:3.4);
    paint(ctx,p,i?trail?'#dcd3bf':t=='service'?'#aaa99e':'#848b8b':'#d0caba',size);
    if(!i)avoid(p,size+1)
   }
  }
- ctx.setLineDash([4,5]);
- for(const [id,t,br,p]of ways)if(width(id,t)>6&&t!='footway')paint(ctx,p,'#e5e1cb',.52);
- ctx.setLineDash([]);
- for(let x=978;x<1240;x+=18)paint(ctx,rect(x,1459,14,9),'#78964c');
+ layer('教学楼庭院');
+ courts(paving);
+ layer('湖岸与景观');
+ paving(rect(1092.4,1320,22,18),'#d4cfc4');
  for(let x=1239;x<1297;x+=13)paint(ctx,rect(x,1459,9,10),'#829d4d');
  for(let z=1335;z<=1525;z+=5){
   for(let x of [1316,1324]){paint(ctx,rect(x,z,7,3),'#dcd4c6',.55,true)}
  }
  paint(ctx,[[1094,1611],[1094,1625],[1113,1633],[1142,1634],[1175,1624],[1206,1605],[1224,1581],[1233,1541],[1230,1506]],'#e0d4bd',3);
- for(const [id,p]of data.lakes){
+ for(const [,p]of data.lakes){
   paint(ctx,p,'#d7cfa9',4,true);paint(ctx,p,'#598f8e');avoid(p,5,true);avoid(p);
   eachSegment([...p,p[0]],(x,z,X,Z,len,r)=>{const midX=(x+X)/2,midZ=(z+Z)/2;
    if(rect(midX,midZ,len+.28,.82,r).every(([u,v])=>inside(u,v,data.bound)))
@@ -103,32 +128,9 @@ export function landscape(){
  // Landscaped arcs, forecourt and paths between the two ends of the teaching complex.
  paint(ctx,[[1232,1382],[1269,1373],[1296,1381]],'#dfd9c3',2.3);
  for(let x=1238;x<=1299;x+=16)for(let z of [1330,1432,1480])block(x,.02,z,11,.72,2.35,'#6e923d');
- for(let i=0;i<47000;i++){ctx.fillStyle=i%2?'#ffffff10':'#1128100d';ctx.fillRect(rand()*side+x0,rand()*side+z0,2,2)}
-}
-export function bridgework(){
- for(const [id,t,br,p] of ways){
-  if(!br||![382807524,382809373,382809538,382813619,382813681,382796826,382796827,1025796091,835206202,835206205].includes(id))continue;
-  const main=id===382809538,deck=main?16:id===382807524?13:t=='footway'?5:9;
-  eachSegment(p,(x,z,X,Z,len,r)=>{
-   let ct=Math.cos(r),st=Math.sin(r);
-   if(id===382796826&&X>528){len-=.45;X=x+len*ct;Z=z+len*st}
-   const pt=(a,b,h)=>[x+a*ct-b*st,h,z+a*st+b*ct];
-   block((x+X)/2,.07,(z+Z)/2,len+.22,1.18,deck,'#dbd6c7',r);
-   if(!main)block((x+X)/2,1.249,(z+Z)/2,len,.08,deck-2.2,'#92938d',r);
-   if(main){
-    for(let i=2;i<len;i+=3.5)bar(pt(i,-7.5,1.27),pt(i,7.5,1.27),.12,'#c2b8a6',.035);
-    for(let k of [-5.6,5.6])bar(pt(0,k,1.26),pt(len,k,1.26),.24,'#aa9680',.04);
-   }
-   if(len>15&&!main)for(let i=3;i<len-3;i+=6)bar(pt(i-1.4,0,1.34),pt(i+1.4,0,1.34),.18,'#e6e0c5',.03);
-   for(let sign of [-1,1]){
-    let k=sign*(deck*.5-.25);bar(pt(0,k,2.35),pt(len,k,2.35),.21,'#e9e7df');bar(pt(0,k,1.73),pt(len,k,1.73),.12,'#8f9b9a');
-    for(let i=0;i<len;i+=2.45)bar(pt(i,k,1.18),pt(i,k,2.39),.17,'#eeede5');
-    if(main)for(let i=8;i<len-5;i+=20){
-     const at=(a,h)=>pt(a,k,h);
-     bar(at(i-.15,1.29),at(i-.15,6.25),.11,'#727c81');bar(at(i-.15,6.25),at(i+.65,6.25),.19,'#fdf8df')
-    }
-   }
-  })
+ for(let i=0;i<47000;i++){
+  ctx.fillStyle=i%2?'#ffffff09':'#11281009';ctx.beginPath();
+  ctx.ellipse(rand()*side+x0,rand()*side+z0,1.4,.75,i*.53,0,TAU);ctx.fill()
  }
 }
 export function water(){
@@ -145,8 +147,10 @@ export function water(){
  uv+=vec2(.0007,.0019)*s;
  vec3 ref=texture2D(tDiffuse,uv).rgb;
  float f=pow(1.-abs(normalize(cameraPosition-loc).y),2.);
- vec3 dep=mix(vec3(.033,.255,.214),vec3(.085,.185,.204),warm);
- gl_FragColor=vec4(mix(dep,ref,.19+.58*f)+vec3(.005,.012,.014)*s,1.);
+ vec3 dep=mix(vec3(.026,.205,.184),vec3(.035,.095,.15),warm);
+ float wind=sin(p.y*22.+sin(p.x*2.4+p.y*.8)*1.2+sin(p.x*.19)*2.);
+ float glint=pow(max(0.,wind*s),6.)*.013*(1.-smoothstep(80.,270.,length(cameraPosition-loc)));
+ gl_FragColor=vec4(mix(dep,ref,.16+.57*f)+vec3(.005,.012,.014)*s+glint,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`;
@@ -161,9 +165,22 @@ export function greenery(){
   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(grid[((Math.floor(z-z0+a*r))*side+Math.floor(x-x0+b*r))*4+3])return false;
   return true
  };
+ // Compare only adjacent cells when avoiding overlapping procedural trees.
+ const bins=new Map();
+ function crowded(x,z,w){
+  const key=Math.floor(x/10)+Math.floor(z/10)*256;
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+   const bin=bins.get(key+i+256*j);
+   if(bin&&bin.some(([tx,tz,tw])=>(tx-x)**2+(tz-z)**2<.32*(w+tw)**2))return true
+  }
+  if(!bins.has(key))bins.set(key,[]);
+  bins.get(key).push([x,z,w]);return false
+ }
  const add=(x,z,h,ordered=false)=>{
-  if((x>98&&x<145&&z>213&&z<236)||(x>124&&x<149&&z>272&&z<316)||!fits(x,z,h*.18)||x>553&&x<616&&z>950&&z<1027||x>1272&&x<1312&&z>1678&&z<1748||x>190&&x<215&&z>536&&z<579)return;
-  const wide=h*(ordered?.36:.28+rand()*.21);
+  if((x>1073&&x<1111&&z>1290&&z<1332)||(x>98&&x<145&&z>213&&z<236)||(x>124&&x<149&&z>272&&z<316)||!fits(x,z,h*.18)||x>553&&x<616&&z>950&&z<1027||x>1272&&x<1312&&z>1678&&z<1748||x>190&&x<215&&z>536&&z<579)return;
+  const wide=h*(ordered?.38:.3+rand()*.18);
+  if(crowded(x,z,wide))return;
+  if(x>1980&&z>1280&&z<1340||x>1262&&x<1304&&z>1545&&z<1599)return;
   trees.push([x,z,h,wide,ordered]);
   for(let j=0;j<3;j++){
    ctx.beginPath();ctx.fillStyle=['#25392514','#1732221a','#0f301a34'][j];ctx.arc(x,z,wide*(1.42-.28*j),0,TAU);ctx.fill()
@@ -181,7 +198,7 @@ export function greenery(){
  }
  for(let z=1324;z<=1510;z+=9)for(let x of [1236,1292,1330])add(x,z,8+rand()*2,true);
  for(let x=1413;x<=1932;x+=9)for(let s of [-1,1])add(x,1461-(x-1200)*.194+s*13,8+rand()*2,true);
- for (const [id,p]of data.lakes)eachSegment(p,(x,z,X,Z,len,r)=>{
+ for (const [,p]of data.lakes)eachSegment(p,(x,z,X,Z,len,r)=>{
   for(let i=0;i<len;i+=11)for(let sign of [-1,1])if(rand()>.52)add(x+i*Math.cos(r)-7*sign*Math.sin(r),z+i*Math.sin(r)+7*sign*Math.cos(r),6+rand()*6)
  });
  for(const [x,z] of [[1183,1606],[1223,1543],[1133,1616],[1031,1613],[1004,1606],[1001,1600],[1232,1562],[1266,1571],[1212,1602],[1257,1591],[1175,1622],[1163,1627],[1176,1632],[1076,1620],[1115,1626],[1250,1610],[1226,1632],[1221,1629],[1242,1603]])add(x,z,8+rand()*4);
@@ -192,22 +209,61 @@ export function greenery(){
   const n=3;
   for(let j=0;j<n;j++)add(x+rand()*37-18,z+rand()*36-18,6+rand()*11)
  }
- const g=new T.IcosahedronGeometry(1,1),pos=g.attributes.position,colors=[];
- for(let i=0;i<pos.count;i++){
-  let x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),r=1+.115*Math.sin(12*x+10*y+23*z);
-  pos.setXYZ(i,x*r,y*r,z*r);let l=(.8+.30*y)*(.92+rand()*.15);colors.push(l*.98,l,l*.93)
- }
- g.computeVertexNormals();g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
- const crown=new T.InstancedMesh(g,new T.MeshStandardMaterial({vertexColors:true,flatShading:true}),trees.length);
+ layer('庭院树池与垂柳');
+ courtyardTrees(trees);
+ layer('地面与道路');
+ laneMarkings();
+ const g=crownGeometry();
+ const crown=new T.InstancedMesh(g,new T.MeshStandardMaterial({vertexColors:true}),trees.length);
  const stem=new T.InstancedMesh(new T.CylinderGeometry(.16,.29,1,5),new T.MeshLambertMaterial({color:'#745d46'}),trees.length);
  const m=new T.Object3D();
  const palette=['#608c47','#759f4a','#638953','#96af4f','#4d7950','#418162','#778d31','#809e36','#3d7345','#527e40','#a4b55b','#64924a','#4e8258','#82a744','#799939','#6d9542','#688b41','#4c7951','#c4ac49'];
  trees.forEach(([x,z,h,w,order],i)=>{
   m.position.set(x,h*.27,z);m.scale.set(1,h*.54,1);m.rotation.set(0,0,0);m.updateMatrix();stem.setMatrixAt(i,m.matrix);
-  m.position.y=h*.66;m.scale.set(w,h*.39,w*(.73+rand()*.35));m.rotation.set(rand()*.28,rand()*TAU,rand()*.22);m.updateMatrix();crown.setMatrixAt(i,m.matrix);crown.setColorAt(i,new T.Color(order?pick(palette.slice(0,6)):pick(palette)))
+  m.position.y=h*.638;m.scale.set(w,h*.405,w*(.73+rand()*.35));m.rotation.set(rand()*.28,rand()*TAU,rand()*.22);m.updateMatrix();crown.setMatrixAt(i,m.matrix);crown.setColorAt(i,new T.Color(order?pick(palette.slice(0,6)):pick(palette)))
  });
  crown.castShadow=crown.receiveShadow=true;scene.add(crown,stem);
+ // Soft edges under buildings, baked into the texture for both outputs.
+ for(const [id,,lv,,p] of data.buildings){
+  if(!lv||[1253896187,1253896188,1304083515,381902395].includes(id))continue;
+  for(const width of [7,4,2])paint(ctx,p,'#3427130b',width,true)
+ }
  const mat=new T.MeshStandardMaterial({map:map(ctx,false),roughness:1});
+ // At street level one terrain texel covers half a metre. Draw the fine
+ // pavement joints and lawn grain in world units, faded before aliasing.
+ mat.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   vec2 p=vec2(vMapUv.x,1.-vMapUv.y)*2048.;
+   // Reconstruct close verge edges within the range of the neighbouring
+   // colours. Keep the mip-filtered sample when viewing the campus from afar.
+   vec2 pixel=fwidth(p);
+   float closeUp=1.-smoothstep(.14,.6,max(pixel.x,pixel.y));
+   if(closeUp>0.){
+    vec2 dx=vec2(1./4096.,0.);
+    vec3 l=textureLod(map,vMapUv-dx,0.).rgb,r=textureLod(map,vMapUv+dx,0.).rgb;
+    vec3 u=textureLod(map,vMapUv-dx.yx,0.).rgb,d=textureLod(map,vMapUv+dx.yx,0.).rgb;
+    vec3 lo=min(min(l,r),min(u,d)),hi=max(max(l,r),max(u,d));
+    vec3 center=diffuseColor.rgb;
+    vec3 sharp=clamp(center+1.4*(center-.25*(l+r+u+d)),min(lo,center),max(hi,center));
+    diffuseColor.rgb=mix(center,sharp,closeUp*smoothstep(.04,.19,length(hi-lo)));
+   }
+   float grass=smoothstep(.018,.075,diffuseColor.g-diffuseColor.r);
+   vec2 uv=p/vec2(1.3,.87);
+   vec2 span=max(fwidth(uv),vec2(.001));
+   vec2 edge=abs(fract(uv+.5)-.5);
+   vec2 joint=1.-smoothstep(vec2(0.),span+.009,edge);
+   float lines=max(joint.x,joint.y);
+   float strength=1.-smoothstep(.12,.76,max(span.x,span.y));
+   // Fine grain fades when a pixel spans more than one grain cell.
+   vec3 m=fract(floor(p.xyx*35.)*vec3(.1031,.1099,.0973));
+   m+=dot(m,m.yzx+33.33);
+   float noise=fract((m.x+m.y)*m.z)-.5;
+   float stone=smoothstep(.26,.45,diffuseColor.r)*(1.-grass);
+   float grain=1.-smoothstep(.018,.055,max(pixel.x,pixel.y));
+   diffuseColor.rgb*=1.+grain*noise*(.045+.145*grass)-strength*stone*.19*lines;
+  `)
+ };
  // The exported ground itself follows the campus polygon, including its narrow notches.
  const outline=data.bound.slice(0,-1);
  paint(ctx,outline,'#ede2bd',3,true);

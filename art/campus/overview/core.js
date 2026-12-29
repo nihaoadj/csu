@@ -5,8 +5,11 @@ export const scene=new T.Scene(), TAU=Math.PI*2, v=(x,y,z)=>new T.Vector3(x,y,z)
 let seed=50;
 export const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 export const pick=a=>a[Math.floor(rand()*a.length)];
-export function surface(w,h=w){const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d')}
-export function map(c,repeat=true){let m=new T.CanvasTexture(c.canvas); m.colorSpace=T.SRGBColorSpace;m.anisotropy=8;if(repeat)m.wrapS=m.wrapT=T.RepeatWrapping;return m}
+export function surface(w,h=w,density=1){
+ const c=document.createElement('canvas');c.width=w*density;c.height=h*density;
+ const ctx=c.getContext('2d');ctx.scale(density,density);return ctx
+}
+export function map(c,repeat=true){let m=new T.CanvasTexture(c.canvas); m.colorSpace=T.SRGBColorSpace;m.anisotropy=16;if(repeat)m.wrapS=m.wrapT=T.RepeatWrapping;return m}
 const batch=new Map(), cache=new Map();
 export const base=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide});
 function tint(color){if(typeof color!='string')return color;if(!cache.has(color))cache.set(color,new T.Color(color));return cache.get(color)}
@@ -20,7 +23,8 @@ export function quad(a,b,c,d,col,mat=base,n=1,k=1){
 export function finish(){
  for(const [mat,B] of batch){
   const g=new T.BufferGeometry();for(const [name,src,count] of [['position',B.p,3],['color',B.c,3],['uv',B.uv,2]])g.setAttribute(name,new T.Float32BufferAttribute(src,count));
-  g.computeVertexNormals();let m=new T.Mesh(g,mat);m.castShadow=m.receiveShadow=true;scene.add(m)
+  g.computeVertexNormals();let m=new T.Mesh(g,mat);
+  m.castShadow=!mat.transparent;m.receiveShadow=true;scene.add(m)
  }batch.clear()
 }
 // Runtime draws by material. The static exporter flushes batches at editable landmarks.
@@ -62,7 +66,7 @@ export function rect(x,z,w,d,r=0){
 }
 export const mesh=(g,m,x,y,z)=>{let obj=new T.Mesh(g,m);obj.position.set(x,y,z);scene.add(obj);return obj};
 function facade(style){
- const c=surface(512,128);
+ const c=surface(512,128,2);
  const fill=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
  fill(0,0,512,128,'#f7f6f2');
  for(let j=0;j<4;j++){
@@ -73,6 +77,17 @@ function facade(style){
  grad.addColorStop(0,'#203641');grad.addColorStop(.17,'#446575');grad.addColorStop(1,['#839ca4','#67848c','#9bacb4','#7195a1'][j]);
  c.fillStyle=grad;c.fillRect(x+inset,top,wid,end-top);
  for(let i=1;i<(style===2?2:3);i++)fill(x+inset+i*wid/(style===2?2:3)-1,top,2,end-top,'#c1cac8');
+ // Reflected sky, sun shades and a shadow under the head of each window.
+ for(let k=0;k<3;k++){
+  const a=x+inset+wid*k/3;
+  fill(a,top+1,wid/3-1,end-top-2,['#16293913','#c3e9ff0c','#25394e08'][(k+j)%3]);
+  if((k+j*3+style)%5===0){
+   const shade=12+(j*9+k*7)%34;
+   fill(a,top+2,wid/3-1,shade,'#cad2c346');
+   for(let y=top+5;y<top+shade;y+=4)fill(a,y,wid/3-1,1,'#f1ebd746')
+  }
+ }
+ fill(x+inset,top,wid,5,'#0d202946');
  fill(x+inset,top+21,wid,2,'#bbc6c6');fill(x+inset,end-2,wid,3,'#303e46');
  fill(x+inset,end+3,wid,4,'#d1cfc6');fill(x,126,128,2,'#9b9e99');
  if(style===3){fill(x,0,128,4,'#294552');fill(x,0,4,128,'#293d45');fill(x+inset,top+61,wid,4,'#42606a')}
@@ -80,9 +95,30 @@ function facade(style){
  return new T.MeshStandardMaterial({vertexColors:true,map:map(c),roughness:.52,side:T.DoubleSide});
 }
 export const glass=[0,1,2,3,4].map(facade);
+// Only the viewer changes the light. The static GLB retains the daylight material.
+export const dusk={value:0};
+for(const material of glass){
+ material.onBeforeCompile=shader=>{
+  shader.uniforms.uDusk=dusk;
+  shader.fragmentShader='uniform float uDusk;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+   #include <emissivemap_fragment>
+   vec2 bay=floor(vMapUv*vec2(4.,1.));
+   vec3 hash=fract(bay.xyx*vec3(.1031,.1099,.0973)+.123);
+   hash+=dot(hash,hash.yzx+33.33);
+   float room=fract((hash.x+hash.y)*hash.z);
+   float pane=1.-smoothstep(.26,.56,sampledDiffuseColor.r);
+   float floorY=fract(vMapUv.y);
+   float shade=smoothstep(.06,.42,floorY)*(1.-smoothstep(.65,.97,floorY));
+   float light=(.065+.45*smoothstep(.6,.96,room))*(.18+.82*shade);
+   diffuseColor.rgb*=1.-pane*(.16+.34*uDusk);
+   totalEmissiveRadiance+=pane*(vec3(.017,.049,.079)*(1.-uDusk)
+      +uDusk*light*mix(vec3(1.,.47,.17),vec3(1.,.82,.51),fract(room*27.)));
+  `)
+ }
+}
 export const steel='#415966',white='#fcf8ef',stone='#dddaca',roof='#b1b8b5',pane='#3f6679';
 export function sign(str,x,y,z,w,h,rotation=0,color='#383c3c'){
- const W=Math.round(128*w/h),c=surface(W,128);c.fillStyle=color;c.font='bold 96px Microsoft YaHei';c.textAlign='center';c.textBaseline='middle';c.fillText([...str].join(' '),W/2,66,W*.95);
+ const W=Math.round(128*w/h),c=surface(W,128,2);c.fillStyle=color;c.font='bold 96px Microsoft YaHei';c.textAlign='center';c.textBaseline='middle';c.fillText([...str].join(' '),W/2,66,W*.95);
  let obj=mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:map(c,false),transparent:true,depthWrite:false}),x,y,z);obj.rotation.y=rotation;return obj
 }
 export function footprint(ps,h,floors,style=0,col=white,y=0,top=roof){
