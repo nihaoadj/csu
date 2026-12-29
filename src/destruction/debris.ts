@@ -49,6 +49,8 @@ export class Debris {
     glass: batch(new T.CylinderGeometry(1,1,2,3).rotateX(Math.PI/2),
       { color: 0x74e3fe, roughness: .16, emissive: 0x205578, transparent: true, opacity: .81 }),
     metal: batch(bentStrip(), { color: 0x65778a, metalness: .45, roughness: .35 }),
+    wood: batch(new T.CylinderGeometry(.59,.95,2,7),{color:0x875233,flatShading:true}),
+    foliage: batch(new T.IcosahedronGeometry(1,0),{color:0x7aa53e,flatShading:true}),
     stone: batch(new T.IcosahedronGeometry(1,0), { color: 0xdfceb5, flatShading: true }),
   }
   private meshes = Object.values(this.batches)
@@ -63,7 +65,7 @@ export class Debris {
     const { material, size, center } = part
     const glass = material === 'glass'
     const metal = material === 'metal'
-    const n = glass ? 7 : metal ? 3 : 5
+    const n = material==='foliage' ? 3 : glass ? 7 : metal ? 3 : 5
     // Direct hits displace the oldest fragments. A chain reaction only uses spare slots.
     const priority = burst || part === target || (gather && this.held < heldLimit)
     const count = priority ? n : Math.min(n,limit-this.active.length)
@@ -74,8 +76,10 @@ export class Debris {
     for(let i=0; i<count; i++) {
       const width = .08 + Math.random()*(glass ? .25 : .47)
       // Preserve a strip of the original beam or panel among the smaller chips.
-      const plate = i===0 && !glass && Math.max(...size)>1.4
-      const scale = plate ? new T.Vector3(...size).multiplyScalar(.38).clampScalar(.045,metal?.91:.65)
+      const plate = i===0 && (metal || material==='stone') && Math.max(...size)>1.4
+      const scale = material==='foliage' ? new T.Vector3(width*.69,width*.38,width*.58)
+        : material==='wood' ? new T.Vector3(.046+width*.1,width*1.32,.061)
+        : plate ? new T.Vector3(...size).multiplyScalar(.38).clampScalar(.045,metal?.91:.65)
         : metal ? new T.Vector3(width*1.45,.055,.036)
         : new T.Vector3(glass ? width*.68 : width,width*(1.15+rand()),glass ? .012 : width*.7)
       const start = new T.Vector3()

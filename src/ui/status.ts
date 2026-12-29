@@ -28,6 +28,8 @@ const material = {
   glass: ['玻璃碎裂','#72f6ff'],
   stone: ['墙板崩落','#ffe09d'],
   metal: ['金属断裂','#ff902f'],
+  wood: ['树干折断','#ffb872'],
+  foliage: ['枝叶飞散','#b0f668'],
   reset: ['场景已复原','#9dfebc'],
 } as const
 

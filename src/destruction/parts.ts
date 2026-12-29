@@ -55,13 +55,15 @@ export class Parts {
     for (const {part, bounds, inverse} of nearby ?? []) {
       if (part === target || this.gone.has(part)) continue
       if (target.material === 'glass' && part.material !== 'glass') continue
+      if (target.material === 'foliage' && part.material !== 'foliage') continue
+      if (target.material === 'wood' && part.material !== 'foliage') continue
       this.local.copy(point)
       if (inverse) {
         const [x,y,z] = part.center
         this.local.sub({x,y,z}).applyQuaternion(inverse).add({x,y,z})
       }
       const distance = bounds.distanceToPoint(this.local)
-      if (distance > (target.material === 'glass' ? 1.55 : 3.2)) continue
+      if (distance > (target.material === 'glass' ? 1.55 : target.material==='foliage' ? .8 : 3.2)) continue
       const delay = .045 + distance * .046
       if ((this.pending.get(part) ?? Infinity) > delay) this.pending.set(part, delay)
     }

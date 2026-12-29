@@ -1,6 +1,7 @@
 import * as T from 'three'
 import RAPIER from '@dimforge/rapier3d-compat'
 import { SOLID, type Physics } from '../physics/world'
+import type { Vegetation } from './vegetation'
 import { stops } from './stops'
 import site from './site.json'
 import { randomSequence } from './surfaces'
@@ -36,16 +37,17 @@ function slope(scene:T.Scene, physics:Physics) {
     new Uint32Array(indices)).setCollisionGroups(SOLID))
 }
 
-export function landscape(scene:T.Scene,physics:Physics) {
+export function landscape(scene:T.Scene,physics:Physics,plants:Vegetation) {
   slope(scene,physics)
   const rng = randomSequence(457)
   const wood = new T.CylinderGeometry(.15,.24,1,6)
   const leaves = new T.IcosahedronGeometry(1,0)
   const steel = new T.MeshStandardMaterial({roughness:.74,flatShading:true})
-  const sectors = new Map<number,Map<T.BufferGeometry, {matrix:T.Matrix4; color:number}[]>>()
+  const sectors = new Map<number,Map<T.BufferGeometry, {matrix:T.Matrix4; color:number; owner:string}[]>>()
   const approaches = stops.map(({x,z,tx,tz})=>new T.Line3(new T.Vector3(x,0,z),new T.Vector3(tx,0,tz)))
   const point = new T.Vector3(), nearest = new T.Vector3()
   const pose = new T.Object3D()
+  let owner:string
   function place(geo:T.BufferGeometry,x:number,y:number,z:number,w:number,h:number,d:number,color:number,yaw=0,tilt=0) {
     const sector = Math.floor(x/210)*100+Math.floor(z/210)
     if (!sectors.has(sector)) sectors.set(sector,new Map())
@@ -55,16 +57,20 @@ export function landscape(scene:T.Scene,physics:Physics) {
     pose.rotation.set(tilt,yaw,0,'YXZ')
     pose.scale.set(w,h,d)
     pose.updateMatrix()
-    batches.get(geo)!.push({matrix:pose.matrix.clone(), color})
+    batches.get(geo)!.push({matrix:pose.matrix.clone(), color, owner})
   }
   function tree(x:number,z:number,h:number) {
     if (x< -30 && x> -220 && z< -607) return // keep the east gate pillars clear
     point.set(x,0,z)
     if (approaches.some(path=>path.closestPointToPoint(point,true,nearest).distanceToSquared(point)<16)) return
+    const trunk=plants.add('plant.grove.'+x+'.'+z,'trunk',[x,h*.3,z],[.38,h*.6,.38])
+    owner=trunk
     place(wood,x,h*.3,z,1,h*.6,1,0x6d5140)
     const wide = rng()>.28
     const radius=h*(wide?.29:.16)
     const green = rng()>.5
+    const width=radius*2.03
+    owner=plants.add(trunk+'.leaves','crown',[x,h*.69,z],[width,h*.74,width],trunk)
     place(leaves,x,h*.67,z,radius,h*.37,radius,green?0x51843d:0x39745a,rng()*6)
     for (let i=0;i<4;i++) {
       const a=i*2.4, r=radius*(.56+rng()*.3)
@@ -81,7 +87,12 @@ export function landscape(scene:T.Scene,physics:Physics) {
   for (const batches of sectors.values()) for(const [geo,entries] of batches) {
     const batch = new T.InstancedMesh(geo,steel,entries.length)
     const tint = new T.Color()
-    entries.forEach(({matrix,color},i)=>{batch.setMatrixAt(i,matrix);batch.setColorAt(i,tint.setHex(color))})
+    entries.forEach(({matrix,color,owner},i)=>{
+      batch.setMatrixAt(i,matrix)
+      batch.setColorAt(i,tint.setHex(color))
+      plants.bind(owner,batch,i,matrix)
+    })
+    batch.computeBoundingSphere()
     batch.receiveShadow = batch.castShadow = true
     scene.add(batch)
   }

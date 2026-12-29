@@ -53,7 +53,7 @@ export function libraryInterior() {
   }
   for(const x of [-26,-6]) {
     box('hall.pier'+x,'pillar',[x,2.6,-5],[.7,5.2,.7])
-    box('hall.lamp'+x,'lamp',[x+2,4.95,-5],[2.8,.1,.35])
+    box('hall.lamp'+x,'lamp',[x+2,4.95,-5],[2.8,.1,.35],'library.inside.foyer.1.'+(x===-26?1:3))
   }
   for(let i=-1;i<=1;i++) {
     const x=-15+3*i
@@ -69,13 +69,15 @@ export function libraryInterior() {
     }
     for(const z of [-13,-23,-33]) {
       const x=-15+side*8.2
-      box('hall.column.'+side+'.'+z,'pillar',[x,2.1,z],[.84,4.2,.84])
-      box('hall.base.'+side+'.'+z,'fabric',[x,.37,z],[.93,.74,.93])
-      box('hall.trim.'+side+'.'+z,'oak',[x,3.87,z],[1.12,.21,1.12])
+      const column=box('hall.column.'+side+'.'+z,'pillar',[x,2.1,z],[.84,4.2,.84])
+      box('hall.base.'+side+'.'+z,'fabric',[x,.37,z],[.93,.74,.93],column)
+      box('hall.trim.'+side+'.'+z,'oak',[x,3.87,z],[1.12,.21,1.12],column)
     }
   }
   for(const z of [-13,-18,-23,-28,-33]) {
-    box('hall.beam.'+z,'slab',[-15,3.97,z],[17.6,.46,.81])
+    const support=parts.find(p=>p.finish==='slab' && p.id.startsWith('library.inside.main.1.')
+      && Math.abs(p.center[0]+15)<=p.size[0]/2 && Math.abs(p.center[2]-z)<=p.size[2]/2)
+    box('hall.beam.'+z,'slab',[-15,3.97,z],[17.6,.46,.81],support?.id)
     for (const side of [-1,1]) box('hall.strip.'+side+'.'+z,'lamp',[-15+side*4,3.69,z],
       [6.6,.1,.19],'library.inside.hall.beam.'+z)
   }
@@ -83,7 +85,8 @@ export function libraryInterior() {
   return parts
 }
 
-export function classrooms() {
+export function classrooms(buildings:Part[]) {
+  const slabs=buildings.filter(p=>p.id.includes('.slab.'))
   const parts:Part[]=[]
   for(const [block,x0,x1,start,end,levels] of [
     ['A',-108,-87,189,313,4],['B',-49,-34,152,328,6],['B',-23,-11,155,328,6],
@@ -96,17 +99,33 @@ export function classrooms() {
         const z=start+(row+.5)*pitch
         if(Math.abs(z-254)<15 && floor<2 && block!=='D') continue
         const id=`${block}.classroom.${x0}.${floor}.${row}`
-        const box=(tag:string,finish:string,center:Vec3,size:Vec3)=>{
-          parts.push({id:id+'.'+tag,center,size,finish,material:finish==='lamp'?'metal':'stone'})
+        const slice=(level:number)=>slabs.find(p=>p.id.startsWith(block+'.')
+          && Math.abs(p.center[1]+.16-level*4.2)<.01
+          && Math.abs(p.center[0]-x)<=p.size[0]/2+.001
+          && Math.abs(p.center[2]-z)<=p.size[2]/2+.001)?.id
+        const box=(tag:string,finish:string,center:Vec3,size:Vec3,support?:string)=>{
+          const key=id+'.'+tag
+          parts.push({id:key,center,size,finish,support,material:finish==='lamp'||finish==='sash'?'metal':'stone'})
+          return key
         }
         const w=Math.min(14,x1-x0-3.2),x=x0+w/2
-        box('division','wall',[x,y+1.94,z-pitch/2],[w,3.88,.2])
-        box('blackboard','fabric',[x,y+1.82,z-pitch/2+.15],[5.2,1.36,.09])
-        box('corridor','wall',[x+w/2,y+1.94,z],[.18,3.88,pitch-2.6])
-        box('light','lamp',[x,y+3.78,z],[3.5,.12,.36])
+        const base=floor ? slice(floor) : undefined
+        const wall=box('division','wall',[x,y+1.94,z-pitch/2],[w,3.88,.2],base)
+        box('blackboard','fabric',[x,y+1.82,z-pitch/2+.15],[5.2,1.36,.09],wall)
+        box('corridor','wall',[x+w/2,y+1.94,z],[.18,3.88,pitch-2.6],base)
+        box('light','lamp',[x,y+3.78,z],[3.5,.12,.36],slice(floor+1))
         for(const side of [-1,1]) {
-          box('desk'+side,'oak',[x,y+.43,z+side*1.7],[w*.68,.86,.7])
-          box('seat'+side,'fabric',[x,y+.25,z+side*1.7+.91],[w*.64,.5,.46])
+          const at=z+side*1.7
+          const desk=box('desk'+side,'oak',[x,y+.81,at],[w*.68,.1,.7],base)
+          const seat=box('seat'+side,'fabric',[x,y+.45,at+.91],[w*.64,.1,.46],base)
+          box('apron'+side,'oak',[x,y+.626,at-.24],[w*.67,.28,.056],desk)
+          for(const col of [-1,0,1]) {
+            const u=x+col*w*.297
+            box('foot'+side+'.'+col,'sash',[u,y+.38,at],[.078,.76,.49],desk)
+            box('support'+side+'.'+col,'sash',[u,y+.2,at+.91],[.078,.4,.33],seat)
+          }
+          for(let i=-3;i<=3;i++) box('back'+side+'.'+i,'fabric',
+            [x+i*w*.09,y+.745,at+1.11],[w*.082,.49,.062],seat)
         }
       }
     }

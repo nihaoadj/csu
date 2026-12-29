@@ -17,6 +17,8 @@ import { scoreboard } from './ui/score'
 import { locationLabel } from './ui/map'
 import { Loadout } from './weapons/loadout'
 import type { Impact } from './weapons/pulse'
+import { Fracture } from './feedback/fracture'
+import { LeafFall } from './feedback/leaves'
 import { SpecialFX } from './feedback/special-fx'
 import { WeaponFX } from './feedback/weapon-fx'
 import { loadAudio } from './feedback/audio'
@@ -36,19 +38,24 @@ async function createGame(session: Session) {
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(58, 1, 0.045, 620)
   scene.add(campus.group)
-  const follow = plaza(scene, physics)
+  const { plants }=campus
+  const follow = plaza(scene, physics, plants)
+  for(const part of plants.parts) physics.add(part)
+  const parts=[...campus.parts,...plants.parts]
   const player = new Player(world)
   const rig = new CameraRig(camera)
   const suit = armor()
   scene.add(suit.root)
   const eye = new T.Vector3()
-  const round = new Round(physics, campus.parts, campus.visible)
+  const round = new Round(physics, parts, campus.visible)
   const fx = new ImpactFX(scene)
   const effects = new WeaponFX(scene)
   const debris = new Debris(scene,world)
   const loadout = new Loadout(physics,round,debris)
   const special = new SpecialFX(scene)
-  const hud = status(campus.parts.length)
+  const fractures = new Fracture(scene,physics)
+  const leaves = new LeafFall(scene)
+  const hud = status(parts.length)
   const scores = scoreboard(round.score)
   stepWorld(world)
   await Promise.all([renderer.compileAsync(scene,camera), renderer.compileAsync(suit.first,suit.eyeCamera)])
@@ -110,6 +117,9 @@ async function createGame(session: Session) {
   }
 
   function restore() {
+    plants.reset()
+    leaves.clear()
+    fractures.clear()
     const restored = round.reset()
     session.resetClock()
     pause()
@@ -195,6 +205,9 @@ async function createGame(session: Session) {
     stepWorld(world)
     const previousMultiplier = round.score.multiplier
     const detached = round.advance(dt)
+    plants.step(dt,detached,eye,preferences.reduced)
+    leaves.update(dt,detached,preferences.reduced)
+    fractures.break(detached,eye)
     if(!preferences.reduced) fx.cascade(detached,eye)
     const thrown = loadout.settle(detached)
     if (round.score.multiplier>previousMultiplier || detached.length>=12) {
@@ -217,6 +230,7 @@ async function createGame(session: Session) {
       player.place(new T.Vector3(x,.91,z), Math.atan2(x-tx,z-tz),
         Math.atan2(ty-1.63,Math.hypot(tx-x,tz-z)))
       special.clear()
+      leaves.clear()
       fx.clear()
       effects.clear()
       hud.miss()

@@ -1,5 +1,11 @@
 # 潇湘校区外观核对
 
+## 近景与植物
+
+2026-12-29，Chrome 159，1280 × 720。图书馆[前坪全景](garden-front.jpg)、[近距离入口](garden-door.jpg)和[打碎玻璃后](garden-edge.jpg)对照窗框、玻璃接缝与破口残片。窗边金属条跟随所属玻璃消失，原有独立窗框仍可阻挡射线。
+
+[借还书台](garden-lobby.jpg)增加木饰条、金属收边和终端。[A 座教室](garden-room.jpg)增加分段座椅、桌腿、黑板边框和粉笔槽。外观依据与估测范围见[近景细节与绿化](../../docs/research/xiaoxiang-campus.md#近景细节与绿化)。
+
 ## 合并模型与近景道具
 
 2026-12-29，Chrome 159，1280 × 720，主游戏离线包。场景入口见[图书馆前坪](campus-start.jpg)，按 M 切换[三维鸟瞰](campus-live.jpg)。橙点为当前位置。核对编号与地图折线的数值测试见[两套模型的空间核对](../../docs/research/xiaoxiang-campus.md#两套模型的空间核对)。

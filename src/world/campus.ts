@@ -6,10 +6,12 @@ import { libraryInterior, classrooms } from './interior'
 import type { Physics } from '../physics/world'
 import { districtParts } from './district'
 import { teachingParts } from './teaching'
+import { facadeProfiles } from './detail'
+import { Vegetation } from './vegetation'
 import { facadeMaterials } from './surfaces'
 
 export type Vec3 = [number, number, number]
-export type Substance = 'glass' | 'metal' | 'stone'
+export type Substance = 'glass' | 'metal' | 'stone' | 'wood' | 'foliage'
 export interface Part {
   id: string
   material: Substance
@@ -68,11 +70,13 @@ export function bindParts(data: Manifest, model: T.Group) {
 
 export async function loadCampus() {
   const data = await readAsset<Manifest>(base + 'campus.json', response => response.json())
+  const plants=new Vegetation()
   const [scene,model,furniture] = await Promise.all([
-    loadModel('library.glb'),loadModel('overview/xiaoxiang.glb'),props(),
+    loadModel('library.glb'),loadModel('overview/xiaoxiang.glb'),props(plants),
   ])
   const library = bindParts(data, scene)
-  const parts = [...data.parts,...libraryInterior(),...teachingParts(),...classrooms(),...districtParts()]
+  const blocks=teachingParts()
+  const parts = [...data.parts,...libraryInterior(),...blocks,...classrooms(blocks),...districtParts()]
   const materials: Record<string,T.Material> = facadeMaterials()
   const box = new T.BoxGeometry()
   const group = new T.Group()
@@ -113,18 +117,21 @@ export async function loadCampus() {
     if (!districts.has(district)) districts.set(district,new T.Group())
     districts.get(district)!.add(batch)
   }
+  const profiles=facadeProfiles(districts,parts)
   group.add(...districts.values(),furniture.group)
   const overview = assembleOverview(model,group,districts)
   const hidden = new T.Matrix4().makeScale(0,0,0)
   function visible(id:string, show:boolean) {
+    if (id.startsWith('plant.')) return plants.visible(id,show)
     const { batch, index, pose } = slots.get(id)!
+    profiles(id,show)
     overview.proxies.get(districtKey(id))?.change(show)
     batch.setMatrixAt(index, show ? pose : hidden)
     batch.instanceMatrix.addUpdateRange(index*16,16)
     batch.instanceMatrix.needsUpdate = true
   }
   return {
-    group,parts,visible,
+    group,parts,plants,visible,
     collide(physics:Physics) {
       overview.collide(physics)
       furniture.collide(physics)

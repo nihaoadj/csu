@@ -34,4 +34,4 @@ npm run verify
 1. 按清单中的 `id` 找到道具，按 `near.filename` 或 `far.filename` 读取 GLB。单位为米，Y 向上，默认正面为 +Z。原点落在地面。清单中的 `size` 为近景外接框的宽、高、深。树木和其他非对称模型的原点以摆放位置为准。
 2. GLB 根节点的 `extras.assetId` 采用 `campus.prop.<id>`，两种精度一致。Three.js 导入后可从对应节点的 `userData` 读取。重复摆放时为每个实例分配独立编号，切换精度时保留其位置和状态。
 3. 简化碰撞框同时写入清单的 `colliders` 和根节点的 `extras.colliderBoxes`。每项的 `center`、`size` 分别为局部中心和完整边长，使用 Rapier 的 cuboid 前将边长减半，实例变换只应用一次。树池预设可跨越。路灯和树木仅对杆体或树干设框。
-4. 组合样景用于美术验收。游戏道具为静态配景，自行车不能骑行。调整位置后复查步道和车道的[净空测试](../../../tests/integration/grounds.test.ts)。
+4. 组合样景用于美术验收。游戏中树干、树冠、花箱和绿篱加入[植物破坏](../../../src/world/vegetation.ts)。运行时为树冠补充碰撞，树干使用圆柱，绿篱与花箱根据可见高度扩展碰撞框。近远景沿用同一份破坏状态。其他道具仍为静态配景，自行车不能骑行。调整位置后复查步道和车道的[净空测试](../../../tests/integration/grounds.test.ts)。

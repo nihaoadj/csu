@@ -57,6 +57,13 @@ function finish(color: number, glass = false, framed = false) {
         : vec2(dot(facade,abs(normal.x) > .5 ? w : u),dot(facade,v));`)
     s.fragmentShader = coordinates + s.fragmentShader.replace('#include <opaque_fragment>', glass ? `
       vec3 dir = normalize(facade - cameraPosition);
+      vec3 reflected = reflect(normalize(vViewPosition),normal);
+      vec3 worldRay = (vec4(reflected,0.) * viewMatrix).xyz;
+      float angle = worldRay.x*3.1+worldRay.z*2.3;
+      float treeLine = .045 + .023*sin(17.*angle) + .009*sin(52.*angle);
+      float shade = smoothstep(treeLine-.018,treeLine+.018,worldRay.y);
+      float room = fract(sin(dot(floor(panelUv/vec2(2.55,3.28)),vec2(4.71,12.21)))*4138.);
+      float blind = 1.-smoothstep(.01,.035,abs(fract(panelUv.y*6.25)-.5));
       float skyline = dir.y + 0.02*sin(dir.x*23.) + 0.012*sin(dir.x*76.);
       vec3 tint = mix(vec3(.008,.028,.046),vec3(.035,.14,.23),smoothstep(-.03,.52,skyline));
       float sheen = pow(.5+.5*cos(14.*dir.x - 10.*dir.y),18.);
@@ -67,6 +74,10 @@ function finish(color: number, glass = false, framed = false) {
       float strip = max(lines.x,lines.y);
       outgoingLight = tint + outgoingLight*.15 + vec3(.024,.05,.07)*sheen
         + strip*.048 + vec3(.033,.067,.099)*smoothstep(.045,.055,skyline);
+      outgoingLight *= .83+.3*room;
+      outgoingLight += mix(vec3(.045,.096,.16),vec3(.004,.023,.013),shade)
+        * (.45+.4*smoothstep(.22,.47,abs(worldRay.y)));
+      outgoingLight += vec3(.14,.115,.062)*step(.78,room)*blind*(1.-smoothstep(13.,46.,length(vViewPosition)));
       ${framed ? `
         vec2 span = vec2(pane.x * 5., pane.y + .27);
         vec2 edge = abs(fract(span-.5)-.5);
@@ -82,7 +93,12 @@ function finish(color: number, glass = false, framed = false) {
       vec2 seam = abs(fract(st-.5)-.5)/fw;
       float line = 1.-min(1.,min(seam.x,seam.y));
       float variation = fract(sin(dot(floor(st),vec2(71.38,91.74)))*137.16);
-      outgoingLight *= 1.-line*.28 - variation*.044;
+      vec2 edge = fract(st);
+      float groove = min(edge.x,edge.y);
+      float grain = fract(sin(dot(floor(panelUv*86.),vec2(3.1,53.1)))*742.93);
+      float nearFade=1.-smoothstep(7.,36.,length(vViewPosition));
+      outgoingLight *= 1.-line*.31 - variation*.056
+        + nearFade*((grain-.5)*.062 + .115*(1.-smoothstep(.003,.024,groove)));
       #include <opaque_fragment>`)
   }
   return mat

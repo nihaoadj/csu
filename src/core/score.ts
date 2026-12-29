@@ -1,6 +1,6 @@
 import type { Part } from '../world/campus'
 
-const points = {glass:10,metal:20,stone:30}
+const points = {glass:10,metal:20,stone:30,wood:25,foliage:5}
 const duration = 2.5
 
 export class Score {

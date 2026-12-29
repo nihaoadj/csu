@@ -18,7 +18,7 @@ export class Loadout {
   private charging = 0
   private cutter = new Cutter()
   private blast?: Impact
-  private detached = new Map<Part,Impact>()
+  private detached = new Map<string,Impact>()
   private gathering?: Impact
   private throwing = false
   private pressed = false
@@ -41,7 +41,7 @@ export class Loadout {
   }
 
   private detach = (part:Part,hit:Impact) => {
-    this.detached.set(part,hit)
+    this.detached.set(part.id,hit)
     this.round.parts.detach(part)
   }
 
@@ -143,7 +143,7 @@ export class Loadout {
     const hits: Impact[] = []
     this.cutter.sweep(muzzle,aim.point,(origin,dir) => {
       const hit = origin === muzzle ? contact : impactFor(weapon,round,physics,trace(physics.world,origin,dir),origin)
-      if (!hit.part || this.detached.has(hit.part)) return
+      if (!hit.part || this.detached.has(hit.part.id)) return
       this.detach(hit.part,hit)
       hits.push(hit)
     })
@@ -156,7 +156,9 @@ export class Loadout {
     // surface instead of consuming the entire body budget on the first pane.
     const stride=Math.max(1,Math.ceil(parts.length/14))
     for (const [i,part] of parts.entries()) {
-      const hit = this.detached.get(part) ?? this.blast
+      const parent=part.support && this.detached.get(part.support)
+      if (parent && !this.detached.has(part.id)) this.detached.set(part.id,parent)
+      const hit=this.detached.get(part.id) ?? this.blast
       if (hit?.round !== this.round.serial) continue
       const burst=!!(hit.wave || hit.links || hit.end)
       if (burst && i%stride && part!==hit.part) continue

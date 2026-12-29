@@ -5,6 +5,7 @@ import {Round} from '../../src/core/reset'
 import {buildWorld, PLAYER, SOLID} from '../../src/physics/world'
 import {Pulse} from '../../src/weapons/pulse'
 import {trace} from '../../src/player/aim'
+import {Vegetation} from '../../src/world/vegetation'
 import {plaza, disposeScene} from '../../src/world/plaza'
 import {stops} from '../../src/world/stops'
 import {teachingParts} from '../../src/world/teaching'
@@ -20,7 +21,8 @@ vi.mock('../../src/world/surfaces',async importOriginal=>({
 beforeAll(async () => { await RAPIER.init() })
 
 it.each(['library','A','B','C','D'])('%s 单栋由地面射线逐层打穿后可整栋复原',key=>{
-  const parts = (key === 'library' ? [...(library as Manifest).parts,...libraryInterior()] : [...teachingParts(),...classrooms()])
+  const blocks=teachingParts()
+  const parts = (key === 'library' ? [...(library as Manifest).parts,...libraryInterior()] : [...blocks,...classrooms(blocks)])
     .filter(part=>part.id.startsWith(key+'.'))
   expect(parts.length).toBeGreaterThan(0)
   const physics = buildWorld(parts)
@@ -51,11 +53,15 @@ it.each(['library','A','B','C','D'])('%s 单栋由地面射线逐层打穿后可
 
 it('地图落点留出整个人物空间，五栋主体与双廊桥均可命中、脱落和复原',()=>{
   const scene = new Scene()
-  const parts = [...(library as Manifest).parts,...libraryInterior(),...teachingParts(),...classrooms(),...districtParts()]
+  const blocks=teachingParts()
+  const parts = [...(library as Manifest).parts,...libraryInterior(),...blocks,...classrooms(blocks),...districtParts()]
   const physics = buildWorld(parts)
   const {world} = physics
   try {
-    plaza(scene,physics)
+    const plants=new Vegetation()
+    plaza(scene,physics,plants)
+    for (const part of plants.parts) physics.add(part)
+    parts.push(...plants.parts)
     world.step()
     const round = new Round(physics,parts,()=>{})
     const capsule = new RAPIER.Capsule(.56,.32)

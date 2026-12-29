@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type { Physics } from '../physics/world'
 import type { Vec3 } from './campus'
+import type { Vegetation } from './vegetation'
 import { loadModel } from './assets'
 
 const ids = ['bench','bins','lamp','notice','bike','rack','shelter','sign','tree','pit','hedge','flowers',
@@ -90,14 +91,41 @@ export function placeColliders(physics:Physics,poses:T.Matrix4[],colliders:Box[]
   }
 }
 
-export async function props() {
+export async function props(plants:Vegetation) {
   const layout=placements()
   const group=new T.Group()
+  let dirty=true
   const models=await Promise.all(ids.map(async id=>{
     const [near,far]=await Promise.all([loadModel('props/'+id+'.glb'),loadModel('props/'+id+'-far.glb')])
     const colliders=boxes(near,id)
     if(JSON.stringify(colliders)!==JSON.stringify(boxes(far,id))) throw new Error(id+' · 近远景碰撞不一致')
     const poses=layout.get(id)!
+    const green=id==='tree'||id==='hedge'||id==='flowers'
+    const states=poses.map(matrix=>{
+      const state:{body:boolean;crown:boolean;fall?:T.Matrix4;leaves?:T.Matrix4}={body:true,crown:true}
+      if(!green) return state
+      const base=new T.Vector3().setFromMatrixPosition(matrix)
+      const key='plant.prop.'+id+'.'+base.x+'.'+base.z
+      const yaw=new T.Euler().setFromRotationMatrix(matrix,'YXZ').y
+      const box=colliders[0]!
+      const center=new T.Vector3(...box.center).applyMatrix4(matrix)
+      const tree=id==='tree'
+      plants.add(key,tree?'trunk':id==='flowers'?'flowers':'bush',
+        [center.x,center.y+(tree?0:.08),center.z],tree ? box.size :
+          [box.size[0],id==='flowers' ? .81 : .88,box.size[2]],undefined,yaw)
+      plants.onVisibility(key,on=>{state.body=on; dirty=true},motion=>{
+        state.fall=motion && (state.fall ?? new T.Matrix4()).multiplyMatrices(motion,matrix)
+        dirty=true
+      })
+      if(tree) {
+        plants.add(key+'.leaves','crown',[base.x,base.y+3.8,base.z],[4,4,4],key)
+        plants.onVisibility(key+'.leaves',on=>{state.crown=on; dirty=true},motion=>{
+          state.leaves=motion && (state.leaves ?? new T.Matrix4()).multiplyMatrices(motion,matrix)
+          dirty=true
+        })
+      }
+      return state
+    })
     const batches=[near,far].map(model=>{
       const meshes:T.InstancedMesh[]=[]
       model.updateMatrixWorld()
@@ -110,28 +138,36 @@ export async function props() {
         group.add(batch)
         meshes.push(batch)
         batch.userData.local=node.matrixWorld.clone()
+        if(id==='tree') {
+          node.geometry.computeBoundingBox()
+          batch.userData.crown=node.geometry.boundingBox!.min.y>1
+        }
       })
       return meshes
     })
-    return {poses,colliders,batches}
+    return {poses,colliders,batches,states,green}
   }))
   const point=new T.Vector3(), pose=new T.Matrix4()
   const last=new T.Vector3(Infinity,0,0)
   return {
     group,
     collide(physics:Physics) {
-      for(const {poses,colliders} of models) placeColliders(physics,poses,colliders)
+      for(const {poses,colliders,green} of models) if(!green) placeColliders(physics,poses,colliders)
     },
     update(eye:T.Vector3) {
-      if(last.distanceToSquared(eye)<4) return
+      if(!dirty && last.distanceToSquared(eye)<4) return
+      dirty=false
       last.copy(eye)
-      for(const {poses,batches} of models) {
+      for(const {poses,batches,states} of models) {
         for(const list of batches) for(const mesh of list) mesh.count=0
-        for(const matrix of poses) {
+        for(const [index,matrix] of poses.entries()) {
           const d=point.setFromMatrixPosition(matrix).distanceToSquared(eye)
           if(d>230**2) continue
           for(const mesh of batches[d<46**2?0:1]!) {
-            mesh.setMatrixAt(mesh.count++,pose.multiplyMatrices(matrix,mesh.userData.local))
+            const state=states[index]!
+            const moving=mesh.userData.crown ? state.leaves : state.fall
+            if(!moving && !(mesh.userData.crown ? state.crown : state.body)) continue
+            mesh.setMatrixAt(mesh.count++,pose.multiplyMatrices(moving ?? matrix,mesh.userData.local))
           }
         }
         for(const list of batches) for(const mesh of list) {

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { grounds } from './grounds'
+import { Vegetation } from './vegetation'
 import { landscape } from './landscape'
 import type { Physics } from '../physics/world'
 import type { Vec3 as Point } from './campus'
@@ -81,7 +82,7 @@ function paving() {
   return map
 }
 
-export function plaza(scene: T.Scene, physics: Physics) {
+export function plaza(scene: T.Scene, physics: Physics, plants=new Vegetation()) {
   const follow = daylight(scene)
   const ground = new T.Mesh(new T.PlaneGeometry(2560,2560),
     new T.MeshStandardMaterial({ map: paving() }))
@@ -98,18 +99,33 @@ export function plaza(scene: T.Scene, physics: Physics) {
   lobbyFloor.receiveShadow=true
   scene.add(lobbyFloor)
   grounds(scene,physics)
-  furnishPlaza(scene,physics)
-  landscape(scene,physics)
+  furnishPlaza(scene,physics,plants)
+  landscape(scene,physics,plants)
   return follow
 }
 
-export function furnishPlaza(scene: T.Scene, physics: Physics) {
+export function furnishPlaza(scene: T.Scene, physics: Physics, plants=new Vegetation()) {
   const random = randomSequence(731)
-  const batches = new Map<T.BufferGeometry, { matrix: T.Matrix4; color: number }[]>()
+  const batches = new Map<T.BufferGeometry, { matrix: T.Matrix4; color: number; owner?:string }[]>()
   const cube = new T.BoxGeometry()
   const crown = new T.IcosahedronGeometry(1, 1)
   const leaf = new T.IcosahedronGeometry(1, 0)
-  const rod = new T.CylinderGeometry(.4, .51, 1, 9)
+  const rod = new T.CylinderGeometry(.34, .51, 1, 12, 4)
+  const bark=rod.getAttribute('position')
+  const tones:number[]=[]
+  for(let k=0;k<bark.count;k++) {
+    const angle=Math.atan2(bark.getX(k),bark.getZ(k))
+    const depth=Math.sin(5*angle+bark.getY(k)*2)*.072+1
+    bark.setX(k,bark.getX(k)*depth)
+    bark.setZ(k,bark.getZ(k)*depth)
+    const tint=.82+.18*Math.cos(5*angle)
+    tones.push(tint,tint,tint)
+  }
+  rod.setAttribute('color',new T.Float32BufferAttribute(tones,3))
+  rod.computeVertexNormals()
+  const petal=new T.IcosahedronGeometry(1,0)
+  const detail=randomSequence(87)
+  let owner:string|undefined
   const hill = new T.IcosahedronGeometry(1, 1)
   const dummy = new T.Object3D()
   function place(g: T.BufferGeometry, pos: Point, size: Point, color: number, zRotation = 0) {
@@ -118,21 +134,41 @@ export function furnishPlaza(scene: T.Scene, physics: Physics) {
     dummy.rotation.set(0, 0, zRotation)
     dummy.updateMatrix()
     if (!batches.has(g)) batches.set(g, [])
-    batches.get(g)!.push({ matrix: dummy.matrix.clone(), color })
+    batches.get(g)!.push({ matrix: dummy.matrix.clone(), color, owner })
   }
   const putBox = (p: Point, size: Point, color: number, solid = false) => {
     place(cube, p, size, color)
     if (solid) physics.box(p, size)
   }
   function tree(x: number, z: number, h: number) {
+    const trunk=plants.add('plant.bed.'+x+'.'+z+'.wood','trunk',[x,h*.28,z],[h*.054,h*.56,h*.054])
+    owner=trunk
+    for(let k=0;k<5;k++) {
+      const angle=k*2.4
+      dummy.position.set(x+Math.sin(angle)*h*.026,h*.09,z+Math.cos(angle)*h*.026)
+      dummy.rotation.set(-.46,angle,0,'YXZ')
+      dummy.scale.set(h*.029,h*.136,h*.029)
+      dummy.updateMatrix()
+      if(!batches.has(rod)) batches.set(rod,[])
+      batches.get(rod)!.push({matrix:dummy.matrix.clone(),color:0x594230,owner})
+    }
     place(rod, [x, h*.27, z], [h*.061, h*.57, h*.061], 0x694938)
     for (let i = -1; i <= 1; i += 2) {
       place(rod, [x+i*h*.068,h*.49,z], [h*.034,h*.37,h*.034], 0x73533f, -i*.58)
+    }
+    for(let k=0;k<6;k++) {
+      const angle=k*2.4
+      dummy.position.set(x+Math.sin(angle)*h*.09,h*(.48+.022*k),z+Math.cos(angle)*h*.09)
+      dummy.rotation.set(.78,angle,0,'YXZ')
+      dummy.scale.set(h*.018,h*.26,h*.018)
+      dummy.updateMatrix()
+      batches.get(rod)!.push({matrix:dummy.matrix.clone(),color:0x846049,owner})
     }
     for (let i = 0; i < 17; i++) {
       const a = i*2.4, d = Math.sqrt(i/17)*h*.28
       const u = x + Math.sin(a)*d, v = z + Math.cos(a)*d
       const y = h*(.94+random()*.16) - d*1.26, r = h*(.12+random()*.092)
+      owner=plants.add(trunk+'.'+i,'crown',[u,y,v],[r*2.15,r*2.15,r*2.15],trunk)
       place(crown,[u,y,v],[r*1.2,r,r],i > 9 ? 0x31734c : 0x75a733)
       for (let j = 0; j < 22; j++) {
         const b = j*2.4, t = random()*1.85-.85
@@ -141,19 +177,47 @@ export function furnishPlaza(scene: T.Scene, physics: Physics) {
         const color = shade > .92 ? 0xbcda4d : shade > .4 ? 0x92be3b : shade > -.1 ? 0x629f3b
           : shade > -.48 ? 0x39864b : 0x246049
         place(leaf, [u+Math.sin(b)*s*1.18,y+t*r,v+Math.cos(b)*s], [l,l*.77,l*.95],color, b)
+        if(j%4===1) {
+          const arc=s+l*.77
+          place(petal,[u+Math.sin(b)*arc*1.18,y+t*(r+l*.65),v+Math.cos(b)*arc],
+            [l*.4,l*.22,l*.43],shade>0?0xb0cc45:0x579749,b)
+        }
       }
     }
+    owner=undefined
   }
   function bed(x: number, z: number, w: number, d: number, height: number) {
     putBox([x,.21,z],[w,.42,d],0xb6ad99,true)
     putBox([x,.44,z],[w+.18,.12,d+.18],0xf1e8d6)
-    putBox([x,.51,z],[w-.42,.08,d-.42],0x7eac45)
+    putBox([x,.51,z],[w-.42,.08,d-.42],0x694c32)
+    for(const side of [-1,1]) {
+      putBox([x,.325,z+side*d/2],[w+.04,.035,.055],0x917f68)
+      putBox([x+side*w/2,.325,z],[.055,.035,d+.04],0x917f68)
+    }
     tree(x,z,height)
+    const nx=Math.ceil((w-.8)/1.8),nz=Math.ceil((d-.8)/1.8)
+    const dx=(w-.8)/nx,dz=(d-.8)/nz
+    const groups=new Map<number,string>()
     for (let i = 0; i < w*d*2; i++) {
       const u=x+(random()-.5)*(w-.8), v=z+(random()-.5)*(d-.8)
+      const col=Math.floor((u-x)/dx+nx/2),row=Math.floor((v-z)/dz+nz/2)
+      const index=col*nz+row
+      if(!groups.has(index)) groups.set(index,plants.add('plant.bed.'+x+'.'+z+'.shrub.'+index,'bush',
+        [x+(col+.5-nx/2)*dx,.82,z+(row+.5-nz/2)*dz],[dx,.59,dz]))
+      owner=groups.get(index)
       place(leaf,[u,.62,v],[.52,.27+random()*.39,.55],random()>.5?0x509339:0x82aa35)
-      if (random()>.38) place(leaf,[u,.98,v],[.12,.1,.1],random()>.5?0xffc245:0xf47149)
+      if (random()>.38) {
+        const tint=random()>.5?0xffc245:0xf47149
+        const y=.99+detail()*.22
+        place(rod,[u,(y+.62)/2,v],[.025,y-.62,.025],0x427f39)
+        place(petal,[u,y+.03,v],[.057,.07,.057],0xffdf6d)
+        for(let k=0;k<5;k++) {
+          const a=k*Math.PI*.4
+          place(petal,[u+Math.sin(a)*.069,y,v+Math.cos(a)*.069],[.076,.048,.076],tint,a*.4)
+        }
+      }
     }
+    owner=undefined
   }
   for (const [x,z] of [[-59,28],[-48,26],[-36,33],[19,13],[36,10],[51,2],[67,-4]] as const) {
     bed(x,z,5,4,6.6+random()*2.3)
@@ -186,8 +250,13 @@ export function furnishPlaza(scene: T.Scene, physics: Physics) {
   }
   const tint = new T.Color()
   for (const [geo, instances] of batches) {
-    const batch = new T.InstancedMesh(geo, new T.MeshStandardMaterial({ flatShading: true }), instances.length)
-    instances.forEach(({matrix,color},i) => { batch.setMatrixAt(i,matrix);batch.setColorAt(i,tint.setHex(color)) })
+    const batch = new T.InstancedMesh(geo, new T.MeshStandardMaterial({ flatShading: true,vertexColors:geo===rod }), instances.length)
+    instances.forEach(({matrix,color,owner},i) => {
+      batch.setMatrixAt(i,matrix)
+      batch.setColorAt(i,tint.setHex(color))
+      if (owner) plants.bind(owner,batch,i,matrix)
+    })
+    batch.computeBoundingSphere()
     batch.castShadow = geo !== hill
     if(geo===hill) batch.name='backdrop'
     batch.receiveShadow = true

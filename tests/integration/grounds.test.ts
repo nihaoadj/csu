@@ -2,6 +2,7 @@ import { beforeAll, expect, it } from 'vitest'
 import RAPIER from '@dimforge/rapier3d-compat'
 import { Scene, Vector3 } from 'three'
 import { buildWorld } from '../../src/physics/world'
+import { Vegetation } from '../../src/world/vegetation'
 import { furnishPlaza, disposeScene } from '../../src/world/plaza'
 import { trace } from '../../src/player/aim'
 import site from '../../src/world/site.json'
@@ -14,7 +15,9 @@ it('前坪步道和进场车道边线不被树池或灯杆截断', () => {
   const physics = buildWorld([])
   const scene = new Scene()
   try {
-    furnishPlaza(scene, physics)
+    const plants=new Vegetation()
+    furnishPlaza(scene, physics,plants)
+    for (const part of plants.parts) physics.add(part)
     for(const [key,poses] of placements()) {
       const model=catalog.assets.find(a=>a.id===key)!
       placeColliders(physics,poses,propBoxes(key,model.colliders))

@@ -29,12 +29,18 @@ export function buildWorld(parts: Part[]) {
   // An exact plane avoids lateral drift when sweeping a capsule over a very wide box.
   const ground = new RAPIER.HalfSpace({ x: 0, y: 1, z: 0 })
   world.createCollider(new RAPIER.ColliderDesc(ground).setCollisionGroups(SOLID))
-  for (const part of parts) {
-    const collider = box(part.center, part.size)
+  function add(part:Part) {
+    if(byId.has(part.id)) throw new Error('重复碰撞体 '+part.id)
+    const [w,h,d]=part.size
+    const shape=part.finish==='trunk' ? RAPIER.ColliderDesc.cylinder(h/2,w/2)
+      : part.finish==='crown' ? RAPIER.ColliderDesc.capsule(Math.max(0,(h-w)/2),w/2)
+      : RAPIER.ColliderDesc.cuboid(w/2,h/2,d/2)
+    const collider=world.createCollider(shape.setTranslation(...part.center).setCollisionGroups(SOLID))
     if (part.yaw || part.roll) collider.setRotation(orientation(part))
     byId.set(part.id, collider)
     byHandle.set(collider.handle, part)
   }
-  return { world, byId, byHandle, box }
+  for (const part of parts) add(part)
+  return { world, byId, byHandle, box, add }
 }
 export type Physics = ReturnType<typeof buildWorld>

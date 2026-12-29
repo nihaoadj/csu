@@ -8,7 +8,7 @@ function validTimbres(data: unknown): data is Timbres {
   const sounds = data as Partial<Record<Substance, Partial<Timbres[Substance]>>>
   const positive = (value: unknown, max: number) =>
     typeof value === 'number' && value > 0 && value <= max
-  return (['glass', 'metal', 'stone'] as const).every(material => {
+  return (['glass', 'metal', 'stone', 'wood', 'foliage'] as const).every(material => {
     const spec = sounds[material]
     return spec && positive(spec.filter, 20000) && positive(spec.pitch, 20000)
       && positive(spec.decay, 1) && Number.isInteger(spec.chips)
@@ -167,6 +167,16 @@ class ImpactAudio {
     const spec = this.sounds[hit.part.material]
     const gain = (hit.strength ?? 1) / (1 + hit.distance*.018)
     const delay = .018 + Math.min(.085,hit.distance*.0015)
+    if (hit.part.material==='wood') {
+      burst(211,.52*gain,delay,.23,61)
+      burst(1520,.62*gain,delay+.063,.18)
+      burst(117,.43*gain,delay+.19,.48,46)
+    }
+    if (hit.part.material==='foliage') {
+      burst(spec.filter,.49*gain,delay+.08,spec.decay)
+      burst(2150,.45*gain,delay+.16,.54)
+      return burst(spec.pitch,.29*gain,delay,.22)
+    }
     burst(spec.filter,gain,delay,spec.decay)
     burst(spec.pitch,.25*gain,delay,spec.decay,spec.pitch*.86)
     for (let i = 0; i < spec.chips; i++) {

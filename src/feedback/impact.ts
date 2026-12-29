@@ -5,7 +5,7 @@ import { orientation, type Part, type Substance } from '../world/campus'
 
 const jitter = () => Math.random() - .5
 const additive = { transparent: true, blending: T.AdditiveBlending, depthWrite: false }
-const sparks = { glass: 0x69ebff, metal: 0xff8a28, stone: 0xffddac }
+const sparks = { glass: 0x69ebff, metal: 0xff8a28, stone: 0xffddac, wood:0xe9ad62, foliage:0x81c93f }
 const whiteSpark = new T.Color(0xffffff).multiplyScalar(1.7)
 const forward = new T.Vector3(0,0,1)
 const up = new T.Vector3(0,1,0)
@@ -71,7 +71,7 @@ class ImpactTrail {
     this.size = size
     this.group.position.copy(center)
     this.group.visible = true
-    this.streaks.count = material === 'metal' ? this.speeds.length : 72
+    this.streaks.count = material==='foliage' ? 0 : material==='wood' ? 18 : material === 'metal' ? this.speeds.length : 72
     this.tint.setHex(sparks[material]).multiplyScalar(1.7)
     for (let i=0;i<this.streaks.count;i++) {
       const speed = this.speeds[i]!
@@ -81,9 +81,9 @@ class ImpactTrail {
       this.streaks.setColorAt(i, i%3===0 ? whiteSpark : this.tint)
     }
     if (this.streaks.instanceColor) this.streaks.instanceColor.needsUpdate = true
-    this.cloud.visible = material !== 'glass'
+    this.cloud.visible = material !== 'glass' && material!=='foliage'
     if (!this.cloud.visible) return
-    this.cloud.material.color.setHex(material === 'stone' ? 0xe4caae : 0x9eacb6)
+    this.cloud.material.color.setHex(material==='wood' ? 0xb88c62 : material === 'stone' ? 0xe4caae : 0x9eacb6)
     for (let i=0;i<this.offsets.count;i++) {
       this.axis.set(jitter(),jitter()+.16,jitter()).addScaledVector(normal,.38)
       this.offsets.setXYZ(i,this.axis.x,this.axis.y,this.axis.z)
