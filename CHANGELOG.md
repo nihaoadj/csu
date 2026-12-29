@@ -4,6 +4,7 @@
 
 ### 开发与协作
 
+- 新增 `npm run updates`。开工前查看主线新提交、队友并行分支和重叠路径，详见[团队动态](docs/team-updates.md)。
 - 补充[文档索引](docs/README.md)和[开发记录示例](docs/devlog/2026-12-29-team-workflow.md)，方便接手和复测历史任务。
 - 增加浏览器启动框架，支持 WebGL 2 初始化、鼠标锁定、暂停恢复和音效设置。使用 Node.js 24，在仓库根目录执行 `npm ci`、`npm run dev`。
 - 团队通过短期分支和 PR 更新主线。新增任务与缺陷模板、模型认领和跨模块交接流程，见[协作指南](CONTRIBUTING.md)。

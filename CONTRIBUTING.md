@@ -17,6 +17,7 @@ npm run dev
 
 ## 每天怎么更新
 
+先运行 `npm run updates`，确认主线和其他分支的影响。准备修改的路径也可以传给命令，例如 `npm run updates -- src/world`。按[团队动态](docs/team-updates.md)核对队友的接口变化并更新自己的交接说明。
 | 场景 | 在当前仓库执行 |
 | --- | --- |
 | 开始新任务 | `git fetch origin`，然后 `git switch --no-track -c fix/camera-offset origin/main` |

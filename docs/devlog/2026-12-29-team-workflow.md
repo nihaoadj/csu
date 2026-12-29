@@ -6,6 +6,10 @@
 
 开发者在根目录执行 `npm run verify` 即可按 CI 的次序检查代码。新增 Oxlint 后，旧工作区需要先运行 `npm ci`。
 
+## 影响与跟进
+
+从 [903dcff](https://github.com/nihaoadj/csu/commit/903dcff) 起，原有工作区需要同步锁文件。负责 CI 的成员可以直接复用 `npm run verify`，游戏运行代码和资产格式保持兼容。
+
 ## 原因与改动
 
 早期 CI 单独列出四个 npm 命令，开发者需要自行对照执行。增加静态检查时，两个地方容易漏改。现在由 [package.json](../../package.json) 定义执行次序，[GitHub Actions](../../.github/workflows/ci.yml) 负责准备环境并调用同一命令。PR 标题依赖 GitHub 事件数据，仍由工作流单独检查。

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "setup:git": "git config --local core.hooksPath .githooks && git config --local pull.ff only && git config --local push.default simple",
+    "updates": "node scripts/updates.ts",
     "dev": "vite --host 127.0.0.1",
     "build": "vite build --base ./",
     "preview": "vite preview --host 127.0.0.1",

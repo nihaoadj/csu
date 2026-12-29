@@ -12,6 +12,10 @@
 | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) · 127,256 | [代码审查](https://github.com/addyosmani/agent-skills/blob/702dac3bb2282d8c88c003acb15070e21331cd08/skills/code-review-and-quality/SKILL.md)、[决策记录](https://github.com/addyosmani/agent-skills/blob/702dac3bb2282d8c88c003acb15070e21331cd08/skills/documentation-and-adrs/SKILL.md)、[Git 与版本管理](https://github.com/addyosmani/agent-skills/blob/702dac3bb2282d8c88c003acb15070e21331cd08/skills/git-workflow-and-versioning/SKILL.md) | 从行为、可读性、模块边界、公开安全和性能五方面审查。高成本技术决定记录上下文与后果。按可回退结果拆分提交，按版本汇总更新 | [审查维度](../REVIEW.md#复核顺序)、[技术选型](tech-stack.md)、PR 回退说明 |
 | [EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin) · 26,577 | [项目规范](https://github.com/EveryInc/compound-engineering-plugin/blob/218571a3e063c4d6129809bf177513b24fd4237f/skills/ce-setup/SKILL.md)、[工作区隔离](https://github.com/EveryInc/compound-engineering-plugin/blob/218571a3e063c4d6129809bf177513b24fd4237f/skills/ce-worktree/SKILL.md)、[代码审查](https://github.com/EveryInc/compound-engineering-plugin/blob/218571a3e063c4d6129809bf177513b24fd4237f/skills/ce-code-review/SKILL.md) | 规则分文件维护，先发现已有工作区，再按需隔离并行修改。问题按影响分级，区分推断和已复现现象 | [职责入口](../AGENTS.md#规范维护)、`git worktree list`、[审查分级](../REVIEW.md#审查分级与处理) |
 
+## 如何感知其他成员的更新
+
+[团队动态](team-updates.md)参考三份技能。ECC 的[团队任务编排](https://github.com/affaan-m/ECC/blob/b5aa19e15c8fd370319ea22f8d1104d42aa0af34/skills/team-agent-orchestration/SKILL.md)强调负责人、范围、状态和交付证据，我们把这些放在任务与 PR。Superpowers 的[并行分工](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/dispatching-parallel-agents/SKILL.md)强调独立工作与集成时核对重复修改，对应 `npm run updates` 的路径交集。Compound Engineering 的[交接](https://github.com/EveryInc/compound-engineering-plugin/blob/218571a3e063c4d6129809bf177513b24fd4237f/skills/ce-handoff/SKILL.md)强调链接真实记录并复查最新状态，因此交接说明保留可核对的提交、影响和下一步。
+
 ## 适配本项目的决定
 
 - **游戏循环**　共享配置与输入样例保持可复用。Three.js 向量、Rapier 刚体和对象池由所属模块原地更新，避免按帧深拷贝。用暂停、复原和同帧多步场景检查状态泄漏。

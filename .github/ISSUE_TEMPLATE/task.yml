@@ -25,7 +25,7 @@ body:
     id: coordination
     attributes:
       label: 分工与依赖
-      description: 填写负责人或待认领、接口约定和先后顺序。修改二进制资产时列出源文件路径、基准提交、编辑者和交接点。
+      description: 写清负责人、准备修改的文件、影响的模块和先后顺序。开工后补上分支或 PR 链接。修改二进制资产时列出源文件路径、基准提交、编辑者和交接点。
     validations:
       required: true
   - type: textarea

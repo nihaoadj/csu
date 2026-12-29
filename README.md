@@ -24,6 +24,7 @@ npm run verify
 
 ## 一起开发
 
+开工先执行 `npm run updates`，查看队友的新提交、并行分支和重叠文件。需要接手任务时打开[团队动态](docs/team-updates.md)，其中有在做的任务、PR、模型认领入口和交接示例。
 从[开放任务](https://github.com/nihaoadj/csu/issues)选取工作，或[报告问题](https://github.com/nihaoadj/csu/issues/new/choose)。[日常更新与协作](CONTRIBUTING.md)说明同步代码、分工、模型交接与合并流程。查看[更新记录](CHANGELOG.md)了解近期变化。外部贡献者可通过 fork 发起 PR。
 
 ## 项目入口
