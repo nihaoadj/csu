@@ -24,7 +24,7 @@ npm run verify
 
 ## 一起开发
 
-从[开放任务](https://github.com/nihaoadj/csu/issues)选取工作，或[报告问题](https://github.com/nihaoadj/csu/issues/new/choose)。[多人协作指南](CONTRIBUTING.md)说明任务认领、模块分工、独立工作区、模型交接与合并流程。外部贡献者可通过 fork 发起 PR。
+从[开放任务](https://github.com/nihaoadj/csu/issues)选取工作，或[报告问题](https://github.com/nihaoadj/csu/issues/new/choose)。[日常更新与协作](CONTRIBUTING.md)说明同步代码、分工、模型交接与合并流程。查看[更新记录](CHANGELOG.md)了解近期变化。外部贡献者可通过 fork 发起 PR。
 
 ## 项目入口
 
