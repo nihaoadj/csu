@@ -54,12 +54,24 @@ export function bindParts(data: Manifest, model: T.Group) {
   return parts
 }
 
+const base = './assets/campus/xiaoxiang/'
+
+async function readAsset<T>(url: string, decode: (response: Response) => Promise<T>) {
+  const signal = AbortSignal.timeout(15_000)
+  try {
+    const response = await fetch(url, { signal })
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    return await decode(response)
+  } catch (error) {
+    const reason = signal.aborted ? '请求超时' : error instanceof Error ? error.message : '读取失败'
+    throw new Error(`${url.split('/').pop()} 加载失败（${reason}）`, { cause: error })
+  }
+}
+
 export async function loadCampus() {
-  const base = './assets/campus/xiaoxiang/'
-  const response = await fetch(base + 'campus.json')
-  if (!response.ok) throw new Error(`campus.json 加载失败（${response.status}）`)
-  const data: Manifest = await response.json()
-  const { scene } = await new GLTFLoader().loadAsync(base + 'library.glb')
+  const data = await readAsset<Manifest>(base + 'campus.json', response => response.json())
+  const { scene } = await readAsset(base + 'library.glb', async response =>
+    new GLTFLoader().parseAsync(await response.arrayBuffer(), base))
   const parts = bindParts(data, scene)
   const group = new T.Group()
   const slots = new Map<string, { batch: T.InstancedMesh; index: number; pose: T.Matrix4 }>()

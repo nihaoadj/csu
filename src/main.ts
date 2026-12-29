@@ -17,7 +17,7 @@ import { loadAudio } from './feedback/audio'
 import { ImpactFX } from './feedback/impact'
 import { Debris } from './destruction/debris'
 
-async function createGame(session: Session): Promise<Game> {
+async function createGame(session: Session) {
   const context = canvas.getContext('webgl2', { antialias: true, alpha: false })
   if (!context) throw new Error('需要 WebGL 2，请在支持硬件加速的浏览器中打开。')
   const [campus, audio] = await Promise.all([loadCampus(), loadAudio(), RAPIER.init()])
@@ -59,6 +59,7 @@ async function createGame(session: Session): Promise<Game> {
   }
 
   function draw(alpha: number) {
+    if (preferences.reduced) fx.reduceMotion()
     const hit = pose(alpha,cameraTime)
     cameraTime = 0
     sight(camera,rig.third,hit)
@@ -134,8 +135,7 @@ async function createGame(session: Session): Promise<Game> {
     hud.update(dt,round.parts.count,pulse.ready)
   }
 
-  if (!audio) disableSound()
-  return {
+  const game: Game = {
     tick, pause, restore, draw,
     resize() {
       renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))
@@ -153,6 +153,7 @@ async function createGame(session: Session): Promise<Game> {
       renderer.dispose()
     },
   }
+  return { game, soundAvailable: !!audio }
 }
 
 async function boot() {
@@ -160,8 +161,9 @@ async function boot() {
   show('loading')
   try {
     const session = new Session()
-    const game = await createGame(session)
+    const { game, soundAvailable } = await createGame(session)
     session.start(game)
+    if (!soundAvailable) disableSound()
   } catch (e) {
     show('error')
     message(e instanceof Error ? e.message : '加载失败，请重试')

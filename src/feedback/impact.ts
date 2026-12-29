@@ -131,6 +131,13 @@ export class ImpactFX {
     this.update(0)
   }
 
+  reduceMotion() {
+    if (this.reduced || !this.group.visible) return
+    this.reduced = true
+    this.flash.visible = false
+    this.update(0)
+  }
+
   update(dt: number) {
     if (this.repaired.visible) {
       this.repaired.material.opacity -= dt*2.6

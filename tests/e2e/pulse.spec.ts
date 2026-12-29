@@ -55,8 +55,11 @@ test('静音和低动态保留材质提示，射空清除提示，同步复原�
   // Rotate from spawn to the ground-floor entrance pane and fire through the gap.
   await turn(-53,74)
   await fire('玻璃碎裂')
+  const glass = Number(await page.locator('#count').innerText())
   await fire('墙板崩落')
   const removed = await page.locator('#count').textContent()
+  expect(Number(removed)).toBeGreaterThan(glass)
+  await expect(page.locator('#chain')).toHaveText('+' + (Number(removed) - glass))
   await turn(0,-499)
   await fire('')
   await expect(page.locator('#chain')).toHaveText('')

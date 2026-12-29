@@ -27,10 +27,14 @@ it('连射耗尽碎块预算后，新落点仍有飞散物，复原释放全部�
       debris.launch(part, { part, point: new Vector3(...part.center), normal, round: 0, distance: 2 })
     }
     const next = data.parts.find(part => part.id === 'library.eastwing.pane.0.0')!
-    debris.launch(next, { part: next, point: new Vector3(...next.center), normal, round: 0, distance: 2 })
+    const impact = { part: next, point: new Vector3(...next.center), normal, round: 0, distance: 2 }
+    debris.launch(next, impact)
     const fragments = world.bodies.getAll()
-    expect(fragments.length).toBeLessThanOrEqual(72)
+    expect(fragments.length).toBe(72)
     expect(fragments.some(body => body.translation().x > 28)).toBe(true)
+    const neighbor = data.parts.find(part => part.id === 'library.eastwing.pane.1.0')!
+    debris.launch(neighbor, impact)
+    expect(world.bodies.getAll().map(body => body.handle)).toEqual(fragments.map(body => body.handle))
     debris.clear()
     expect(world.bodies.len()).toBe(0)
   } finally {

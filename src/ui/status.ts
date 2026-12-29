@@ -45,8 +45,10 @@ export function status(total: number) {
       if (!time && note.style.opacity === '0') return
       time = Math.max(0,time-dt)
       if (time < .62) reticle.classList.remove('hit')
-      note.style.opacity = String(Math.min(1,time*4))
-      note.style.translate = preferences.reduced ? '-50%' : `-50% ${(time-.8)*16}px`
+      const opacity = String(Math.min(1,time*4))
+      if (note.style.opacity !== opacity) note.style.opacity = opacity
+      if (!preferences.reduced) note.style.translate = `-50% ${(time-.8)*16}px`
+      else if (note.style.translate !== '-50%') note.style.translate = '-50%'
     },
   }
 }
