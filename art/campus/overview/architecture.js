@@ -1,152 +1,17 @@
-import {T,scene,layer,data,block,wing,footprint,glass,sign,quad,tri,bar,slab,rect,eachSegment,rand,pick,white,stone,steel,roof,pane,TAU,inside} from './core.js';
+import {layer,data,block,wing,footprint,sign,slab,rect,eachSegment,white,stone,steel,roof,pane,inside} from './core.js';
 import {paving} from './land.js';
-const cream='#f7f2e7', dk='#324f60',mid='#819499',black='#273c46';
+import {library} from './library.js';
+import {teaching} from './teaching.js';
+import {entrance} from './entrance.js';
+const cream='#f7f2e7', dk='#324f60';
 function steps(x,z,w,n,dir=1){
  for(let i=0;i<n;i++)block(x,0,z+dir*i*.52,w,.16*(n-i),.55,stone)
-}
-function cornice(x,z,w,d,h,n){
- for(let i=1;i<=n;i++)block(x,h*i/n-.31,z,w+.7,.42,d+.7,cream)
 }
 function plant(x,h,z,w=4,d=5){
  block(x,h,z,w,1.4,d,'#919a97');block(x,h+1.4,z,w+.35,.21,d+.35,'#daddd4')
 }
-function library(){
- layer("02 图书馆与中南讲堂");
- // Raised central reading block, glazed west entrance and low north and south halls.
- wing(1380,1435,58,71,35,7,2,cream);
- wing(1357,1438,14,73,32,7,0);
- wing(1361,1383,34,37,17,3,1,white);
- wing(1382,1495,48,53,15,3,1);
- wing(1397,1496,20,49,16,3,3);
- for(let z of [1382,1495]){
-  let x=z===1382?1342:1357,l=z===1382?35:48;
-  for(let i=-l/2;i<=l/2+.1;i+=5)block(x,0,z+i,2.3,15.8,1.15,stone);
-  block(x,15,z,3,1.8,l+2,cream)
- }
- block(1352,0,1435,6,33,64,cream);
- wing(1348,1447,3.8,28,29.5,6,3,'#aac5cf');block(1347,29.7,1447,5,4.4,31,cream);
- for(let z of [1432,1461])block(1347.6,0,z,5.2,34.1,2.6,stone);
- block(1351,0,1429,16,40,4.2,'#e6e2d7');
- block(1342.9,0,1429,.3,33,3.8,pane);
- for(let z=1401;z<1428;z+=3.6)block(1346.8,0,z,2.5,32,1.2,cream);
- for(let i=0;i<24;i++)block(1410.6,3,1402+i*2.92,2,31,.52,cream);
- block(1412,30,1435,2.4,2.75,71,pane);
- block(1411.7,33,1435,3.2,2.6,73,cream);
- wing(1409,1455,4,23,29,6,3);
- for(let z of [1400,1469])block(1409,0,z,5,35.8,2.6,cream);
- for(let i=0;i<6;i++)block(1345-i*.62,0,1446,.65,1.04-i*.15,26,'#c4c3ba');
- block(1344,5,1446,7,.55,25,'#6a7f81');
- block(1356,14.2,1496,3,2.7,47,stone);
- sign('中南讲堂',1354.4,15.55,1496,18,2.3,-Math.PI/2,'#a46823');
- sign('图书馆',1344.43,31.75,1447,24,3.7,-Math.PI/2,'#544838');
- block(1382,35,1435,16,2.5,28,'#b6c1c1');
- for(let i=0;i<10;i++)block(1382,37.55,1422+i*2.85,15,.35,.32,'#6f8188');
- for(let z of [1410,1458])plant(1398,35.5,z,7,10);
- for(let i=0;i<5;i++)block(1365,36,1410+i*11,6,1,6,'#ced1ca');
- for(const z of [1385,1413,1477,1505]){
-  for(const x of [1316,1324]){
-   block(x,.04,z,6.6,.41,19.5,'#bfbdb2');
-   block(x,.46,z,6,.55,18.8,'#708a46')
-  }
- }
- for(let z of [1401,1432,1462,1492])for(let x of [1283,1334]){
-  block(x,0,z,.25,5.6,.25,'#59636a');block(x,5.5,z,.6,.83,.6,'#fff3ce');block(x,6.3,z,.8,.19,.8,'#425360')
- }
- for(let i=0;i<12;i++)block(1304,.022,1439+i*1.23,11,.022,.61,'#f4f2e7')
-}
-function arcRoof(cx,cz,inner,outer,start,end,top){
- const pt=(a,r,h)=>[cx+Math.cos(a)*r,h,cz+Math.sin(a)*r];
- const n=26;
- for(let i=0;i<n;i++){
-  let a=start+(end-start)*i/n,b=start+(end-start)*(i+1)/n;
-  let face=(r,h1,h2,col)=>quad(pt(a,r,h1),pt(b,r,h1),pt(b,r,h2),pt(a,r,h2),col);
-  let roofPart=(r1,r2,h,col)=>quad(pt(a,r1,h),pt(b,r1,h),pt(b,r2,h),pt(a,r2,h),col);
-  const bay=i%5===2||i%5===3,edge=outer-(bay?9.5:0),band=outer-20;
-  quad(pt(a,edge-1,.1),pt(b,edge-1,.1),pt(b,edge-1,top-1),pt(a,edge-1,top-1),'#9aafb9',glass[3],.5,2);
-  face(inner,0,top,steel);face(edge,top-1.1,top,cream);
-  face(outer+1,.05,1.08,stone);
-  roofPart(inner,band,top-1.48,'#354653');roofPart(inner-1,inner+12,top,white);
-  roofPart(band,edge+.25,top,white);
-  face(inner+12,top-1.5,top,stone);face(band,top-1.48,top,stone);
-  bar(pt(a,inner+11,top-.24),pt(a,band,top-.24),.55,'#9babb2');
-  bar(pt(a,inner+12,top-.31),pt(b,band,top-1.31),.22,'#828d92');
-  bar(pt(a,outer+.5,.18),pt(a,outer+.5,1.52),.57,cream);
-  if(!bay)bar(pt(a,edge-.8,.15),pt(a,edge-.5,top-.13),.82,stone);
-  if(i%5===2||i%5===4){
-   quad(pt(a,outer-10.6,.1),pt(a,outer-1,.1),pt(a,outer-1,top),pt(a,outer-10.6,top),stone);
-   bar(pt(a,outer+1,.08),pt(a,outer-.7,top-.6),1.02,stone)
-  }
- }
- for(const a of [start,end])quad(pt(a,inner,0),pt(a,outer,0),pt(a,outer,top),pt(a,inner,top),stone)
-}
-function teaching(){
- layer("03 综合教学楼 A 座");
- wing(1101,1345,157,20,22,4,1);wing(1027,1359,20,33,21,4);wing(1159,1358,54,32,21,4,2);
- for(let i=0;i<=34;i++)block(1022+i*4.6,0,1333,1.1,22.8,2.5,white);
- cornice(1101,1345,158,22,22,4);block(1100,0,1331,22,5,7,pane);steps(1100,1328,25,5,-1);
- layer("03 综合教学楼 B 座");
- wing(1101,1403,187,21,26.5,6,0);wing(1051,1426,86,21,23,5,1);wing(1153,1424,88,24,24,5,0);
- for(let x of [1037,1164])wing(x,1382,5,22,4,1,3,white,6);
- for(let x of [1025,1097,1179])plant(x,27,1405,13,5);
- layer("03 综合教学楼 C 座");
- wing(1097,1490,197,16,27,6,1);cornice(1097,1490,198,17,27,6);
- for(let x=999;x<=1194;x+=4.8)block(x,0,1499.6,.58,27.6,1.8,cream);
- for(let x of [1004,1077,1111,1188]){wing(x,1490,8,21,28,6,3,'#bfcfd1');plant(x,28.6,1490,6,8)}
- for(let x of [1075,1111]){
-  wing(x,1458,5,49,4.3,1,3,'#9ec2c5',7);
-  block(x,6.6,1458,5.6,.5,49,steel);
-  for(let i=0;i<10;i++)for(let dx of [-2.65,2.65]){
-   bar([x+dx,7,1434+i*4.8],[x+dx,11.35,1438.8+i*4.8],.27,steel);
-   bar([x+dx,11.35,1434+i*4.8],[x+dx,7,1438.8+i*4.8],.27,steel)
-  }
- }
- layer("03 综合教学楼 D 座");
- wing(1094,1550,30,105,13.5,3,3);block(1094,14.2,1553,15,.7,106,white);
- for(let k=0;k<4;k++)block(1094,14.91,1517+k*23,16,1,4.8,'#728792');
- wing(1094,1609,52,10,9,2,3);block(1094,9.8,1609,54,.6,12,cream);
- wing(1038,1554,82,13,10,2,3);wing(1159,1534,104,16,10,2,3);
- arcRoof(1052,1545,17,59,.08*Math.PI,.975*Math.PI,11.6);
- arcRoof(1133,1520,30,80,.018*Math.PI,.63*Math.PI,13.2);
- block(1094,3.9,1615,27,.45,5,steel);
- for(let j=-2;j<=2;j++){
-  block(1094+4*j,.93,1614.17,3.75,2.95,.24,'#2e4d5a');
-  for(let k of [-1,1])block(1094+4*j+k*.17,1.89,1614.38,.08,.93,.15,white)
- }
- for(let i=0;i<4;i++)block(1094,.15,1614+i*.67,43,1.12-i*.23,.68,cream);
- for(let i=0;i<5;i++){
-  const p=Array.from({length:17},(_,k)=>[1094+Math.cos(k*Math.PI/16)*13,1500+Math.sin(k*Math.PI/16)*9.3]);
-  footprint(p,3.7,1,3,'#afc2c7',9.2+4*i,'#c4c9ca')
- }
- for(let [x,z,txt] of [[1083,1333,'A'],[1165,1437,'B'],[1150,1499,'C']]){
-  layer("03 综合教学楼 "+txt+" 座");
-  if(txt==='A')sign('A',x,18,1331.5,5,3,Math.PI);else sign(txt,x,20,z+2,4,3)
- }
-}
 function east(){
- layer("01 东门");
- // East gate pillars spread on a circular approach.
- for(let sign of [-1,1])for(let j=0;j<7;j++){
-  const z=sign*(14+j*12),x=1979+z*z*.0033,h=10.8-j*.41,r=-Math.atan(.0065*z);
-  block(x,0,1312+z,4.4,h,5.3,'#dfc497',r);
-  block(x,0,1312+z,5,.63,6,'#aa9e80',r);
-  if(j<6)block(x+z*.034,3.3,1312+z+sign*6,1.3,1.6,10,'#c6ad7f',r);
-  if(!j)signText(x,1312+z)
- }
- function signText(x,z){for(let j=0;j<4;j++)sign('中南大学'[j],x+2.24,9-2.05*j,z+.0065*(z-1312)*-2.24,2.05,1.99,Math.PI/2+Math.atan(.0065*(z-1312)),'#563e27')}
- for(let s of [-1,1]){block(1968,0,1314+s*6,4,2.8,3,steel);block(1968,2.8,1314+s*6,5,.4,4,cream)}
- layer("01 校史馆");
- const r=-.37;
- for(let x=-31;x<=31;x+=12.4)for(let z=-23;z<=24;z+=11.5){
-  if(Math.abs(x)<28&&Math.abs(z)<20)continue;
-  block(1667+x*Math.cos(r)-z*Math.sin(r),0,1315+x*Math.sin(r)+z*Math.cos(r),1,10,1,'#513d34',r)
- }
- wing(1667,1316,48,33,9.5,2,3,'#819792',0,r);block(1667,9,1315,73,13,57,'#f0f2ec',r);
- for(let i=0;i<5;i++){
-  let x=-27+i*13.5;
-  block(1667+x*Math.cos(r),22,1315+x*Math.sin(r),10,2.5,42,'#b9c3c5',r)
- }
- for(let i=0;i<8;i++)block(1667,9.5+i*1.55,1315,73.3,.16,57.4,'#b9c9c7',r);
- sign('中南大学校史馆',1685,2.4,1344,26,2.6,.37,'#faf8ef');
+ entrance();
  layer("01 商学院");
  wing(1813,1399,123,18,34,9,2);
  // Follow the two north setbacks and angled east wing of 1257104114.
@@ -173,7 +38,7 @@ function east(){
 }
 // Photo references 06-01 and 06-02. Local axes follow each surveyed facade.
 function north(id,p){
- const brick='#bb6950',trim='#dfb598',dark='#314652';
+ const brick='#bb6950',dark='#314652';
  if(id===660915679){
   // The surveyed outline includes the open portico. Set the glazed line back
   // inside that envelope so the piers never project onto the eastern drive.

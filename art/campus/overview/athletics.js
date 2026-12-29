@@ -1,7 +1,9 @@
 import {T,layer,block,bar,wing,glass,sign,quad,rect,mesh,white,steel,stone,surface,map,TAU,slab} from './core.js';
 import {paving} from './land.js';
-function plane(c,x,z,w,d,r=0){
- const m=mesh(new T.PlaneGeometry(w,d),new T.MeshLambertMaterial({map:map(c,false),alphaTest:.4}),x,.21,z);
+function plane(c,x,z,w,d,r=0,repeat=1){
+ const g=new T.PlaneGeometry(w,d),uv=g.attributes.uv;
+ if(repeat>1)for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*repeat);
+ const m=mesh(g,new T.MeshLambertMaterial({map:map(c,repeat>1),alphaTest:.4}),x,.21,z);
  m.rotation.order='YXZ';m.rotation.x=-Math.PI/2;m.rotation.y=-r;m.receiveShadow=true
 }
 function lights(x,z,h){
@@ -13,7 +15,8 @@ function lights(x,z,h){
 }
 // 05-27/28. The north track abuts a green apron, with open grass to the east.
 function field(x,z,rot,stands){
- const c=surface(1100,1900);c.scale(10,10);c.translate(55,95);
+ // Draw directly at the GLB texture size. The plane restores the 110 × 190 m aspect.
+ const c=surface(2048,4096);c.scale(2048/110,4096/190);c.translate(55,95);
  const paint='#fff1da',half=42.195,inner=36.5;
  function ring(r,fill){
   c.beginPath();c.arc(0,-half,r,Math.PI,TAU);c.arc(0,half,r,0,Math.PI);c.closePath();
@@ -126,33 +129,36 @@ function games(){
  paving([[209,751],[348,751],[348,785],[352,785],[352,817],[372,817],[372,850],[210,850]]);
  for(let j=0;j<3;j++){
   const count=j===2?8:7,w=count*19.5,z=768+j*32.5,x=211+w/2;
-  const c=surface(w*10,320);c.scale(10,10);
-  c.fillStyle='#477c74';c.fillRect(0,0,w,32);
+  // A single court tile preserves fine lines without a texture as wide as the entire row.
+  const c=surface(512,1024);c.scale(512/19.5,1024/32);
+  c.fillStyle='#477c74';c.fillRect(0,0,19.5,32);
   c.strokeStyle='#fff2dd';c.lineWidth=.16;
-  for(let i=0;i<count;i++){
-   c.save();c.translate(i*19.5+9.75,16);
-   c.strokeRect(-7.5,-14,15,28);c.beginPath();c.arc(0,0,1.8,0,TAU);c.stroke();
-   c.fillStyle='#aa6258';c.fillRect(-7.5,-.08,15,.16);
-   for(let s of [-1,1]){
-    c.save();c.scale(1,s);c.beginPath();c.arc(0,-12.425,6.75,0,Math.PI);c.fill();c.stroke();
-    c.fillRect(-6.75,-14,13.5,1.6);c.strokeRect(-2.45,-14,4.9,5.8);
-    c.beginPath();c.arc(0,-8.2,1.8,0,TAU);c.stroke();c.restore();
+  c.translate(9.75,16);
+  c.strokeRect(-7.5,-14,15,28);c.beginPath();c.arc(0,0,1.8,0,TAU);c.stroke();
+  c.fillStyle='#aa6258';c.fillRect(-7.5,-.08,15,.16);
+  for(let s of [-1,1]){
+   c.save();c.scale(1,s);c.beginPath();c.arc(0,-12.425,6.75,0,Math.PI);c.fill();c.stroke();
+   c.fillRect(-6.75,-14,13.5,1.6);c.strokeRect(-2.45,-14,4.9,5.8);
+   c.beginPath();c.arc(0,-8.2,1.8,0,TAU);c.stroke();c.restore();
+   for(let i=0;i<count;i++){
     const a=211+i*19.5+9.75;
     block(a,0,z+15.3*s,.22,3.4,.22,steel);
     block(a,3.2,z+14*s,.18,.18,3,steel);
     block(a,3,z+12.8*s,1.85,1.12,.12,white);
     block(a,3.23,z+12.42*s,.5,.08,.5,'#c75739')
    }
-   c.restore()
   }
-  plane(c,x,z,w,32);
+  plane(c,x,z,w,32,0,count);
   for(let i=0;i<=count;i+=2)lights(211+i*19.5,z+15.6,10)
  }
  fence(279.25,784,137.5,65);fence(289,833.1,157,32.6);
  paving(rect(262,728.9,141,35.8));
+ const tennis=surface(256,512,2);
+ tennis.fillStyle='#468c7f';tennis.fillRect(0,0,256,512);tennis.fillStyle='#397ba0';tennis.fillRect(45,68,166,376);
+ tennis.strokeStyle='#eff4ec';tennis.lineWidth=3;tennis.strokeRect(45,68,166,376);tennis.strokeRect(66,68,124,376);tennis.strokeRect(66,155,124,202);tennis.strokeRect(66,155,62,202);
  for(let j=0;j<8;j++){
-  const x=202+j*17,c=surface(256,512);c.fillStyle='#468c7f';c.fillRect(0,0,256,512);c.fillStyle='#397ba0';c.fillRect(45,68,166,376);c.strokeStyle='#eff4ec';c.lineWidth=3;c.strokeRect(45,68,166,376);c.strokeRect(66,68,124,376);c.strokeRect(66,155,124,202);c.strokeRect(66,155,62,202);
-  plane(c,x,728,16.8,32);
+  const x=202+j*17;
+  plane(tennis,x,728,16.8,32);
   block(x,.22,728,12.8,.98,.08,steel);block(x,1.2,728,12.8,.08,.1,white);
   if(j%2)block(x-8.5,2.4,728,2.1,.14,5.6,white);
   if(j%2)for(const s of [-1,1])block(x-8.5,0,728+s*2,.15,2.4,.15,steel)
@@ -164,20 +170,21 @@ function badminton(){
  // Mapped outline 1029568860. Internal markings are indicative.
  paving([[222,850.5],[403,850.5],[403,871.5],[418,871.5],[418,893],[222,893]],'#d8c9b5');
  for(const [z,count,pitch] of [[861,9,20],[882,10,19.5]]){
-  const w=count*pitch,c=surface(w*10,200);c.scale(10,10);
-  c.fillStyle='#d1c4b1';c.fillRect(0,0,w,20);c.lineWidth=.13;c.strokeStyle='#fff9ea';
+  const w=count*pitch,c=surface(512);c.scale(512/pitch,512/20);
+  c.fillStyle='#d1c4b1';c.fillRect(0,0,pitch,20);c.lineWidth=.13;c.strokeStyle='#fff9ea';
+  c.translate(pitch/2,0);
+  c.fillStyle='#b1ab91';c.fillRect(-7.6,6,15.2,8);
+  c.strokeRect(-6.7,6.95,13.4,6.1);c.strokeRect(-6.7,7.41,13.4,5.18);
+  c.strokeRect(-1.98,6.95,3.96,6.1);
+  for(let s of [-1,1]){
+   c.beginPath();c.moveTo(6.7*s,10);c.lineTo(1.98*s,10);c.stroke()
+  }
   for(let i=0;i<count;i++){
    const x=(i+.5)*pitch;
-   c.fillStyle='#b1ab91';c.fillRect(x-7.6,6,15.2,8);
-   c.strokeRect(x-6.7,6.95,13.4,6.1);c.strokeRect(x-6.7,7.41,13.4,5.18);
-   c.strokeRect(x-1.98,6.95,3.96,6.1);
-   for(let s of [-1,1]){
-    c.beginPath();c.moveTo(x+6.7*s,10);c.lineTo(x+1.98*s,10);c.stroke();
-    block(223+x,0,z+s*3.1,.1,1.78,.1,steel)
-   }
+   for(let s of [-1,1])block(223+x,0,z+s*3.1,.1,1.78,.1,steel);
    block(223+x,1,z,.075,.75,6.2,'#697873');block(223+x,1.75,z,.1,.06,6.2,white)
   }
-  plane(c,223+w/2,z,w,20)
+  plane(c,223+w/2,z,w,20,0,count)
  }
 }
 function gym(x,z,w,d,r,h){
