@@ -29,6 +29,7 @@ npm run verify
 
 ## 项目入口
 
+- [校园场景道具库](art/campus/props/README.md) 提供 16 件静态道具的近远景模型、离线预览和导出方法。
 - [文档规范与索引](docs/README.md)说明每类更新写在哪里。[开发记录](docs/devlog/README.md)提供模板和实际示例。
 - [初版规划](docs/plans/2026-12-29-1304-feat-csu-xiaoxiang-sandbox-plan.md) 提供玩法、键位、八个开发单元、依赖顺序与验收目标。
 - [地图与建筑参考](docs/research/xiaoxiang-campus.md) 汇集五栋建筑的校方照片、地图条目与待核实细节。

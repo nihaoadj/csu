@@ -1,0 +1,670 @@
+{
+  "version": 1,
+  "date": "2026-12-29",
+  "author": "CSU 沙盒 · Codex 程序化建模",
+  "source": "art/campus/props",
+  "origin": "原创程序化造型与标牌，用于 CSU 项目。照片仅作环境参考，无外部模型、图片或字体文件。尺寸与导视方向为美术估计。",
+  "units": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "pivot": "ground",
+  "colliders": "局部坐标；size 为完整边长；树池可跨越。",
+  "assets": [
+    {
+      "id": "bench",
+      "name": "木质长椅",
+      "category": "公共设施",
+      "ref": "L3",
+      "description": "木条座面、弧形扶手和金属支架。",
+      "colliders": [
+        {
+          "type": "box",
+          "center": [
+            0,
+            0.235,
+            0
+          ],
+          "size": [
+            1.83,
+            0.47,
+            0.535
+          ]
+        },
+        {
+          "type": "box",
+          "center": [
+            0,
+            0.689,
+            -0.224
+          ],
+          "size": [
+            1.83,
+            0.443,
+            0.117
+          ]
+        }
+      ],
+      "size": [
+        1.84,
+        0.91,
+        0.665
+      ],
+      "near": {
+        "filename": "bench.glb",
+        "triangles": 2736,
+        "bytes": 81920
+      },
+      "far": {
+        "filename": "bench-far.glb",
+        "triangles": 404,
+        "bytes": 25436
+      }
+    },
+    {
+      "id": "bins",
+      "name": "分类垃圾箱",
+      "category": "公共设施",
+      "ref": "L3",
+      "description": "双投口与独立雨盖，建议沿步道外缘布置。",
+      "colliders": [
+        {
+          "type": "box",
+          "center": [
+            0,
+            0.54,
+            0
+          ],
+          "size": [
+            1.14,
+            1.08,
+            0.536
+          ]
+        }
+      ],
+      "size": [
+        1.22,
+        1.172,
+        0.619
+      ],
+      "near": {
+        "filename": "bins.glb",
+        "triangles": 1192,
+        "bytes": 156780
+      },
+      "far": {
+        "filename": "bins-far.glb",
+        "triangles": 156,
+        "bytes": 12100
+      }
+    },
+    {
+      "id": "lamp",
+      "name": "双头路灯",
+      "category": "公共设施",
+      "ref": "L3",
+      "description": "深色灯杆与暖色灯罩，灯光需在场景内单独添加。",
+      "colliders": [
+        {
+          "type": "box",
+          "center": [
+            0,
+            2.55,
+            0
+          ],
+          "size": [
+            0.23,
+            5.1,
+            0.23
+          ]
+        }
+      ],
+      "size": [
+        1.7,
+        5.116,
+        0.606
+      ],
+      "near": {
+        "filename": "lamp.glb",
+        "triangles": 2032,
+        "bytes": 72852
+      },
+      "far": {
+        "filename": "lamp-far.glb",
+        "triangles": 448,
+        "bytes": 24384
+      }
+    },
+    {
+      "id": "notice",
+      "name": "校园导览栏",
+      "category": "公共设施",
+      "ref": "P1",
+      "description": "导览图为示意，需按最终地图替换。",
+      "colliders": [
+        {
+          "type": "box",
+          "center": [
+            -1.11,
+            0.395,
+            0
+          ],
+          "size": [
+            0.148,
+            0.79,
+            0.161
+          ]
+        },
+        {
+          "type": "box",
+          "center": [
+            1.11,
+            0.395,
+            0
+          ],
+          "size": [
+            0.148,
+            0.79,
+            0.161
+          ]
+        },
+        {
+          "type": "box",
+          "center": [
+            0,
+            1.39,
+            0
+          ],
+          "size": [
+            2.35,
+            1.39,
+            0.197
+          ]
+        }
+      ],
+      "size": [
+        2.657,
+        2.201,
+        0.656
+      ],
+      "near": {
+        "filename": "notice.glb",
+        "triangles": 866,
+        "bytes": 78940
+      },
+      "far": {
+        "filename": "notice-far.glb",
+        "triangles": 98,
+        "bytes": 19880
+      }
+    },
+    {
+      "id": "bike",
+      "name": "通勤自行车",
+      "category": "骑行导视",
+      "ref": "L1",
+      "description": "带车篮、后架和脚撑的静态停车道具。",
+      "colliders": [
+        {
+          "type": "box",
+          "center": [
+            0,
+            0.525,
+            0
+          ],
+          "size": [
+            1.633,
+            1.05,
+            0.303
+          ]
+        }
+      ],
+      "size": [
+        1.786,
+        1.083,
+        0.647
+      ],
+      "near": {
+        "filename": "bike.glb",
+        "triangles": 5850,
+        "bytes": 191848
+      },
+      "far": {
+        "filename": "bike-far.glb",
+        "triangles": 1184,
+        "bytes": 55852
+      }
+    },
+    {
+      "id": "rack",
+      "name": "六位停车架",
+      "category": "骑行导视",
+      "ref": "L1",
+      "description": "六组车轮槽，可沿长边拼接。",
+      "colliders": [
+        {
+          "type": "box",
+          "center": [
+            0,
+            0.211,
+            0
+          ],
+          "size": [
+            2.896,
+            0.422,
+            0.63
+          ]
+        }
+      ],
+      "size": [
+        2.916,
+        0.448,
+        0.754
+      ],
+      "near": {
+        "filename": "rack.glb",
+        "triangles": 2880,
+        "bytes": 83184
+      },
+      "far": {
+        "filename": "rack-far.glb",
+        "triangles": 552,
+        "bytes": 20388
+      }
+    },
+    {
+      "id": "shelter",
+      "name": "弧顶车棚",
+      "category": "骑行导视",
+      "ref": "L1",
+      "description": "后排立柱留出前侧通行空间，可配合停车架使用。",
+      "colliders": [
+        {
+          "type": "box",
+          "center": [
+            -2.031,
+            1.15,
+            -0.816
+          ],
+          "size": [
+            0.184,
+            2.3,
+            0.184
+          ]
+        },
+        {
+          "type": "box",
+          "center": [
+            2.031,
+            1.15,
+            -0.816
+          ],
+          "size": [
+            0.184,
+            2.3,
+            0.184
+          ]
+        },
+        {
+          "type": "box",
+          "center": [
+            0,
+            0.445,
+            -0.816
+          ],
+          "size": [
+            4,
+            0.89,
+            0.089
+          ]
+        },
+        {
+          "type": "box",
+          "center": [
+            0,
+            2.435,
+            0
+          ],
+          "size": [
+            4.56,
+            0.282,
+            2.42
+          ]
+        }
+      ],
+      "size": [
+        4.597,
+        2.57,
+        2.506
+      ],
+      "near": {
+        "filename": "shelter.glb",
+        "triangles": 2040,
+        "bytes": 61252
+      },
+      "far": {
+        "filename": "shelter-far.glb",
+        "triangles": 336,
+        "bytes": 21604
+      }
+    },
+    {
+      "id": "sign",
+      "name": "步行指路牌",
+      "category": "骑行导视",
+      "ref": "P1",
+      "description": "双语路牌，箭头方向仅供排版演示。",
+      "colliders": [
+        {
+          "type": "box",
+          "center": [
+            0,
+            1.49,
+            0
+          ],
+          "size": [
+            0.18,
+            2.98,
+            0.18
+          ]
+        }
+      ],
+      "size": [
+        1.545,
+        2.991,
+        0.35
+      ],
+      "near": {
+        "filename": "sign.glb",
+        "triangles": 558,
+        "bytes": 101056
+      },
+      "far": {
+        "filename": "sign-far.glb",
+        "triangles": 78,
+        "bytes": 26788
+      }
+    },
+    {
+      "id": "tree",
+      "name": "常绿乔木",
+      "category": "校园绿化",
+      "ref": "L1 / L3",
+      "description": "多层树冠，树干参与简化碰撞，树种未核实。",
+      "colliders": [
+        {
+          "type": "box",
+          "center": [
+            0,
+            1.26,
+            0
+          ],
+          "size": [
+            0.32,
+            2.52,
+            0.32
+          ]
+        }
+      ],
+      "size": [
+        4.141,
+        5.81,
+        4.077
+      ],
+      "near": {
+        "filename": "tree.glb",
+        "triangles": 2280,
+        "bytes": 119628
+      },
+      "far": {
+        "filename": "tree-far.glb",
+        "triangles": 756,
+        "bytes": 57512
+      }
+    },
+    {
+      "id": "pit",
+      "name": "树池格栅",
+      "category": "校园绿化",
+      "ref": "L1",
+      "description": "与乔木共用地面锚点，低矮边沿默认允许跨越。",
+      "colliders": [],
+      "size": [
+        1.633,
+        0.148,
+        1.633
+      ],
+      "near": {
+        "filename": "pit.glb",
+        "triangles": 876,
+        "bytes": 43876
+      },
+      "far": {
+        "filename": "pit-far.glb",
+        "triangles": 204,
+        "bytes": 16792
+      }
+    },
+    {
+      "id": "hedge",
+      "name": "修剪绿篱",
+      "category": "校园绿化",
+      "ref": "L3",
+      "description": "沿长边拼接，适合草坪外缘和步道分隔带。",
+      "colliders": [
+        {
+          "type": "box",
+          "center": [
+            0,
+            0.357,
+            0
+          ],
+          "size": [
+            1.954,
+            0.714,
+            0.75
+          ]
+        }
+      ],
+      "size": [
+        2.129,
+        0.87,
+        0.922
+      ],
+      "near": {
+        "filename": "hedge.glb",
+        "triangles": 1428,
+        "bytes": 155884
+      },
+      "far": {
+        "filename": "hedge-far.glb",
+        "triangles": 24,
+        "bytes": 3384
+      }
+    },
+    {
+      "id": "flowers",
+      "name": "木质花箱",
+      "category": "校园绿化",
+      "ref": "L3",
+      "description": "错落的花簇与横向木条，适合广场或长椅两侧。",
+      "colliders": [
+        {
+          "type": "box",
+          "center": [
+            0,
+            0.202,
+            0
+          ],
+          "size": [
+            1.376,
+            0.404,
+            0.63
+          ]
+        }
+      ],
+      "size": [
+        1.447,
+        0.768,
+        0.792
+      ],
+      "near": {
+        "filename": "flowers.glb",
+        "triangles": 6656,
+        "bytes": 557572
+      },
+      "far": {
+        "filename": "flowers-far.glb",
+        "triangles": 624,
+        "bytes": 64372
+      }
+    },
+    {
+      "id": "rail",
+      "name": "滨水护栏",
+      "category": "道路边界",
+      "ref": "L2",
+      "description": "浅色立柱与深色竖杆，沿直线重复排布。",
+      "colliders": [
+        {
+          "type": "box",
+          "center": [
+            0,
+            0.565,
+            0
+          ],
+          "size": [
+            2.475,
+            1.13,
+            0.161
+          ]
+        }
+      ],
+      "size": [
+        2.641,
+        1.155,
+        0.23
+      ],
+      "near": {
+        "filename": "rail.glb",
+        "triangles": 960,
+        "bytes": 40188
+      },
+      "far": {
+        "filename": "rail-far.glb",
+        "triangles": 276,
+        "bytes": 22252
+      }
+    },
+    {
+      "id": "bollard",
+      "name": "反光路桩",
+      "category": "道路边界",
+      "ref": "L3",
+      "description": "带黄色反光环的短柱，用于提示步行区域边界。",
+      "colliders": [
+        {
+          "type": "box",
+          "center": [
+            0,
+            0.444,
+            0
+          ],
+          "size": [
+            0.195,
+            0.888,
+            0.195
+          ]
+        }
+      ],
+      "size": [
+        0.29,
+        0.901,
+        0.29
+      ],
+      "near": {
+        "filename": "bollard.glb",
+        "triangles": 288,
+        "bytes": 14048
+      },
+      "far": {
+        "filename": "bollard-far.glb",
+        "triangles": 144,
+        "bytes": 8032
+      }
+    },
+    {
+      "id": "cone",
+      "name": "交通锥",
+      "category": "道路边界",
+      "ref": "L3",
+      "description": "橙白相间的临时道路标记。",
+      "colliders": [
+        {
+          "type": "box",
+          "center": [
+            0,
+            0.343,
+            0
+          ],
+          "size": [
+            0.253,
+            0.686,
+            0.253
+          ]
+        }
+      ],
+      "size": [
+        0.419,
+        0.715,
+        0.419
+      ],
+      "near": {
+        "filename": "cone.glb",
+        "triangles": 556,
+        "bytes": 23436
+      },
+      "far": {
+        "filename": "cone-far.glb",
+        "triangles": 156,
+        "bytes": 8932
+      }
+    },
+    {
+      "id": "sphere",
+      "name": "花岗岩石墩",
+      "category": "道路边界",
+      "ref": "L1",
+      "description": "圆形石墩与两层底座，适合前坪入口。",
+      "colliders": [
+        {
+          "type": "box",
+          "center": [
+            0,
+            0.328,
+            0
+          ],
+          "size": [
+            0.55,
+            0.656,
+            0.55
+          ]
+        }
+      ],
+      "size": [
+        0.605,
+        0.687,
+        0.605
+      ],
+      "near": {
+        "filename": "sphere.glb",
+        "triangles": 340,
+        "bytes": 14056
+      },
+      "far": {
+        "filename": "sphere-far.glb",
+        "triangles": 68,
+        "bytes": 7220
+      }
+    }
+  ]
+}
