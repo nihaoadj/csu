@@ -1,0 +1,37 @@
+name: 功能、资产或工程任务
+description: 认领工作，确定范围、依赖与验收方式
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及模块
+      multiple: true
+      options:
+        - 会话与物理
+        - 校园与美术
+        - 角色与玩法
+        - 界面与视听反馈
+        - 工具与文档
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: 交付目标与范围
+      description: 写明对玩家或开发者产生的变化、本次边界和相关规划。
+    validations:
+      required: true
+  - type: textarea
+    id: coordination
+    attributes:
+      label: 分工与依赖
+      description: 填写负责人或待认领、接口约定和先后顺序。修改二进制资产时列出源文件路径、基准提交、编辑者和交接点。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收方法
+      description: 列出最短操作路径和预期结果。涉及校园资料时给出参考机位、来源和未核实项。
+    validations:
+      required: true
