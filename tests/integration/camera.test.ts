@@ -60,6 +60,32 @@ it('发射端被近墙遮挡时不能绕墙命中远处', () => {
   world.free()
 })
 
+it('打穿近窗后肩后镜头不自动转向，准星仍能瞄准同一条射线上的后墙', () => {
+  const { world, box } = buildWorld([])
+  try {
+    const pane = box([0, 1.5, -2], [4, 3, .1])
+    const wall = box([0, 1.5, -18], [4, 3, .1])
+    world.step()
+    const camera = new PerspectiveCamera(58, 16/9, .045, 450)
+    const rig = new CameraRig(camera)
+    const near = rig.update(world, eye, direction, 1/60)
+    const orientation = camera.quaternion.clone()
+    expect(near.collider?.handle).toBe(pane.handle)
+    pane.setEnabled(false)
+    world.step()
+    const far = rig.update(world, eye, direction, 1/60)
+    expect(far.collider?.handle).toBe(wall.handle)
+    expect(far.point.x).toBeCloseTo(0, 4)
+    expect(far.point.y).toBeCloseTo(eye.y, 4)
+    expect(camera.quaternion.angleTo(orientation)).toBeLessThan(.00001)
+    rig.toggle()
+    const first = rig.update(world, eye, direction, 1/60)
+    expect(first.point.distanceTo(far.point)).toBeLessThan(.001)
+  } finally {
+    world.free()
+  }
+})
+
 it('持续前进时胶囊被完整墙面挡住', () => {
   const { world, box } = buildWorld([])
   const player = new Player(world)

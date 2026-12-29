@@ -1,5 +1,19 @@
 import { expect, test } from '@playwright/test'
 
+test('近处肩后准星跟随实际落点，第一人称居中，切回时位置一致', async ({page}) => {
+  await page.goto('/')
+  await page.locator('#enter').click()
+  await expect(page.locator('body')).toHaveAttribute('data-phase', 'playing')
+  await page.evaluate(() => window.dispatchEvent(new MouseEvent('mousemove', { movementY: 360 })))
+  const offset = () => page.locator('#reticle').evaluate(el => el.getBoundingClientRect().left - innerWidth/2)
+  await expect.poll(offset).toBeLessThan(-70)
+  const shoulder = await offset()
+  await page.keyboard.press('v')
+  await expect.poll(offset).toBeCloseTo(0, 0)
+  await page.keyboard.press('v')
+  await expect.poll(offset).toBeCloseTo(shoulder, 0)
+})
+
 test('十次切换回到肩后，失焦时不处理移动和视角输入', async ({ page }) => {
   await page.goto('/')
   await page.locator('#enter').click()

@@ -34,7 +34,8 @@ header { position: fixed; inset: var(--edge) var(--edge) auto; display: flex; ju
 .esc { font-size: 13px; font-weight: bold; padding: 0 12px; gap: 8px }
 .mute, [aria-pressed=true] .wave, .esc { display: none }
 [aria-pressed=true] .mute, [data-phase=playing] .esc { display: flex }
-[data-phase=playing] .tools button { display: none }
+[data-phase=playing] .tools .icon { display: none }
+#drag-hint { position: absolute; left: var(--edge); top: calc(var(--edge) + 112px); font-size: 13px; font-weight: 600; padding: 6px 10px; background: #102239df; border-left: 3px solid #51e3ff }
 footer { position: fixed; gap: 20px; bottom: var(--edge); left: 50%; translate: -50%; justify-content: center; white-space: nowrap; font-size: 13px; font-weight: 600; text-shadow: 0 1px 4px var(--ink); pointer-events: none }
 footer span { gap: 7px }
 kbd { font: bold 12px/21px "Segoe UI",sans-serif; letter-spacing: .04em; min-width: 23px; text-align: center; padding: 0 5px; background: #0b172971; border: 1px solid #ffffffa1; border-bottom-width: 2px; border-radius: 4px }
@@ -62,6 +63,7 @@ body:not([data-phase=paused],[data-phase=settings]) .options,
 body:not([data-phase=ready],[data-phase=playing]) :is(footer,#hud,.tools),
 .mobile { display: none }
 @media (max-width: 960px) {
+  #drag-hint { top: calc(var(--edge) + 92px) }
   footer { gap: 12px; font-size: 12px; bottom: 10px }
   [data-phase=ready] #panel { bottom: 60px }
   .badge { padding: 6px 14px 6px 9px; gap: 8px }

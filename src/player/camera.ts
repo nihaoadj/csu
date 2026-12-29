@@ -5,6 +5,8 @@ import { trace, traceAim } from './aim'
 
 const lens = new RAPIER.Ball(.15)
 const upright = { x: 0, y: 0, z: 0, w: 1 }
+// Frame the entrance from the plaza without steering the lens as a pane breaks.
+const framingDistance = 58
 
 export class CameraRig {
   third = true
@@ -28,17 +30,23 @@ export class CameraRig {
     camera.position.copy(eye)
     if (this.third) {
       const side = Math.min(.92, .57 * camera.aspect)
-      offset.copy(dir).multiplyScalar(-2.10).addScaledVector(right,side)
-      offset.y = Math.max(-1.32, .205 - dir.y*1.1)
+      // Lift along the screen's up axis when looking down, clear of the helmet.
+      const lift = .205 + Math.max(0, -dir.y) * 1.1
+      offset.crossVectors(right,dir).multiplyScalar(lift).addScaledVector(dir,-2.10).addScaledVector(right,side)
+      offset.y = Math.max(-1.32, offset.y)
       const wall = world.castShape(eye, upright, offset, lens, .01, 1, true, undefined, PLAYER)
       const available = wall?.time_of_impact ?? 1
       this.reach = Math.min(available, MathUtils.damp(this.reach, available, 12, dt))
       camera.position.addScaledVector(offset, this.reach)
     }
-    const target = trace(world, eye, dir)
-    camera.lookAt(target.point)
+    camera.lookAt(ray.copy(eye).addScaledVector(dir, framingDistance))
     camera.updateMatrixWorld()
-    camera.getWorldDirection(ray)
+    if (this.third) {
+      const target = trace(world, eye, dir)
+      ray.subVectors(target.point, camera.position).normalize()
+    } else {
+      ray.copy(dir)
+    }
     muzzle.copy(eye).addScaledVector(right,.22)
     muzzle.y -= .17
     return traceAim(world, camera.position, ray, muzzle)

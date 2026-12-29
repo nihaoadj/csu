@@ -62,11 +62,12 @@ async function createGame(session: Session) {
     if (preferences.reduced) fx.reduceMotion()
     const hit = pose(alpha,cameraTime)
     cameraTime = 0
-    sight(camera,rig.third,hit)
     if (!preferences.reduced && pulse.kick > 0) {
       camera.rotateX(pulse.kick*.014)
       camera.rotateZ(pulse.kick*.006*Math.sin(110*pulse.elapsed))
+      camera.updateMatrixWorld()
     }
+    sight(camera,rig.third,hit)
     renderer.render(scene,camera)
     if (!rig.showBody) {
       renderer.autoClear = false

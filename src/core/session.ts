@@ -1,5 +1,5 @@
 import { FixedClock } from './loop'
-import { canvas, enter, message, preferences, reset, setVolume, settings, show, type Phase } from '../ui/menu'
+import { canvas, dragHint, enter, pauseButton, preferences, reset, setVolume, settings, show, type Phase } from '../ui/menu'
 
 export interface Game {
   tick(dt: number): void
@@ -16,6 +16,8 @@ export class Session {
   audio?: AudioContext
 
   get playing() { return this.phase === 'playing' }
+  // The DOM lock can take effect before pointerlockchange is dispatched.
+  get dragAim() { return this.playing && !document.pointerLockElement }
 
   resetClock() { this.clock.reset() }
 
@@ -26,6 +28,7 @@ export class Session {
     }
     const listeners = new AbortController()
     const { signal } = listeners
+    let wasLocked = false
     const change = (next: Phase) => {
       this.phase = next
       show(next)
@@ -34,10 +37,10 @@ export class Session {
     const pause = () => {
       if (!this.playing) return
       change('paused')
+      wasLocked = false
       game.pause()
-      if (document.pointerLockElement) document.exitPointerLock()
+      if (document.pointerLockElement === canvas) document.exitPointerLock()
     }
-    const refused = () => message('无法锁定鼠标。请允许鼠标锁定，稍后再次点击。')
     const begin = async () => {
       if (this.phase === 'settings') return change('ready')
       if (this.playing) return
@@ -47,18 +50,30 @@ export class Session {
           void this.audio.resume().catch(() => setVolume('0'))
         } catch { setVolume('0') }
       }
-      try { await canvas.requestPointerLock() } catch { refused() }
+      // Embedded browsers may reject, omit or never settle the lock request.
+      // Start with drag controls and switch only on a confirmed lock.
+      change('playing')
+      dragHint.hidden = false
+      if (preferences.drag || !canvas.requestPointerLock) return
+      try {
+        await canvas.requestPointerLock()
+      } catch {
+        dragHint.hidden = !this.dragAim
+      }
     }
     canvas.onclick = () => { if (this.phase === 'ready') void begin() }
     enter.onclick = begin
+    pauseButton.onclick = pause
     settings.onclick = () => change('settings')
     reset.hidden = false
     reset.onclick = () => game.restore()
     document.addEventListener('pointerlockchange', () => {
-      if (document.pointerLockElement === canvas) change('playing')
-      else pause()
+      if (document.pointerLockElement === canvas) {
+        if (!this.playing || preferences.drag) return document.exitPointerLock()
+        wasLocked = true
+        dragHint.hidden = true
+      } else if (wasLocked) pause()
     }, { signal })
-    document.addEventListener('pointerlockerror', refused, { signal })
     window.addEventListener('blur', pause, { signal })
     document.addEventListener('visibilitychange', () => { if (document.hidden) pause() }, { signal })
     window.addEventListener('keydown', event => {

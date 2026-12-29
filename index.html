@@ -23,12 +23,16 @@
       <button id="settings" class="icon" title="设置" aria-label="设置">
         <svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/><g fill="#182639"><circle cx="9" cy="5" r="2.4"/><circle cx="16" cy="12" r="2.4"/><circle cx="7" cy="19" r="2.4"/></g></svg>
       </button>
-      <span class="esc"><kbd>Esc</kbd> 暂停</span>
+      <button id="pause" class="esc" aria-label="暂停"><kbd>Esc</kbd> 暂停</button>
     </div>
   </header>
   <div id="hud">
-    <div id="reticle"><i></i><i></i><i></i><i></i><b></b></div>
+    <div id="reticle">
+      <i></i><i></i><i></i><i></i><b></b>
+      <div id="impact-note"><span id="notice" role="status"></span><strong id="chain"></strong></div>
+    </div>
     <div id="view-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="view">第三人称</span></div>
+    <div id="drag-hint" hidden>按住右键拖动瞄准</div>
     <div id="damage">
       <svg viewBox="0 0 36 36" aria-hidden="true"><path d="m4 12 13-7 6 3-4 6 7-1-8 5zm0 3 12 6v12L4 26zm15 6 5-3-1 5 7-7v10l-11 7zM26 3l-3 8 7-4 1-6zm3 9 5-4 1 4-5 2z"/></svg>
       <div>已破坏<strong id="count">0</strong><small id="total"></small></div>
@@ -45,7 +49,6 @@
       </div>
       <div class="charge"><i id="ready"></i></div>
     </div>
-    <div id="impact-note"><span id="notice" role="status"></span><strong id="chain"></strong></div>
   </div>
   <div id="loading"><b></b> 正在载入图书馆</div>
   <div id="panel">
@@ -53,6 +56,7 @@
       <h1 id="title">已暂停</h1>
       <label>音效音量 <input id="volume" type="range" min="0" max="100" value="65"></label>
       <label>减少动态效果 <input id="reduce" type="checkbox"></label>
+      <label>拖动瞄准（不锁定鼠标）<input id="drag" type="checkbox"></label>
       <button id="reset" hidden>复原场景</button>
     </section>
     <div role="alert" id="alert" hidden></div>

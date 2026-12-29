@@ -3,6 +3,9 @@ export const enter = document.querySelector<HTMLButtonElement>('#enter')!
 export const retry = document.querySelector<HTMLButtonElement>('#retry')!
 export const settings = document.querySelector<HTMLButtonElement>('#settings')!
 export const reset = document.querySelector<HTMLButtonElement>('#reset')!
+export const pauseButton = document.querySelector<HTMLButtonElement>('#pause')!
+export const dragHint = document.querySelector<HTMLElement>('#drag-hint')!
+const drag = document.querySelector<HTMLInputElement>('#drag')!
 const reduce = document.querySelector<HTMLInputElement>('#reduce')!
 const volume = document.querySelector<HTMLInputElement>('#volume')!
 const sound = document.querySelector<HTMLButtonElement>('#sound')!
@@ -10,6 +13,7 @@ const alert = document.querySelector<HTMLElement>('#alert')!
 reduce.checked = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export const preferences = {
+  get drag() { return drag.checked },
   get reduced() { return reduce.checked },
   get volume() { return Number(volume.value) / 100 },
 }
