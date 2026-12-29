@@ -26,6 +26,12 @@ export function setVolume(value: string) {
   volume.value = value
   volume.dispatchEvent(new Event('input'))
 }
+export function disableSound() {
+  setVolume('0')
+  sound.disabled = volume.disabled = true
+  sound.title = '音效未加载，当前为静音模式'
+  sound.setAttribute('aria-label', sound.title)
+}
 sound.onclick = () => setVolume(preferences.volume ? '0' : lastVolume)
 
 export function message(text = '') {

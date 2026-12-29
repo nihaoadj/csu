@@ -2,7 +2,7 @@ import * as T from 'three'
 import RAPIER from '@dimforge/rapier3d-compat'
 import { Session, type Game } from './core/session'
 import { Round } from './core/reset'
-import { canvas, message, retry, show, preferences, reset } from './ui/menu'
+import { canvas, message, retry, show, preferences, reset, disableSound } from './ui/menu'
 import { buildWorld } from './physics/world'
 import { loadCampus } from './world/campus'
 import { disposeScene, plaza } from './world/plaza'
@@ -13,15 +13,9 @@ import { armor } from './player/armor'
 import { sight } from './ui/reticle'
 import { status } from './ui/status'
 import { Pulse, type Impact } from './weapons/pulse'
-import { ImpactAudio } from './feedback/audio'
+import { loadAudio } from './feedback/audio'
 import { ImpactFX } from './feedback/impact'
 import { Debris } from './destruction/debris'
-
-async function loadAudio() {
-  const response = await fetch('./assets/audio/impacts.json')
-  if (!response.ok) throw new Error('音效参数加载失败')
-  return new ImpactAudio(await response.json())
-}
 
 async function createGame(session: Session): Promise<Game> {
   const context = canvas.getContext('webgl2', { antialias: true, alpha: false })
@@ -84,7 +78,7 @@ async function createGame(session: Session): Promise<Game> {
   function pause() {
     cameraTime = 0
     controls.clear()
-    audio.stop()
+    audio?.stop()
   }
 
   function restore() {
@@ -100,7 +94,7 @@ async function createGame(session: Session): Promise<Game> {
     world.step()
     if (!preferences.reduced && session.playing) {
       fx.repair(restored)
-      audio.play(session.audio, preferences.volume, 'reset')
+      audio?.play(session.audio, preferences.volume, 'reset')
     }
     hud.flash('reset')
     hud.update(0,0,1)
@@ -113,7 +107,7 @@ async function createGame(session: Session): Promise<Game> {
     const target = pose(1,0)
     impact = pulse.fire(round,physics,target,rig.muzzle)
     fx.emit(suit.emissionPoint(camera), impact, preferences.reduced)
-    audio.play(session.audio, preferences.volume, impact)
+    audio?.play(session.audio, preferences.volume, impact)
     if (impact.part) hud.flash(impact.part.material)
     else hud.miss()
   }
@@ -140,6 +134,7 @@ async function createGame(session: Session): Promise<Game> {
     hud.update(dt,round.parts.count,pulse.ready)
   }
 
+  if (!audio) disableSound()
   return {
     tick, pause, restore, draw,
     resize() {

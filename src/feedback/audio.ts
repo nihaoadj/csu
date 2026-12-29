@@ -3,6 +3,32 @@ import type { Substance } from '../world/campus'
 
 type Timbres = Record<Substance, { filter: number; pitch: number; decay: number; chips: number }>
 
+function validTimbres(data: unknown): data is Timbres {
+  if (!data || typeof data !== 'object') return false
+  const sounds = data as Partial<Record<Substance, Partial<Timbres[Substance]>>>
+  const positive = (value: unknown, max: number) =>
+    typeof value === 'number' && value > 0 && value <= max
+  return (['glass', 'metal', 'stone'] as const).every(material => {
+    const spec = sounds[material]
+    return spec && positive(spec.filter, 20000) && positive(spec.pitch, 20000)
+      && positive(spec.decay, 1) && Number.isInteger(spec.chips)
+      && spec.chips! >= 0 && spec.chips! <= 48
+  })
+}
+
+export async function loadAudio() {
+  try {
+    const response = await fetch('./assets/audio/impacts.json', { signal: AbortSignal.timeout(5000) })
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    const data: unknown = await response.json()
+    if (!validTimbres(data)) throw new Error('材质音效参数异常')
+    return new ImpactAudio(data)
+  } catch (error) {
+    console.warn('impacts.json 加载失败，改为静音', error)
+    return undefined
+  }
+}
+
 export class ImpactAudio {
   private playing = new Set<AudioScheduledSourceNode>()
   private noise?: AudioBuffer
