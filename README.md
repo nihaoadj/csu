@@ -1,8 +1,22 @@
 # 中南大学潇湘校区 · 3D 解压沙盒
 
-面向桌面键鼠的单机网页游戏。目标是在中南大学潇湘校区的三维场景里步行、驾驶、拆解建筑并一键复原。项目采用 Three.js、Rapier 3D、TypeScript 和 Vite。
+**图书馆试玩版**。使用桌面浏览器和键鼠，从中南大学潇湘校区图书馆西侧前坪出发。馆体包含 2,560 个可拆部件。可以绕行观察立面，用脉冲炮打开缺口，走进馆内，再一键复原。
 
-**公开起点为浏览器启动框架。** 可检查场景加载、鼠标锁定、暂停恢复、声音与低动态设置。初始画面只有基础地面和天空。建筑、步行、武器及载具按[规划](docs/plans/2026-12-29-1304-feat-csu-xiaoxiang-sandbox-plan.md)分阶段接入。
+![第三人称站在图书馆西侧前坪](tests/manual/library-front.jpg)
+
+## 怎么玩
+
+点击“开始破坏”，允许浏览器锁定鼠标。先按 `V` 切到第一人称，瞄准馆名下方的底排玻璃。短按一次左键看玻璃飞散，准星旁的数字是这一发拆掉的部件数。再按一次能击中后墙。保留的窗框仍会阻挡移动，瞄准缺口中间走进去。
+
+| 操作 | 键鼠 |
+| --- | --- |
+| 行走、瞄准 | `W A S D`、移动鼠标 |
+| 发射脉冲炮 | 鼠标左键，按住可连射 |
+| 第一、第三人称切换 | `V` |
+| 复原图书馆并回到出生点 | `R`，暂停时也能使用 |
+| 暂停、调节音效和减少动态效果 | `Esc`，点击“继续游戏”恢复 |
+
+建筑外框按历史设计尺寸建模，道路与水岸参考公开地图。窗格、绿化、室内和道路宽度有估算，详见[外观对照与偏差](tests/manual/campus.md)。当前可玩范围为图书馆和周边场地。教学楼、切割与引力武器、载具仍在[后续规划](docs/plans/2026-12-29-1304-feat-csu-xiaoxiang-sandbox-plan.md)中。
 
 ## 开始开发
 
@@ -20,7 +34,7 @@ npm run dev
 npm run verify
 ```
 
-`verify` 顺序运行静态检查、严格类型检查、Vitest、生产构建和 Playwright。浏览器测试在 Windows 默认使用 Chrome，其他平台默认使用 Playwright Chromium。需要时先执行 `npx playwright install chromium` 并设置 `BROWSER_CHANNEL=chromium`。生产构建可通过 `npm run preview` 查看。
+`verify` 顺序运行静态检查、严格类型检查、Vitest、生产构建和 Playwright。浏览器测试在 Windows 默认使用 Chrome，其他平台默认使用 Playwright Chromium。需要时先执行 `npx playwright install chromium` 并设置 `BROWSER_CHANNEL=chromium`。运行 `npm run build` 后用 `npm run preview` 查看生产版。模型和音效通过 HTTP 载入，双击 `dist/index.html` 无法正常启动。
 
 ## 一起开发
 
@@ -38,9 +52,9 @@ npm run verify
 
 ![潇湘校区首批建模范围和三处轮廓提示](docs/research/xiaoxiang-layout.svg)
 
-## 首个可玩目标
+## 试玩与工程目录
 
-从默认肩后视角按 V 切到第一人称，对图书馆的一扇窗开火。窗玻璃碎裂，窗框留下，再发一击可以打中窗后的墙面。切换到第三人称检查缺口，扩大开口后穿过，复原则重新阻挡。这个样板通过后再制作整栋建筑与相邻楼群。
+[试玩记录](tests/manual/playtest.md)包含双视角截图、首击与连续破坏的帧时和未验证项。[开发记录](docs/devlog/2026-12-29-library-pulse.md)说明碰撞、破坏和音频的复测方法。
 
 | 位置 | 用途 |
 | --- | --- |

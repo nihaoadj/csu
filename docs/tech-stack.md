@@ -28,6 +28,6 @@
 
 ## 首轮实测
 
-本机报告 NVIDIA GeForce RTX 4070 Laptop GPU 和 AMD Radeon 610M。浏览器实际选中的适配器需另行确认。标准档测完整画面，低档先减阴影、水面反射和装饰碎屑，保持同样的破坏结果。记录首屏压缩传输量、WASM 初始化时长、首击卡顿及每轮复原后的常驻资源数。具体目标和采样方法见[实现规划](plans/2026-12-29-1304-feat-csu-xiaoxiang-sandbox-plan.md#verification-contract)。
+Windows 的 Chrome 在[图书馆试玩](../tests/manual/playtest.md)中报告 NVIDIA GeForce RTX 4070 Laptop GPU。AMD Radeon 610M、分档画质、独立 WASM 初始化开销与完整路线仍待测量。采样方法见[实现规划](plans/2026-12-29-1304-feat-csu-xiaoxiang-sandbox-plan.md#verification-contract)。
 
-Blender 是离线美术工具。本次在 PATH 和常见安装目录中未发现其可执行文件。U1 可以先验证占位场景，U2 导出样板前需准备可用的建模环境。
+图书馆的 Blender 工程、GLB 和部件清单通过 Python 的 `bpy` 生成。[美术约定](../art/README.md#图书馆样板)记录生成命令与来源。运行游戏只需构建产物。
