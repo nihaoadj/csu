@@ -23,6 +23,7 @@
 
 ## 规范维护
 
+- 按[文档规范](docs/README.md)维护说明。关键决策、难复现问题、阶段交付和跨人移交使用[开发记录模板](docs/templates/development-log.md)，普通小改动在 PR 说明。
 - 玩家可见功能、开发方式和兼容性发生变化时，按[版本和更新记录](CONTRIBUTING.md#版本和更新记录)维护 [CHANGELOG.md](CHANGELOG.md)。
 - 实现规则归 `CODING_STANDARDS.md`，审查规则归 `REVIEW.md`，协作流程归 `CONTRIBUTING.md`。引入新规则时参照[来源与适用边界](docs/engineering-sources.md)，保留具体触发场景和验证办法。自动化检查与文档冲突时定位原因并同步更正。
 
