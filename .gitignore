@@ -1,0 +1,32 @@
+# Node and Vite
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+*.log
+
+# Local configuration
+.env
+.env.*
+!.env.example
+*.local
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Generated reports
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Local working files and Blender backups
+art/scratch/
+*.blend[0-9]*
+*.blend@

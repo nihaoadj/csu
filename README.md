@@ -1,0 +1,48 @@
+# 中南大学潇湘校区 · 3D 解压沙盒
+
+面向桌面键鼠的单机网页游戏。目标是在中南大学潇湘校区的三维场景里步行、驾驶、拆解建筑并一键复原。项目采用 Three.js、Rapier 3D、TypeScript 和 Vite。
+
+**公开起点为浏览器启动框架。** 可检查场景加载、鼠标锁定、暂停恢复、声音与低动态设置。初始画面只有基础地面和天空。建筑、步行、武器及载具按[规划](docs/plans/2026-12-29-1304-feat-csu-xiaoxiang-sandbox-plan.md)分阶段接入。
+
+## 开始开发
+
+使用 Node.js 24、npm 和支持 WebGL 2 的桌面浏览器。
+
+```sh
+npm ci
+npm run setup:git
+npm run dev
+```
+
+打开终端提示的本地地址，点击开始后允许锁定鼠标，按 Esc 暂停。已有自定义 Git 钩子时先查看[协作说明](CONTRIBUTING.md#第一次参与)。
+
+```sh
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+```
+
+浏览器测试在 Windows 默认使用 Chrome，其他平台默认使用 Playwright Chromium。需要时先执行 `npx playwright install chromium` 并设置 `BROWSER_CHANNEL=chromium`。生产构建可通过 `npm run preview` 查看。
+
+## 项目入口
+
+- [初版规划](docs/plans/2026-12-29-1304-feat-csu-xiaoxiang-sandbox-plan.md) 提供玩法、键位、八个开发单元、依赖顺序与验收目标。
+- [地图与建筑参考](docs/research/xiaoxiang-campus.md) 汇集五栋建筑的校方照片、地图条目与待核实细节。
+- [技术栈](docs/tech-stack.md) 解释 Three.js、Rapier、Vite 和验证方案的选择。[依赖清单](package.json) 记录具体版本。
+- [Git 协作流程](CONTRIBUTING.md) 说明如何开分支、提交 PR 和合并。[工程规范](CODING_STANDARDS.md) 和[审查标准](REVIEW.md)列出实现与验证要求。
+- [项目协作规则](AGENTS.md) 与 [美术资产约定](art/README.md) 说明模块分工、编号和资源归档方式。
+
+![潇湘校区首批建模范围和三处轮廓提示](docs/research/xiaoxiang-layout.svg)
+
+## 首个可玩目标
+
+从默认肩后视角按 V 切到第一人称，对图书馆的一扇窗开火。窗玻璃碎裂，窗框留下，再发一击可以打中窗后的墙面。切换到第三人称检查缺口，扩大开口后穿过，复原则重新阻挡。这个样板通过后再制作整栋建筑与相邻楼群。
+
+| 位置 | 用途 |
+| --- | --- |
+| `docs/` | 规划、技术决定和建模证据 |
+| `art/` | 可编辑的美术源文件，按校园、武器、载具、声音分开 |
+| `public/assets/` | 浏览器直接加载的游戏资源 |
+| `src/` | 核心循环、地图、物理、角色、武器、破坏、载具、反馈和界面 |
+| `tests/` | 样例数据、单元、集成、端到端和实机验收记录 |

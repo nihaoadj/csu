@@ -1,0 +1,10 @@
+# Keep text aligned with .editorconfig on Windows and other platforms.
+* text=auto eol=lf
+
+# Source models, runtime meshes and physics binaries.
+*.blend binary -eol
+*.glb binary -eol
+*.wasm binary -eol
+*.jpg binary -eol
+*.png binary -eol
+.githooks/* text eol=lf

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Inspect the destination, including explicit refspecs and branch deletions.
+while read -r local_ref local_oid remote_ref remote_oid
+do
+  case "$remote_ref" in
+    refs/heads/main)
+      echo '请将功能分支推送到远端，通过 Pull Request 合入 main。' >&2
+      exit 1 ;;
+    refs/heads/local/*)
+      echo 'local/ 分支只用于本地备份。' >&2
+      exit 1 ;;
+  esac
+done

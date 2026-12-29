@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 870" width="1440" height="870" role="img" aria-labelledby="title desc">
+  <title id="title">潇湘校区 · 首批建模范围</title>
+  <desc id="desc">抽象空间示意。教学楼群自北向南为 A、B、C、D 座，图书馆在东侧，前坪居中，南侧为草坡与水岸。右侧显示三处轮廓参考。示意图不按比例。</desc>
+  <defs>
+    <pattern id="bars" width="13" height="18" patternUnits="userSpaceOnUse">
+      <rect width="13" height="18" fill="#e4e0cf"/>
+      <rect x="2" y="2" width="8" height="13" rx="1" fill="#627f7e"/>
+    </pattern>
+    <pattern id="slats" width="15" height="26" patternUnits="userSpaceOnUse">
+      <rect width="15" height="26" fill="#e2dfd1"/>
+      <rect x="2" y="1" width="10" height="19" fill="#76908e"/>
+    </pattern>
+    <pattern id="brace" width="27" height="28" patternUnits="userSpaceOnUse" y="432">
+      <rect width="27" height="28" fill="#8db9ad"/>
+      <path d="M0 0L13.5 28L27 0" fill="none" stroke="#214f4a" stroke-width="3"/>
+    </pattern>
+    <clipPath id="field"><rect x="50" y="145" width="886" height="632" rx="24"/></clipPath>
+  </defs>
+  <rect width="1440" height="870" fill="#faf9f5"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#1a3936">
+    <text x="55" y="54" font-size="16" font-weight="bold" letter-spacing="3" fill="#437367">CSU     /     XIAOXIANG     +     01</text>
+    <text x="52" y="110" font-size="39" font-weight="bold">潇湘校区 · 首批建模范围</text>
+    <text x="1388" y="103" text-anchor="end" font-size="19" fill="#587371">空间关系示意　 /　 非等比例　 /　 2026.12</text>
+    <g clip-path="url(#field)">
+      <rect x="50" y="145" width="886" height="632" fill="#e9ede0"/>
+      <path d="M35 630Q195 727 368 660T679 601Q840 594 876 512T910 320L990 355V820H35Z" fill="#add4dc"/>
+      <path d="M53 616Q193 715 364 646T682 586Q858 578 879 459" stroke="#fffef8" stroke-width="13" fill="none"/>
+      <path d="M112 150L104 350Q120 594 209 632T482 582L591 489M150 237H505M119 390H581M530 202V565M794 169V538" stroke="#fbfaf3" stroke-width="17" fill="none"/>
+      <path d="M455 810Q570 635 765 681T998 621V810Z" fill="#d0e0c7"/>
+      <path d="M432 550Q510 554 582 726" stroke="#658e94" stroke-width="31" fill="none"/>
+      <path d="M432 550Q510 554 582 726" stroke="#faf8ef" stroke-width="23" fill="none"/>
+      <path d="M582 725Q669 678 856 720" stroke="#faf8ef" stroke-width="18" fill="none"/>
+      <path d="M163 593Q177 663 356 622L432 580L348 564L205 556Z" fill="#c6ddaa"/>
+      <path d="M502 260H671V492H502Z" fill="#d2e4bc"/>
+      <path d="M511 269L661 483M661 269L511 483M585 263V490" stroke="#fbfaf3" stroke-width="9"/>
+      <path d="M622 225H831V537H622Z" fill="#e5dfcc" opacity=".74"/>
+      <circle cx="120" cy="255" r="9" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="115" cy="290" r="12" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="105" cy="383" r="11" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="120" cy="471" r="10" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="116" cy="507" r="9" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="128" cy="556" r="12" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="160" cy="622" r="11" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="392" cy="243" r="10" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="439" cy="242" r="9" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="585" cy="223" r="12" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="589" cy="248" r="11" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="587" cy="273" r="10" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="572" cy="313" r="9" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="566" cy="340" r="12" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="570" cy="425" r="11" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="555" cy="456" r="10" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="584" cy="506" r="9" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="571" cy="532" r="12" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="537" cy="577" r="11" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="519" cy="599" r="10" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="840" cy="248" r="9" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="863" cy="276" r="12" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="858" cy="303" r="11" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="869" cy="354" r="10" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="855" cy="460" r="9" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="865" cy="492" r="12" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="835" cy="514" r="11" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="660" cy="570" r="10" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="690" cy="557" r="9" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="550" cy="193" r="12" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="648" cy="197" r="11" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="254" cy="227" r="10" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+    <circle cx="313" cy="227" r="9" fill="#8fb39a" stroke="#f4f5ed" stroke-width="2"/>
+      <g fill="#315950" stroke="#f6f6f1" stroke-width="3" stroke-linejoin="round">
+        <path d="M181 187H423V256H390V238H215V256H181Z"/>
+        <path d="M169 291H431V352H394V334H207V352H169Z"/>
+        <path d="M155 405H445V450H155Z"/>
+        <path d="M176 493L206 493V478H256V493H285V470H315V493H344V478H394V493H424Q407 585 319 576L300 564L281 576Q193 585 176 493Z"/>
+      </g>
+      <g fill="none" stroke="#9bc5ad" stroke-width="4">
+        <path d="M193 507Q214 565 277 561M407 507Q386 565 323 561"/>
+        <path d="M204 508Q223 551 276 549M396 508Q377 551 324 549"/>
+      </g>
+      <path d="M292 334V405M309 334V405" fill="none" stroke="#cc7745" stroke-width="5"/>
+      <path d="M276 372H323" stroke="#cc7745" stroke-width="2" stroke-dasharray="5 4"/>
+      <g stroke="#faf9f5" stroke-width="3" fill="#246d72">
+        <path d="M662 229H792V280H810V436H783V529H685V470H655V378H636V300H662Z"/>
+        <path d="M636 290H728V442H655V382H636Z" fill="#33838a"/>
+        <path d="M688 454H784V530H688Z" fill="#33838a"/>
+      </g>
+      <g font-size="23" font-weight="bold" text-anchor="middle" fill="#fff">
+        <text x="302" y="222">A 座</text>
+        <text x="300" y="321">B 座</text>
+        <text x="300" y="435">C 座</text>
+        <text x="300" y="531">D 座</text>
+        <text x="723" y="370" font-size="26">图书馆</text>
+      </g>
+      <g font-size="19" font-weight="bold">
+        <text x="334" y="381" fill="#a6522c">玻璃连廊</text>
+        <rect x="515" y="358" width="84" height="39" rx="16" fill="#eef3df"/>
+        <text x="537" y="385">前坪</text>
+        <text x="262" y="613">草坡</text>
+        <text x="687" y="645" fill="#30626d">滨水空间</text>
+        <text x="573" y="636" fill="#30626d">桥</text>
+        <text x="87" y="188" text-anchor="middle">北</text>
+        <path d="M87 199L77 227L87 221L97 227Z" fill="#1a3936"/>
+      </g>
+      <rect x="73" y="712" width="402" height="43" rx="21.5" fill="#f9f8f3"/>
+      <g font-size="16">
+        <circle cx="99" cy="734" r="7" fill="#315950"/><text x="115" y="740">教学楼</text>
+        <circle cx="214" cy="734" r="7" fill="#246d72"/><text x="230" y="740">图书馆</text>
+        <circle cx="331" cy="734" r="7" fill="#cc7745"/><text x="347" y="740">重点连接处</text>
+      </g>
+    </g>
+    <g font-size="23" font-weight="bold">
+      <text x="984" y="179">L1　图书馆主立面</text>
+      <text x="984" y="397">BC1　架空连廊</text>
+      <text x="984" y="614">D1　扇形屋面</text>
+    </g>
+    <path d="M983 353H1389M983 569H1389" stroke="#ced9d1" stroke-width="2"/>
+    <g>
+      <path d="M1002 297H1373" stroke="#8ea59c" stroke-width="3"/>
+      <rect x="1064" y="215" width="236" height="81" fill="#dbd5c5"/>
+      <rect x="1070" y="220" width="127" height="75" fill="url(#bars)"/>
+      <rect x="1197" y="203" width="23" height="93" fill="#426762"/>
+      <rect x="1220" y="228" width="62" height="68" fill="#24535a"/>
+      <path d="M1236 228V296M1252 228V296M1268 228V296M1220 249H1282M1220 271H1282" stroke="#749c97" stroke-width="2"/>
+      <rect x="1012" y="247" width="89" height="49" fill="url(#bars)"/>
+      <rect x="1287" y="249" width="75" height="47" fill="url(#bars)"/>
+      <rect x="1005" y="421" width="68" height="92" fill="url(#slats)"/>
+      <rect x="1309" y="421" width="68" height="92" fill="url(#slats)"/>
+      <rect x="1073" y="432" width="236" height="28" fill="url(#brace)" stroke="#224d49" stroke-width="3"/>
+      <path d="M1096 461V511M1285 461V511M1000 513H1378" fill="none" stroke="#688880" stroke-width="3"/>
+      <circle cx="1147" cy="492" r="17" fill="#96b69b"/><circle cx="1239" cy="489" r="20" fill="#9dbea3"/>
+      <path d="M1006 640H1150L1176 702Q1064 749 1006 640M1370 640H1226L1200 702Q1312 749 1370 640" fill="#e2dfd1" stroke="#a7aa9e" stroke-width="2"/>
+      <path d="M1031 639Q1078 712 1167 683M1345 639Q1298 712 1209 683" stroke="#5b7874" stroke-width="11" fill="none" stroke-dasharray="5 4"/>
+      <rect x="1180" y="633" width="16" height="79" fill="#59796e"/>
+    </g>
+    <g font-size="18" fill="#486661">
+      <text x="985" y="334">高低翼楼、竖片与内凹玻璃面</text>
+      <text x="985" y="548">深色斜杆、透光桥身与桥下树影</text>
+      <text x="985" y="763">两段外弧、放射状条带与中央直段</text>
+    </g>
+    <text x="53" y="828" font-size="16" fill="#516c62">区位参考 © OpenStreetMap contributors · ODbL　　轮廓参考  中南大学招生在线、图书馆与校方图文</text>
+    <text x="1387" y="828" font-size="16" fill="#516c62" text-anchor="end">右侧为造型提示，楼座归属详见资料索引</text>
+  </g>
+</svg>
