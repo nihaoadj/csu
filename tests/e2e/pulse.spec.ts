@@ -11,9 +11,15 @@ test('发射、暂停复原、继续和键盘复原不会重复命中', async ({
   await page.mouse.down()
   await page.mouse.up()
   await expect(count).not.toHaveText('0')
+  const chain = page.locator('#chain')
+  await expect(chain).toHaveText(/\+[2-9]|\+\d{2}/)
+  await expect.poll(async () => page.evaluate(() =>
+    document.querySelector('#chain')!.textContent === '+' + document.querySelector('#count')!.textContent
+  )).toBe(true)
   await page.evaluate(() => document.exitPointerLock())
   await page.locator('#reset').click()
   await expect(count).toHaveText('0')
+  await expect(chain).toHaveText('')
   await page.locator('#enter').click()
   await expect(page.locator('body')).toHaveAttribute('data-phase','playing')
   await page.keyboard.press('v')
@@ -53,6 +59,7 @@ test('静音和低动态保留材质提示，射空清除提示，同步复原�
   const removed = await page.locator('#count').textContent()
   await turn(0,-499)
   await fire('')
+  await expect(page.locator('#chain')).toHaveText('')
   await expect(page.locator('#count')).toHaveText(removed!)
   await page.evaluate(() => {
     window.dispatchEvent(new MouseEvent('mousedown',{button:0}))

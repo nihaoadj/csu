@@ -113,7 +113,8 @@ body:not([data-phase=ready],[data-phase=playing]) :is(footer,#hud,.tools),
 .gun strong { color: #8af7ff; font: bold 28px Arial }
 .charge { height: 5px; background: #071f31; mask-image: repeating-linear-gradient(110deg, black 0 15px,transparent 15px 17px) }
 .charge i { display: block; height: 100%; background: #50e4ff; transform-origin: left }
-#notice { position: absolute; left: 50%; top: calc(50% + 41px); translate: -50%; font-size: 14px; font-weight: bold; color: #fff; text-shadow: 1px 1px 3px #061c2e; opacity: 0; padding: 4px 13px; background: #0c2039c9; border-left: 3px solid var(--material); clip-path: var(--cut) }
+#impact-note { position: absolute; left: 50%; top: calc(50% + 41px); translate: -50%; font-size: 14px; font-weight: bold; color: #fff; text-shadow: 1px 1px 3px #061c2e; opacity: 0; padding: 4px 13px; background: #0c2039dc; border-left: 3px solid var(--material); clip-path: var(--cut); white-space: nowrap }
+#chain:not(:empty) { margin-left: 8px; color: var(--material); font: italic 900 18px/1 "Segoe UI", sans-serif; font-variant-numeric: tabular-nums }
 #reticle.hit i { background: var(--material); rotate: calc(45deg + var(--angle, 0deg)); height: 10px }
 #reticle :nth-child(2) { --angle:90deg }
 #reticle :nth-child(3) { --angle:180deg }

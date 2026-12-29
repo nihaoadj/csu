@@ -44,6 +44,7 @@ export class ImpactFX {
     new T.MeshBasicMaterial({ ...additive, color: 0x51ffbc, wireframe: true }), 128)
   private glow = flare()
   private flash = new T.Sprite(new T.SpriteMaterial({ ...additive, map:this.glow, color:0x4deaff }))
+  private muzzle = new T.Sprite(new T.SpriteMaterial({ ...additive, map:this.glow, color:0x65edff }))
   private light = new T.PointLight(0x6afaff,0,9)
   private bolts = [0xffffff,0x18bcff].map(color =>
     new T.Mesh(new T.BoxGeometry(), new T.MeshBasicMaterial({ ...additive, color })))
@@ -68,7 +69,7 @@ export class ImpactFX {
     this.streaks.frustumCulled = false
     this.repaired.frustumCulled = false
     this.streaks.setColorAt(0,this.tint)
-    this.group.add(...this.bolts,...this.rings,this.cracks,this.streaks,this.flash)
+    this.group.add(...this.bolts,...this.rings,this.cracks,this.streaks,this.flash,this.muzzle)
     for (const {puff} of this.clouds) this.group.add(puff)
     // Keep the light count stable so firing does not recompile the whole scene.
     scene.add(this.group, this.light, this.repaired)
@@ -96,6 +97,7 @@ export class ImpactFX {
     const { part, point, normal } = hit
     const material = part?.material
     this.center.copy(point).addScaledVector(normal,.09)
+    this.muzzle.position.copy(start)
     this.flash.position.copy(this.center)
     this.light.position.copy(this.center).addScaledVector(normal,1.15)
     for(const bolt of this.bolts) {
@@ -117,7 +119,7 @@ export class ImpactFX {
       speed.set(jitter(),jitter(),jitter()).normalize()
       speed.addScaledVector(normal,.85).multiplyScalar((.45+Math.random())*this.size*5)
       speed.y += material === 'stone' ? 3 : 1
-      this.streaks.setColorAt(i,this.tint.setHex(i%3===0 ? 0xffffff : sparks[material!]))
+      this.streaks.setColorAt(i,this.tint.setHex(i%3===0 ? 0xffffff : sparks[material!]).multiplyScalar(1.7))
     }
     if (this.streaks.instanceColor) this.streaks.instanceColor.needsUpdate = true
     for (const {puff,velocity} of this.clouds) {
@@ -140,6 +142,9 @@ export class ImpactFX {
     const duration = this.reduced ? .09 : .18
     const pulse = Math.max(0,1-t/duration)
     const size = this.size
+    this.muzzle.visible = !this.reduced && t < .12
+    this.muzzle.scale.setScalar(.3 + .28*pulse)
+    this.muzzle.material.opacity = pulse*pulse
     this.bolts.forEach((bolt,i) => {
       bolt.visible = pulse > 0
       bolt.scale.x = bolt.scale.y = (.012+.05*i) * (pulse+.15)
@@ -164,7 +169,7 @@ export class ImpactFX {
       this.axis.copy(speed)
       this.axis.y -= 12*t
       p.quaternion.setFromUnitVectors(up,this.axis.normalize())
-      p.scale.set(.012,(.08+.065*(i%6))*life,.012).multiplyScalar(size*life)
+      p.scale.set(.018,(.12+.082*(i%6))*life,.018).multiplyScalar(size*life)
       p.updateMatrix()
       this.streaks.setMatrixAt(i,p.matrix)
     }

@@ -29,7 +29,7 @@ export async function loadAudio() {
   }
 }
 
-export class ImpactAudio {
+class ImpactAudio {
   private playing = new Set<AudioScheduledSourceNode>()
   private noise?: AudioBuffer
   private bus?: GainNode

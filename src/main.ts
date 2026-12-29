@@ -128,7 +128,7 @@ async function createGame(session: Session): Promise<Game> {
     world.timestep = dt
     world.step()
     for (const part of round.advance(dt)) {
-      if (impact?.round === round.serial) debris.launch(part,impact.point,impact.normal)
+      if (impact?.round === round.serial) debris.launch(part,impact)
     }
     debris.step(dt)
     hud.update(dt,round.parts.count,pulse.ready)

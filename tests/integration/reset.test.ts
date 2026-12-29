@@ -15,6 +15,30 @@ import ids from '../fixtures/library-bay.json'
 
 beforeAll(async () => { await RAPIER.init() })
 
+it('连射耗尽碎块预算后，新落点仍有飞散物，复原释放全部刚体', () => {
+  const { world } = buildWorld([])
+  const scene = new Scene()
+  const debris = new Debris(scene,world)
+  const normal = new Vector3(0,0,1)
+  const data: Manifest = JSON.parse(readFileSync('public/assets/campus/xiaoxiang/campus.json','utf8'))
+  try {
+    const panes = data.parts.filter(part => part.id.startsWith('library.entry.pane.'))
+    for (const part of panes) {
+      debris.launch(part, { part, point: new Vector3(...part.center), normal, round: 0, distance: 2 })
+    }
+    const next = data.parts.find(part => part.id === 'library.eastwing.pane.0.0')!
+    debris.launch(next, { part: next, point: new Vector3(...next.center), normal, round: 0, distance: 2 })
+    const fragments = world.bodies.getAll()
+    expect(fragments.length).toBeLessThanOrEqual(72)
+    expect(fragments.some(body => body.translation().x > 28)).toBe(true)
+    debris.clear()
+    expect(world.bodies.len()).toBe(0)
+  } finally {
+    disposeScene(scene)
+    world.free()
+  }
+})
+
 it('从出生点切换视角瞄准同一扇门，破窗穿行后复原会再次被门挡住', () => {
   const data: Manifest = JSON.parse(readFileSync('public/assets/campus/xiaoxiang/campus.json','utf8'))
   const physics = buildWorld(data.parts)
@@ -81,7 +105,9 @@ it('同帧下一步射线越过空窗，碎块不挡人，复原后恢复原始�
   }
   expect(query().id).toBe(ids.glass)
   round.parts.hit(query(),origin.clone().setZ(.27))
-  for (const part of round.advance(1/60)) debris.launch(part,origin,new Vector3(0,0,1))
+  for (const part of round.advance(1/60)) {
+    debris.launch(part, { part, point: origin, normal: new Vector3(0,0,1), round: 0, distance: 2 })
+  }
   expect(hidden.has(ids.glass)).toBe(true)
   expect(query().id).toBe(ids.stone)
   expect(query(-17.875).id).toBe(ids.frame)
