@@ -238,10 +238,10 @@ async function createGame(session: Session) {
     },
     aerial:aerial(scene,renderer,campus.update),
     position:player.position,
-    travel({x,z,tx,ty,tz}) {
+    travel({x,z,tx,ty,tz,floor}) {
       pause()
-      player.place(new T.Vector3(x,.91,z), Math.atan2(x-tx,z-tz),
-        Math.atan2(ty-1.63,Math.hypot(tx-x,tz-z)))
+      player.place(new T.Vector3(x,floor+.935,z), Math.atan2(x-tx,z-tz),
+        Math.atan2(ty-floor-1.655,Math.hypot(tx-x,tz-z)))
       special.clear()
       leaves.clear()
       fx.clear()

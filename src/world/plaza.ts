@@ -222,15 +222,7 @@ export function furnishPlaza(scene: T.Scene, physics: Physics, plants=new Vegeta
   for (const [x,z] of [[-59,28],[-48,26],[-36,33],[19,13],[36,10],[51,2],[67,-4]] as const) {
     bed(x,z,5,4,6.6+random()*2.3)
   }
-  const drum = new T.CylinderGeometry(1,1,1,44)
-  for (const [y,r,h,tint] of [[.29,5.4,.58,0xb96842],[.63,5.55,.14,0xece0ca],[.73,5.2,.1,0x94a649]] as const) {
-    place(drum,[0,y,29.7],[r,h,r],tint)
-  }
-  for (let j=0;j<2;j++) tree(-1.6+j*3,29.7,10.2+j)
-  for (let j=0;j<6;j++) {
-    const a=j*Math.PI/6
-    physics.box([0,.35,29.7],[10.4,.7,2.72]).setRotation(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),a))
-  }
+  // The v0.3.2 library layer includes the circular planter and its tree.
   for (const x of [-114,-102,-90,-82,-66,-50,-15.5,-9,0]) {
     bed(x,50,4.3,4.3,6.1+random()*3.65)
   }

@@ -42,17 +42,17 @@ test('首帧和音效同时失败后，重新加载能恢复音量控件', async
   await expect(page.locator('#volume')).not.toHaveValue('0')
 })
 
-test('清单失败后重试只保留一个可操作场景', async ({ page }) => {
-  await page.route('**/campus.json', route => route.fulfill({ status: 503 }), { times: 1 })
+test('新版校园模型加载失败后重试只保留一个可操作场景', async ({ page }) => {
+  await page.route('**/xiaoxiang.glb', route => route.fulfill({ status: 503 }), { times: 1 })
   await page.goto('/')
-  await expect(page.getByRole('alert')).toContainText('campus.json')
+  await expect(page.getByRole('alert')).toContainText('xiaoxiang.glb')
   await page.getByRole('button', { name: '重新加载' }).click()
   await page.getByRole('button', { name: '开始破坏' }).click()
   await expect(page.locator('body')).toHaveAttribute('data-phase', 'playing')
   await expect(page.locator('canvas')).toHaveCount(1)
 })
 
-for (const asset of ['campus.json', 'library.glb', 'impacts.json']) {
+for (const asset of ['xiaoxiang.glb', 'bench.glb', 'impacts.json']) {
   test(`${asset} 请求挂起时可以重试或静音进入`, async ({ page }) => {
     await page.route('**/' + asset, () => {}, { times: 1 })
     await page.addInitScript(() => {

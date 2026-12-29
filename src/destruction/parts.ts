@@ -10,10 +10,10 @@ export class Parts {
   private pending = new Map<Part, number>()
   private zones = new Map<number,Zone[]>()
   private local = new Vector3()
-  private wings = { B:0, C:0 }
-  private bridge: Part[] = []
+  private wings = new Map<string,number>()
+  private bridges = new Map<string,Part[]>()
   private attached = new Map<string,Part[]>()
-  private removed = { B:0, C:0 }
+  private removed = new Map<string,number>()
 
   constructor(parts: Part[]) {
     const ids = new Set(parts.map(p=>p.id))
@@ -24,9 +24,17 @@ export class Parts {
         items.push(part)
         this.attached.set(part.support,items)
       }
-      if (part.id.startsWith('B.')) this.wings.B++
-      if (part.id.startsWith('C.')) this.wings.C++
-      if (part.id.startsWith('BC.')) this.bridge.push(part)
+      const wing=part.id.split('.')[0]!
+      if (/^[ABCD]$/.test(wing) && !part.id.includes('.classroom.')) {
+        this.wings.set(wing,(this.wings.get(wing)??0)+1)
+      }
+      if (['AB','BC','CD'].includes(wing)) {
+        for (const end of wing) {
+          const links=this.bridges.get(end)??[]
+          links.push(part)
+          this.bridges.set(end,links)
+        }
+      }
       const center = new Vector3(...part.center)
       const size = new Vector3(...part.size)
       const zone: Zone = { part, bounds: new Box3().setFromCenterAndSize(center,size) }
@@ -81,15 +89,19 @@ export class Parts {
       detached.push(part)
       for(const child of this.attached.get(part.id) ?? []) this.detach(child)
       const wing = part.id.split('.')[0]
-      if ((wing==='B' || wing==='C') && ++this.removed[wing] === this.wings[wing]) {
-        for (const link of this.bridge) this.detach(link)
+      if (wing && this.wings.has(wing) && !part.id.includes('.classroom.')) {
+        const n=(this.removed.get(wing)??0)+1
+        this.removed.set(wing,n)
+        if(n===this.wings.get(wing)) {
+          for(const link of this.bridges.get(wing)??[]) this.detach(link)
+        }
       }
     }
     return detached
   }
 
   reset() {
-    this.removed.B = this.removed.C = 0
+    this.removed.clear()
     this.pending.clear()
     const restore = [...this.gone]
     this.gone.clear()

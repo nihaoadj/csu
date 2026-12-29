@@ -15,7 +15,7 @@
 .pin text { text-anchor: middle; fill: #102434; font-size: 46px; font-weight: 900 }
 .pin.active circle { fill: var(--orange) }
 .stops { overflow-y: auto; scrollbar-color: #527385 #142a3c; scrollbar-width: thin }
-.stops button { display: block; width: 100%; background: #1a3146; padding: 0 14px; height: max(28px,100% / 21); text-align: left; font-size: 14px; font-weight: 600; border-bottom: 1px solid #233f54 }
+.stops button { display: block; width: 100%; background: #1a3146; padding: 0 14px; height: max(28px,100% / 27); text-align: left; font-size: 14px; font-weight: 600; border-bottom: 1px solid #233f54 }
 .stops b { color: #89ebfb; margin-right: 12px; font-size: 13px }
 .stops .active, .stops .active b { color: #102434; background: var(--orange) }
 .map-tip { padding: 12px 18px; font-size: 13px; color: #bed5e4 }

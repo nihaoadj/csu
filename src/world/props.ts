@@ -22,11 +22,8 @@ export function placements() {
     put('bins',x-1.9,z+2.7)
   }
   for(const x of [-114,-102,-90,-82,-66,-50,-9,0]) put('lamp',x,46.5)
-  for(let i=0;i<44;i++) {
-    const first=i<28
-    put('bike',first?-43+i%14*.8:-1.2,first?14+Math.floor(i/14)*5:9+(i-28)*.87,
-      (first?1.26:.25)+.09*Math.sin(i))
-  }
+  // Library racks are modelled in the GLB. Put loose bikes outside A instead.
+  for(let i=0;i<6;i++) put('bike',-125,224+i*1.2,-Math.PI/2)
   for(const z of [12.97,17.97]) for(let i=0;i<4;i++) put('rack',-42+i*2.95,z)
   for(const x of [-46,-29]) put('shelter',x,20.6)
   put('notice',-45,32)

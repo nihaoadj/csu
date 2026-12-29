@@ -19,13 +19,13 @@ export function libraryInterior() {
         const x=x0+(i+.5)*dx,z=z0+(j+.5)*dz
         const key=`${id}.${l}.${i}.${j}`
         const floor=l ? box(key+'.floor','slab',[x,base-.15,z],[dx,.3,dz]) : undefined
-        const foyer = id==='main' && l===0 && (i===2 || i===3) && j>=5
+        const foyer = id==='main' && l===0 && i>=1 && i<=4 && j>=3
         if(i && j && !foyer) box(key+'.pier','pillar',[x-dx/2,base+h/2,z-dz/2],[.58,h,.58])
         if(l===0 || (i+j)%2===0) {
           box(key+'.lamp','lamp',[x,top-.39,z],[3,.11,.33],
             l+2<levels.length ? `library.inside.${id}.${l+1}.${i}.${j}.floor` : undefined)
         }
-        if(id==='main' && l===0 && i>=1 && i<=4 && j>=4) continue
+        if(id==='main' && l===0 && i>=1 && i<=4 && j>=3) continue
         if(i===nx-1 || (i===2 && j%3===0)) {
           box(key+'.wall','wall',[x,base+(h-.3)/2,z-dz/2+.12],[dx-2.1,h-.3,.21],floor)
         }
@@ -41,14 +41,16 @@ export function libraryInterior() {
       }
     }
   }
-  wing('main',-37,27,-60,-7.8,[0,4.5,9,13.5,18,22.5,27,30.95])
-  wing('north',-71.5,-38,-28.6,7,[0,4.1,7.7,11.3,15.9])
-  wing('south',29,71.6,-59.7,-12.1,[0,3.6,7.2,10.8])
+  wing('main',-39,3,-57.6,-9.25,[0,4.5,9,13.5,18,22.5,27,29])
+  wing('atrium',3.7,21.9,-54.4,-12.9,[0,4.5,9,13.5,18,22.5,27,29])
+  wing('return',22.7,30,-57.6,-9.25,[0,4.5,9,13.5,18,22.5,27,29])
+  wing('north',-77.9,-50.3,-30.3,5,[0,4.1,8.2,12.3,16.4,21])
+  wing('south',32,75.8,-58.5,-11,[0,3.7,7.4,11.1,14.8])
   for(let l=1;l<7;l++) {
     // Step back above the taller west entrance and the glazed atrium.
     for(let i=0;i<4;i++) {
       const y=l===1?5.35:l*4.5
-      box('foyer.'+l+'.'+i,'slab',[-33+8*i,y-.15,-4.7],[8,.3,6.2])
+      box('foyer.'+l+'.'+i,'slab',[-33+8*i,y-.15,-5.3],[8,.3,7.9])
     }
   }
   for(const x of [-26,-6]) {
@@ -85,24 +87,27 @@ export function libraryInterior() {
   return parts
 }
 
-export function classrooms(buildings:Part[]) {
-  const slabs=buildings.filter(p=>p.id.includes('.slab.'))
+// Room strips fit inside the v0.3.2 wings. Leave bridge landings, open
+// galleries and the fan-shaped lecture hall perimeter free of invented walls.
+export function classrooms() {
   const parts:Part[]=[]
+  const gallery=[0,3.05,7.35,11.65,15.95,20.25,24.55]
   for(const [block,x0,x1,start,end,levels] of [
-    ['A',-108,-87,189,313,4],['B',-49,-34,152,328,6],['B',-23,-11,155,328,6],
-    ['C',42,54,157,344,6],['D',82,159,217,270,3],
+    ['A',-105.7,-95,194,314,[0,2.71,7.35,11.99,16.01]],
+    ['B',-46,-35.25,155,328,gallery],
+    ['B',-21.3,-10.1,156,231,gallery],
+    ['B',-19.3,-7.9,276,326,gallery],
+    ['C',44.2,54,157,230,gallery],
+    ['C',44.2,54,276,344,gallery],
+    ['D',75.3,88.5,239,267,[0,3.6,7.35,11.55]],
   ] as const) {
     const pitch=(end-start)/Math.ceil((end-start)/12)
-    for(let floor=0;floor<levels;floor++) {
-      const y=floor*4.2
+    for(let floor=0;floor<levels.length-1;floor++) {
+      const y=levels[floor]!,h=levels[floor+1]!-y-.25
       for(let row=0;row<Math.round((end-start)/pitch);row++) {
         const z=start+(row+.5)*pitch
-        if(Math.abs(z-254)<15 && floor<2 && block!=='D') continue
-        const id=`${block}.classroom.${x0}.${floor}.${row}`
-        const slice=(level:number)=>slabs.find(p=>p.id.startsWith(block+'.')
-          && Math.abs(p.center[1]+.16-level*4.2)<.01
-          && Math.abs(p.center[0]-x)<=p.size[0]/2+.001
-          && Math.abs(p.center[2]-z)<=p.size[2]/2+.001)?.id
+        const id=`${block}.classroom.${x0}.${start}.${floor}.${row}`
+        const slice=(level:number)=>`${block}.classroom.${x0}.${start}.${level}.${row}.slab`
         const box=(tag:string,finish:string,center:Vec3,size:Vec3,support?:string)=>{
           const key=id+'.'+tag
           parts.push({id:key,center,size,finish,support,material:finish==='lamp'||finish==='sash'?'metal':'stone'})
@@ -110,10 +115,12 @@ export function classrooms(buildings:Part[]) {
         }
         const w=Math.min(14,x1-x0-3.2),x=x0+w/2
         const base=floor ? slice(floor) : undefined
-        const wall=box('division','wall',[x,y+1.94,z-pitch/2],[w,3.88,.2],base)
+        if(floor) box('slab','slab',[(x0+x1)/2,y-.125,z],[x1-x0,.25,pitch])
+        if(Math.abs(z-254)<15 && floor<2 && block!=='D') continue
+        const wall=box('division','wall',[x,y+h/2,z-pitch/2],[w,h,.2],base)
         box('blackboard','fabric',[x,y+1.82,z-pitch/2+.15],[5.2,1.36,.09],wall)
-        box('corridor','wall',[x+w/2,y+1.94,z],[.18,3.88,pitch-2.6],base)
-        box('light','lamp',[x,y+3.78,z],[3.5,.12,.36],slice(floor+1))
+        box('corridor','wall',[x+w/2,y+h/2,z],[.18,h,pitch-2.6],base)
+        box('light','lamp',[x,y+h-.12,z],[3.5,.12,.36],floor+2<levels.length?slice(floor+1):undefined)
         for(const side of [-1,1]) {
           const at=z+side*1.7
           const desk=box('desk'+side,'oak',[x,y+.81,at],[w*.68,.1,.7],base)

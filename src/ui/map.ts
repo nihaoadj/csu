@@ -1,17 +1,26 @@
+import { crossings } from '../world/landmarks'
 import site from '../world/site.json'
 import { extent } from '../world/aerial'
 import { stops, type Stop } from '../world/stops'
 
 type Position = { x:number, z:number }
-let lastX = Infinity, lastZ = Infinity
-export function locationLabel({x,z}:Position) {
-  if ((x-lastX)**2+(z-lastZ)**2 < 4) return
+let lastX = Infinity, lastZ = Infinity, lastY=Infinity
+export function locationLabel({x,z,y}:Position & {y:number}) {
+  if ((x-lastX)**2+(z-lastZ)**2+(y-lastY)**2 < 4) return
   lastX = x
   lastZ = z
+  lastY = y
   let distance = 130**2, label = '校园漫游'
   for (const stop of stops) {
+    if(stop.floor) {
+      if(y>stop.floor && y<stop.floor+4 && Math.abs(z-stop.z)<2.4 && x>=stop.x-3 && x<=stop.tx+1) {
+        label=stop.name
+        break
+      }
+      continue
+    }
     if (stop.name==='图书馆大厅' && (z>0 || x<-37 || x>27 || z< -60)) continue
-    if (stop.name==='A 座教室' && (x< -108 || x> -87 || z<189 || z>201)) continue
+    if (stop.name==='A 座教室' && (x< -106 || x> -94 || z<194 || z>206)) continue
     const d = (x-stop.x)**2+(z-stop.z)**2
     if (d < distance) {
       distance = d
@@ -45,6 +54,9 @@ function drawSite(svg:SVGSVGElement) {
         : shape('polygon',{points,fill:color,stroke:'#172f40','stroke-width':1.5}))
     }
   }
+  for(const {a,b} of crossings) {
+    svg.append(shape('line',{x1:-a.z,y1:a.x,x2:-b.z,y2:b.x,stroke:'#ffcf78','stroke-width':6}))
+  }
   const north = shape('text',{x:580,y:-1220,fill:'#b3ccd4','font-size':62})
   north.textContent = '↑ N'
   svg.append(north)
@@ -72,14 +84,19 @@ export function campusMap(position:Position, aerial:()=>string, pause:()=>void, 
     '图书馆大厅':[100,-136], '图书馆':[5,27], '校史馆':[319,-164], 'A 座教室':[-116,-232],
     '教学楼 A 座':[-254,-240], '教学楼 B 座':[-310,-86],
     '教学楼 C 座':[-292,72], '双廊桥':[-150,8], '教学楼 D 座':[-228,199],
-    '综合实验楼':[-430,-10], '外语网络楼':[-552,-100],
+    'A-B 西天桥':[-528,-215], 'A-B 东天桥':[-16,-235],
+    'B-C 西天桥':[-535,-108], 'B-C 东天桥':[7,-102],
+    'C-D 西天桥':[-553,26], 'C-D 东天桥':[89,98],
+    '综合实验楼':[-430,-10], '外语网络楼':[-678,-119],
   }
   stops.forEach((stop,i)=>{
     const [x,z] = labels[stop.name] ?? [-stop.tz,stop.tx]
     const pin = shape('g',{class:'pin'})
     const number = shape('text',{x:x!,y:z!+15})
     number.textContent = String(i+1)
-    pin.append(shape('line',{x1:-stop.tz,y1:stop.tx,x2:x!,y2:z!,stroke:'#fff','stroke-width':4}),
+    const px=stop.floor?-(stop.z+stop.tz)/2:-stop.tz
+    const py=stop.floor?(stop.x+stop.tx)/2:stop.tx
+    pin.append(shape('line',{x1:px,y1:py,x2:x!,y2:z!,stroke:'#fff','stroke-width':4}),
       shape('circle',{cx:x!,cy:z!,r:46}),number)
     const button = document.createElement('button')
     button.setAttribute('aria-label',stop.name)

@@ -55,7 +55,7 @@ test('拒绝锁鼠后直接拖动瞄准，暂停后可以重新锁定', async ({
   await expect(page.locator('#count')).toHaveText('0')
   await page.mouse.move(650,350)
   await page.mouse.down({ button:'right' })
-  await page.mouse.move(597,424,{ steps:4 })
+  await page.mouse.move(562,414,{ steps:4 })
   await page.mouse.up({ button:'right' })
   await page.mouse.move(840,170)
   await page.mouse.click(840,170)

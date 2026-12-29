@@ -53,7 +53,7 @@ test('静音和低动态保留材质提示，射空清除提示，同步复原�
     await expect(page.locator('#ready')).toHaveCSS('transform','matrix(1, 0, 0, 1, 0, 0)')
   }
   // Rotate from spawn to the ground-floor entrance pane and fire through the gap.
-  await turn(-53,74)
+  await turn(-88,64)
   await fire('玻璃碎裂')
   const glass = Number(await page.locator('#count').innerText())
   await fire('墙板崩落')
@@ -70,5 +70,7 @@ test('静音和低动态保留材质提示，射空清除提示，同步复原�
   })
   await expect(page.locator('#view')).toHaveText('第三人称')
   await expect(page.locator('#count')).toHaveText('0')
+  await fire('墙板崩落')
+  await turn(-53,74)
   await fire('金属断裂')
 })

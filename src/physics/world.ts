@@ -32,7 +32,9 @@ export function buildWorld(parts: Part[]) {
   function add(part:Part) {
     if(byId.has(part.id)) throw new Error('重复碰撞体 '+part.id)
     const [w,h,d]=part.size
-    const shape=part.finish==='trunk' ? RAPIER.ColliderDesc.cylinder(h/2,w/2)
+    const shape=part.triangles
+      ? RAPIER.ColliderDesc.trimesh(part.triangles,Uint32Array.from({length:part.triangles.length/3},(_,i)=>i))
+      : part.finish==='trunk' ? RAPIER.ColliderDesc.cylinder(h/2,w/2)
       : part.finish==='crown' ? RAPIER.ColliderDesc.capsule(Math.max(0,(h-w)/2),w/2)
       : RAPIER.ColliderDesc.cuboid(w/2,h/2,d/2)
     const collider=world.createCollider(shape.setTranslation(...part.center).setCollisionGroups(SOLID))

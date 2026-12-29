@@ -2,7 +2,7 @@
 
 [下载校区模型与素材包](../packs/xiaoxiang-campus-v0.3.2.zip) · [下载场景道具包](../packs/xiaoxiang-props-v1.zip) · [单独获取 GLB](../../../public/assets/campus/xiaoxiang/overview/xiaoxiang.glb) · [逐项核对表](coverage.md)
 
-解压校区包，在支持 WebGL 2 的浏览器中打开 `index.html`。也可以在项目根目录运行 `npm run dev`，访问开发服务器上的 `/assets/campus/xiaoxiang/overview/`。此页仍是独立查看器。游戏使用同一 GLB 中的场地、东门、球场和部分楼栋远景，见[运行时整合](../../../src/world/overview.ts)。
+解压校区包，在支持 WebGL 2 的浏览器中打开 `index.html`。也可以在项目根目录运行 `npm run dev`，访问开发服务器上的 `/assets/campus/xiaoxiang/overview/`。此页仍是独立查看器。主游戏在根路径，使用同一 GLB 中的[图书馆、教学楼、庭院与六座连廊](../../../src/world/landmarks.ts)，以及[场地、东门、球场和部分楼栋远景](../../../src/world/overview.ts)。交互与接驳复测见[接入记录](../../../docs/devlog/2026-12-29-landmarks.md)。
 
 ![潇湘校区全景，地理要素 © OpenStreetMap contributors](previews/全校鸟瞰.jpg)
 

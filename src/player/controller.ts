@@ -24,6 +24,7 @@ export class Player {
     this.body = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(...spawn.toArray()))
     this.capsule = world.createCollider(RAPIER.ColliderDesc.capsule(.56, .32).setCollisionGroups(PLAYER), this.body)
     this.controller = world.createCharacterController(.02)
+    this.controller.enableAutostep(.23,.26,false)
     this.look(0, 0)
   }
 

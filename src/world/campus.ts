@@ -1,11 +1,11 @@
 import * as T from 'three'
-import { readAsset, base, loadModel } from './assets'
+import { loadModel } from './assets'
 import { assembleOverview, districtKey } from './overview'
 import { props } from './props'
 import { libraryInterior, classrooms } from './interior'
 import type { Physics } from '../physics/world'
 import { districtParts } from './district'
-import { teachingParts } from './teaching'
+import { landmarkParts } from './landmarks'
 import { facadeProfiles } from './detail'
 import { Vegetation } from './vegetation'
 import { facadeMaterials } from './surfaces'
@@ -21,6 +21,8 @@ export interface Part {
   yaw?: number
   roll?: number
   support?: string
+  /** Triangle soup relative to center, shared with the clipped rendering surface. */
+  triangles?: Float32Array
 }
 export function orientation(part: Part) {
   return new T.Quaternion().setFromEuler(new T.Euler(0,part.yaw,part.roll,'YXZ'))
@@ -69,45 +71,34 @@ export function bindParts(data: Manifest, model: T.Group) {
 }
 
 export async function loadCampus() {
-  const data = await readAsset<Manifest>(base + 'campus.json', response => response.json())
   const plants=new Vegetation()
-  const [scene,model,furniture] = await Promise.all([
-    loadModel('library.glb'),loadModel('overview/xiaoxiang.glb'),props(plants),
-  ])
-  const library = bindParts(data, scene)
-  const blocks=teachingParts()
-  const parts = [...data.parts,...libraryInterior(),...blocks,...classrooms(blocks),...districtParts()]
+  const [model,furniture] = await Promise.all([loadModel('overview/xiaoxiang.glb'),props(plants)])
+  const campus=landmarkParts(model)
+  const furnishings=[...libraryInterior(),...classrooms(),...districtParts()]
+  const parts=[...campus.parts,...furnishings]
   const materials: Record<string,T.Material> = facadeMaterials()
   const box = new T.BoxGeometry()
   const group = new T.Group()
   const slots = new Map<string, { batch: T.InstancedMesh; index: number; pose: T.Matrix4 }>()
   const districts = new Map<string,T.Group>()
   const batches = new Map<string,Part[]>()
-  for (const part of parts) {
+  for (const part of furnishings) {
     const area = districtKey(part.id)
-    const key = area + (library.has(part.id)?'.glb.':'.') + part.finish
+    const key = area + '.' + part.finish
     if (!batches.has(key)) batches.set(key,[])
     batches.get(key)!.push(part)
   }
   for (const entries of batches.values()) {
     const first = entries[0]!
-    const original = library.get(first.id)
-    const geometry = original?.mesh.geometry ?? box
-    if (original) {
-      // Blender's cube atlas packs six faces. Give each front face the full sign.
-      const xyz = geometry.getAttribute('position')
-      const uv = geometry.getAttribute('uv')
-      for (let i=0;i<xyz.count;i++) uv.setXY(i,xyz.getX(i)+.5,xyz.getY(i)+.5)
-    }
     const material = materials[first.finish]
     if (!material) throw new Error(`缺少材质 ${first.id} · ${first.finish}`)
-    const batch = new T.InstancedMesh(geometry,material,entries.length)
+    const batch = new T.InstancedMesh(box,material,entries.length)
     batch.castShadow = first.material !== 'glass' && first.finish !== 'lattice'
     batch.receiveShadow = true
     entries.forEach((part,index) => {
       const {id} = part
       if (slots.has(id)) throw new Error(`重复部件 ${id}`)
-      const pose = library.get(id)?.mesh.matrixWorld ?? new T.Matrix4().compose(
+      const pose = new T.Matrix4().compose(
         new T.Vector3(...part.center),orientation(part),new T.Vector3(...part.size))
       batch.setMatrixAt(index, pose)
       slots.set(id, { batch, index, pose })
@@ -117,12 +108,13 @@ export async function loadCampus() {
     if (!districts.has(district)) districts.set(district,new T.Group())
     districts.get(district)!.add(batch)
   }
-  const profiles=facadeProfiles(districts,parts)
-  group.add(...districts.values(),furniture.group)
+  const profiles=facadeProfiles(districts,furnishings)
+  group.add(...districts.values(),furniture.group,campus.group)
   const overview = assembleOverview(model,group,districts)
   const hidden = new T.Matrix4().makeScale(0,0,0)
   function visible(id:string, show:boolean) {
     if (id.startsWith('plant.')) return plants.visible(id,show)
+    if (campus.visible(id,show)) return
     const { batch, index, pose } = slots.get(id)!
     profiles(id,show)
     overview.proxies.get(districtKey(id))?.change(show)
