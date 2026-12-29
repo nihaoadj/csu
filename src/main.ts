@@ -10,6 +10,8 @@ import { disposeScene, plaza } from './world/plaza'
 import { Player } from './player/controller'
 import { CameraRig } from './player/camera'
 import { Controls } from './player/input'
+import { portraitStudio } from './player/studio'
+import { currentCharacter, rememberCharacter } from './player/characters'
 import { armor } from './player/armor'
 import { sight } from './ui/reticle'
 import { status } from './ui/status'
@@ -45,7 +47,9 @@ async function createGame(session: Session) {
   const player = new Player(world)
   const rig = new CameraRig(camera)
   const suit = armor()
+  suit.choose(currentCharacter())
   scene.add(suit.root)
+  const studio=portraitStudio(renderer,suit.models)
   const eye = new T.Vector3()
   const round = new Round(physics, parts, campus.visible)
   const fx = new ImpactFX(scene)
@@ -60,17 +64,18 @@ async function createGame(session: Session) {
   stepWorld(world)
   await Promise.all([renderer.compileAsync(scene,camera), renderer.compileAsync(suit.first,suit.eyeCamera)])
   const controls = new Controls(session)
-  let cameraTime = 0
+  let cameraTime = 0, elapsed=0
 
   function pose(alpha: number, dt: number) {
     eye.lerpVectors(player.previous,player.position,alpha)
     suit.root.position.copy(eye)
     suit.root.position.y -= .9
     eye.y += .72
-    const hit = rig.update(world,eye,player.direction,dt)
+    const hit = rig.update(world,eye,player.direction,dt,
+      session.greeting?'welcome':suit.character.id==='scout'?'armor':'mascot')
     suit.root.visible = rig.showBody
     suit.pose(player.yaw, player.pitch, player.moving ? player.stride : 0, camera.aspect,
-      preferences.reduced ? 0 : loadout.kick,loadout.charge)
+      preferences.reduced ? 0 : loadout.kick,loadout.charge,preferences.reduced?0:elapsed,session.greeting)
     return hit
   }
 
@@ -164,6 +169,7 @@ async function createGame(session: Session) {
     const input = controls.drain()
     if (input.includes('reset')) return restore()
     cameraTime += dt
+    elapsed += dt
     fx.update(dt)
     effects.update(dt)
     special.update(dt)
@@ -223,6 +229,13 @@ async function createGame(session: Session) {
 
   const game: Game = {
     tick, pause, restore, draw,
+    portrait:studio.draw,
+    get character() { return suit.character },
+    choose(appearance) {
+      suit.choose(appearance)
+      rememberCharacter(appearance)
+      draw(1)
+    },
     aerial:aerial(scene,renderer,campus.update),
     position:player.position,
     travel({x,z,tx,ty,tz}) {
@@ -250,6 +263,7 @@ async function createGame(session: Session) {
       disposeScene(scene)
       disposeScene(suit.first)
       world.free()
+      studio.dispose()
       renderer.dispose()
     },
   }

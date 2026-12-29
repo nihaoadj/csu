@@ -1,5 +1,7 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import type { Appearance } from './characters'
+import { mascot, setExpression } from './mascots'
 import type { Vec3 } from '../world/campus'
 import { colors, type Weapon } from '../weapons/pulse'
 
@@ -204,6 +206,9 @@ function helmet(parent: T.Group) {
   plate(head,slate,[0,-.008,.175],[.319,.108,.069],.021)
   plate(head,seal,[0,-.002,.209],[.215,.069,.032])
   plate(head,blue,[0,.002,.228],[.156,.017,.008])
+  plate(head,slate,[0,0,-.177],[.35,.155,.075],.035)
+  plate(head,seal,[0,0,-.213],[.304,.116,.028],.014)
+  plate(head,blue,[0,0,-.23],[.246,.045,.012],.006)
   for (const side of [-1,1]) {
     plate(head,slate,[side*.19,-.016,.018],[.083,.215,.174],.03)
     plate(head,shell,[side*.209,-.037,.025],[.066,.159,.125],.022)
@@ -216,7 +221,11 @@ function helmet(parent: T.Group) {
 export function armor() {
   const root = new T.Group()
   const torso = new T.Group()
-  root.add(torso)
+  const scout = new T.Group()
+  const avatars = { ink:mascot('ink'),ember:mascot('ember'),luna:mascot('luna') }
+  const models={ink:avatars.ink.root,ember:avatars.ember.root,luna:avatars.luna.root,scout}
+  root.add(...Object.values(models))
+  scout.add(torso)
   const head = helmet(torso)
   plate(torso,seal,[0,1.153,0],[.456,.635,.324],.096)
   plate(torso,slate,[0,1.345,0],[.59,.224,.342],.064)
@@ -225,16 +234,21 @@ export function armor() {
   plate(torso,shell,[0,1.25,.15],[.497,.39,.15],.053)
   plate(torso,seal,[0,1.246,.242],[.349,.446,.139],.036)
   plate(torso,slate,[0,1.253,.315],[.261,.375,.05],.045)
+  plate(torso,slate,[0,1.274,-.17],[.406,.228,.068],.03)
+  plate(torso,blue,[0,1.285,-.209],[.191,.03,.016],.007)
   const legs: T.Group[] = []
   for (const side of [-1,1]) {
     const leg = new T.Group()
     leg.position.set(side*.139,.925,0)
-    root.add(leg)
+    scout.add(leg)
     legs.push(leg)
     plate(leg,slate,[0,-.24,0],[.219,.48,.249],.06)
     plate(leg,seal,[0,-.635,0],[.191,.424,.212],.05)
     plate(leg,shell,[0,-.61,.097],[.183,.219,.07])
     plate(leg,seal,[0,-.84,-.047],[.209,.167,.354],.037)
+    const forearm=plate(torso,shell,[side*.372,1.063,.003],[.167,.216,.211],.043)
+    const hand=plate(torso,seal,[side*.372,.928,-.028],[.153,.135,.184],.037)
+    forearm.name=hand.name='relaxed'
     const packX = side*.19
     plate(torso,orange,[packX,1.22,.248],[.081,.31,.092],.025)
     plate(torso,slate,[packX,1.063,.25],[.105,.091,.112])
@@ -253,18 +267,21 @@ export function armor() {
     const theta=i*Math.PI/4
     drum(torso,slate,[.125*Math.sin(theta),1.265+.125*Math.cos(theta),.368],.009,.012)
   }
+  const relaxed=torso.children.filter(part=>part.name==='relaxed')
   const arms = new T.Group()
   arms.position.set(.275,1.34,-.1)
-  torso.add(arms)
+  root.add(arms)
   const gun = new T.Group()
   const tools = {pulse:cannon(),cutter:cutter(),gravity:gravityEmitter(),
     rail:accelerator(),arc:tesla(),nova:starEngine()}
   gun.add(...Object.values(tools))
   for (const tool of gun.children) tool.visible=tool===tools.pulse
   arms.add(gun)
-  plate(arms,shell,[.08,-.17,-.053],[.17,.16,.376],.042).rotation.x = -.18
-  plate(arms,slate,[-.29,-.178,-.293],[.188,.18,.61],.069).rotation.y = -.84
-  plate(arms,seal,[-.045,-.128,-.53],[.186,.145,.18],.041)
+  const sleeves=new T.Group()
+  arms.add(sleeves)
+  plate(sleeves,shell,[.08,-.17,-.053],[.17,.16,.376],.042).rotation.x = -.18
+  plate(sleeves,slate,[-.29,-.178,-.293],[.188,.18,.61],.069).rotation.y = -.84
+  plate(sleeves,seal,[-.045,-.128,-.53],[.186,.145,.18],.041)
   const first = new T.Scene()
   const eyeCamera = new T.PerspectiveCamera(58,1,.012,4)
   first.add(eyeCamera, new T.HemisphereLight(0xe4f6ff, 0xffeddb,1.86))
@@ -276,13 +293,35 @@ export function armor() {
     jaw:model.getObjectByName('rail'+side)!,side,
   })))
   eyeCamera.add(held)
-  plate(held,seal,[-.033,-.14,-.54],[.187,.152,.175],.035)
-  plate(held,shell,[-.121,-.235,-.373],[.159,.141,.382],.035).rotation.y = -.57
+  const grip=new T.Group()
+  held.add(grip)
+  plate(grip,seal,[-.033,-.14,-.54],[.187,.152,.175],.035)
+  plate(grip,shell,[-.121,-.235,-.373],[.159,.141,.382],.035).rotation.y = -.57
   held.rotation.y = .22
   held.scale.setScalar(.87)
+  const mitten=attach(held,new T.SphereGeometry(1,24,18),avatars.ink.paw,[-.083,-.144,-.458])
+  mitten.scale.set(.12,.124,.216)
+  mitten.rotation.y=-.35
+  const support=attach(arms,new T.SphereGeometry(1,24,18),avatars.ink.paw,[0,-.132,-.293])
+  support.scale.set(.115,.127,.172)
+  let appearance:Appearance={id:'ink',expression:'happy'}
+  function choose(next:Appearance) {
+    appearance=next
+    const {id,expression}=next
+    setExpression(models.ink,expression)
+    for(const model of Object.values(models)) model.visible=model===models[id]
+    sleeves.visible=grip.visible=id==='scout'
+    support.visible=mitten.visible=id!=='scout'
+    if(id!=='scout') {
+      support.material=mitten.material=avatars[id].paw
+      models[id].scale.setScalar(id==='luna'?1.11:1.2)
+    }
+  }
+  choose(appearance)
   let heavy=false
   return {
-    root, first, eyeCamera,
+    root, first, eyeCamera, models, choose,
+    get character() { return appearance },
     select(weapon: Weapon) {
       heavy=weapon==='rail' || weapon==='arc' || weapon==='nova'
       held.scale.setScalar(heavy ? .76 : .87)
@@ -294,7 +333,8 @@ export function armor() {
       const tip = new T.Vector3(0,.01,-.835)
       return root.visible ? gun.localToWorld(tip) : camera.localToWorld(held.localToWorld(tip))
     },
-    pose(yaw: number, pitch: number, stride: number, aspect: number, kick: number, charge=0) {
+    pose(yaw: number, pitch: number, stride: number, aspect: number, kick: number, charge=0, time=0, greeting=false) {
+      const character=appearance.id
       for (const {jaw,side} of jaws) jaw.position.x=side*charge*.045
       root.rotation.y = yaw
       head.rotation.x = pitch * .62
@@ -305,6 +345,16 @@ export function armor() {
       torso.position.y = Math.abs(step)*.023
       torso.rotation.z = step*.023
       torso.position.z = kick*.06
+      arms.visible = !greeting
+      scout.rotation.y=greeting ? Math.PI+.35 : 0
+      for(const part of relaxed) part.visible=greeting
+      arms.position.set(.275,1.34+torso.position.y,-.1+torso.position.z)
+      if(character!=='scout') {
+        const avatar=avatars[character]
+        avatar.pose(time,step,pitch,kick,!greeting)
+        avatar.root.rotation.y=greeting ? Math.PI+.35 : 0
+        arms.position.set(.56,1.236+Math.abs(step)*.052,-.37+kick*.045)
+      }
       gun.position.z = kick*.076
       if (eyeCamera.aspect !== aspect) {
         eyeCamera.aspect = aspect

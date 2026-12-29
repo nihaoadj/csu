@@ -1,9 +1,14 @@
 import { FixedClock } from './loop'
+import { characterPicker } from '../ui/characters'
+import type { Appearance } from '../player/characters'
 import { campusMap } from '../ui/map'
 import type { Stop } from '../world/stops'
 import { canvas, dragHint, enter, pauseButton, preferences, reset, setVolume, settings, show, type Phase } from '../ui/menu'
 
 export interface Game {
+  readonly character: Appearance
+  choose(appearance: Appearance): void
+  portrait(appearance: Appearance, angle: number, canvas: HTMLCanvasElement): void
   position: {x:number,z:number}
   travel(stop:Stop): void
   aerial(): string
@@ -20,6 +25,7 @@ export class Session {
   private phase: Phase = 'ready'
   audio?: AudioContext
 
+  get greeting() { return this.phase === 'ready' || this.phase === 'settings' }
   get playing() { return this.phase === 'playing' }
   // The DOM lock can take effect before pointerlockchange is dispatched.
   get dragAim() { return this.playing && !document.pointerLockElement }
@@ -46,6 +52,13 @@ export class Session {
       game.pause()
       if (document.pointerLockElement === canvas) document.exitPointerLock()
     }
+    const lockChanged = () => {
+      if (document.pointerLockElement === canvas) {
+        if (!this.playing || preferences.drag) return document.exitPointerLock()
+        wasLocked = true
+        dragHint.hidden = true
+      } else if (wasLocked) pause()
+    }
     const begin = async () => {
       if (this.phase === 'settings') return change('ready')
       if (this.playing) return
@@ -62,6 +75,8 @@ export class Session {
       if (preferences.drag || !canvas.requestPointerLock) return
       try {
         await canvas.requestPointerLock()
+        // A quick unlock can clear the element before the queued change event runs.
+        if (document.pointerLockElement === canvas) lockChanged()
       } catch {
         dragHint.hidden = !this.dragAim
       }
@@ -70,22 +85,25 @@ export class Session {
       game.travel(stop)
       void begin()
     })
+    const picker = characterPicker(game, () => {
+      const resume = this.playing
+      pause()
+      return resume
+    }, begin)
     canvas.onclick = () => { if (this.phase === 'ready') void begin() }
     enter.onclick = begin
     pauseButton.onclick = pause
     settings.onclick = () => change('settings')
     reset.hidden = false
     reset.onclick = () => game.restore()
-    document.addEventListener('pointerlockchange', () => {
-      if (document.pointerLockElement === canvas) {
-        if (!this.playing || preferences.drag) return document.exitPointerLock()
-        wasLocked = true
-        dragHint.hidden = true
-      } else if (wasLocked) pause()
-    }, { signal })
+    document.addEventListener('pointerlockchange', lockChanged, { signal })
     window.addEventListener('blur', pause, { signal })
     document.addEventListener('visibilitychange', () => { if (document.hidden) pause() }, { signal })
     window.addEventListener('keydown', event => {
+      if (event.code === 'KeyC' && !event.repeat && !atlas.open && !event.ctrlKey && !event.metaKey) {
+        return picker.toggle()
+      }
+      if (picker.open) return
       if (event.code === 'KeyM' && !event.repeat && this.phase !== 'settings') return atlas.toggle()
       if (atlas.open) return
       if (this.phase === 'paused' && event.code === 'KeyR' && !event.repeat) game.restore()

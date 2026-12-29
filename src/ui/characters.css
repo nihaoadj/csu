@@ -1,0 +1,77 @@
+#characters { background:#112238db; border:1px solid #ffffff38; border-radius:5px; height:42px; padding:0 12px; font-weight:700 }
+#characters kbd { color:#ffb449; margin-right:4px }
+#change-character { width:100%; background:#223e55; border:1px solid #548098; padding:9px; border-radius:3px }
+#hangar { width:min(810px,94vw); max-width:none; max-height:94dvh; padding:0; color:white; border:1px solid #57748b; background:#0f2135; box-shadow:0 28px 90px #06152394; border-radius:12px }
+#hangar::backdrop { background:#071b32a8; backdrop-filter:blur(6px) }
+.hangar-bar { display:flex; height:58px; align-items:center; justify-content:space-between; border-bottom:1px solid #ffffff21 }
+.hangar-bar h2 { margin:0 20px; font-size:19px; font-weight:800; letter-spacing:.08em; border-left:4px solid var(--orange); padding-left:12px }
+#close-hangar { height:100%; width:56px; background:transparent; font-size:28px }
+.hangar-body { display:grid; grid-template-columns:53% 47% }
+.stage { position:relative; display:grid; align-content:center; justify-items:center; overflow:hidden; color:#143553; background:radial-gradient(ellipse at 50% 55%,white 6%,#eaf9ff 48%,color-mix(in srgb,var(--hero) 52%,white)) }
+.stage::before { content:""; position:absolute; inset:0; background:radial-gradient(#0a416629 1px, transparent 1.4px) 50% / 14px 14px; mask-image:linear-gradient(145deg,black,transparent 44%,transparent 65%,black) }
+#turntable { position:relative; width:86%; aspect-ratio:1 }
+#turntable::before { content:""; position:absolute; width:91%; height:17%; left:4.5%; bottom:0; border:2px solid white; border-radius:50%; background:radial-gradient(closest-side,#12385459 4%, #7abddc33 57%, #fff9 98%); box-shadow:0 6px 0 #c2e1ef, 0 10px 0 white,0 22px 19px -8px #447b9b40 }
+#turntable canvas { position:absolute; width:100%; height:100%; cursor:grab; touch-action:none }
+#turntable canvas:active { cursor:grabbing }
+.rotate { z-index:1; display:flex; align-items:center; gap:14px; font-size:13px; font-weight:600; margin-top:21px }
+.rotate button { width:34px; height:30px; font:24px/1 sans-serif; background:#ffffffa6; border:1px solid white; border-radius:20px }
+.lineup { padding:26px; display:grid; align-content:center; gap:20px }
+.lineup h3 { margin:0; font-size:30px; letter-spacing:.07em }
+#hero-tag { display:inline-block; vertical-align:middle; font-size:13px; color:var(--hero); margin-left:12px; letter-spacing:.04em }
+#hero-story { color:#c5d9ea; margin:6px 0 0; font-size:14px; min-height:2.8em }
+#roster { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+#roster button { position:relative; display:grid; justify-items:center; gap:2px; font-weight:bold; padding:6px 0 8px; border-radius:8px; border:2px solid #39536a; background:radial-gradient(ellipse at 50% 34%,#54819c,#203d56 72%) }
+#roster button:hover { border-color:white }
+#roster button[aria-pressed=true] { border-color:var(--orange); background:radial-gradient(ellipse at 50% 34%,#ffda99,#864522 85%) }
+#roster img { height:90px }
+#roster .equipped::after { position:absolute; top:5px; right:5px; content:"在用"; padding:1px 5px; background:#0d2238ed; color:#fff; font-size:11px; border-radius:4px }
+#equip { height:48px; font-size:17px; white-space:nowrap }
+@media(max-width:680px) {
+  #characters { font-size:13px; padding:0 7px }
+  #characters kbd { display:none }
+  .tools { gap:4px }
+  .lineup { padding:14px; gap:12px }
+  #roster { gap:6px }
+}
+@media(max-width:620px) and (orientation:portrait) {
+  .hangar-body { grid-template-columns:1fr }
+  #turntable { width:min(65vw,31dvh) }
+  .rotate { margin:13px 0 8px }
+  #roster { grid-template-columns:repeat(4,1fr); font-size:13px }
+  #roster img { height:min(17vw,9dvh) }
+  #roster .equipped::after { font-size:10px; top:0; right:0 }
+  .lineup h3 { font-size:22px }
+  #hero-story { min-height:0; font-size:13px }
+  .hangar-bar { height:44px }
+}
+@media(max-height:560px) {
+  .hangar-bar { height:36px }
+  .hangar-bar h2 { font-size:16px }
+  #turntable { width:min(70%,64dvh) }
+  .rotate { margin-top:10px }
+  .lineup { padding:10px 16px; gap:8px }
+  .lineup h3 { font-size:20px }
+  #hero-story { min-height:0; font-size:12px; margin-top:0 }
+  #roster button { padding:1px 0; font-size:13px }
+  #roster img { height:min(14dvh,12vw) }
+  #equip { height:36px }
+}
+
+[data-phase=ready] #reticle { display:none }
+@media(max-width:420px) {
+  .badge { padding:6px }
+  .badge svg { display:none }
+  .tools .esc { padding:0 4px; gap:3px }
+  .tools .esc kbd { display:none }
+  .tools button { height:36px }
+}
+
+#characters img { height:36px; vertical-align:middle; margin:-3px 3px -3px -8px }
+#expressions:not([hidden]) { display:flex; gap:6px; margin-top:6px; min-height:39px; align-items:center }
+#expressions button { flex:1; border:1px solid #3e637f; border-radius:5px; font-size:14px; background:#193650; color:#cee7f7; padding:6px }
+#expressions [aria-pressed=true] { color:var(--hero); background:#173e54; border-color:currentColor }
+@media(max-height:560px) {
+  #expressions:not([hidden]) { min-height:0; margin:0 }
+  #expressions button { padding:2px; font-size:12px }
+}
+@media(max-width:640px) { #characters img { display:none } }
