@@ -8,6 +8,24 @@ import type { Part } from '../../src/world/campus'
 
 beforeAll(async () => { await RAPIER.init() })
 
+it('书架被直接命中且支承楼板同时脱落时，只结算一次并可复原',()=>{
+  const floor=box('library.floor',0)
+  const shelf={...box('library.shelf',2),support:floor.id}
+  const physics=buildWorld([floor,shelf])
+  const round=new Round(physics,[floor,shelf],()=>{})
+  try {
+    round.parts.detach(floor)
+    round.parts.detach(shelf)
+    expect(round.advance(.016)).toHaveLength(2)
+    expect(round.score.total).toBe(60)
+    expect(round.advance(1)).toHaveLength(0)
+    round.reset()
+    expect(round.score.total).toBe(0)
+    round.parts.detach(floor)
+    expect(round.advance(.016)).toEqual([floor,shelf])
+  } finally { physics.world.free() }
+})
+
 const box = (id:string, z:number): Part => ({
   id, center:[0,2,z], size:[12,4,.3], material:'stone', finish:'tile', yaw:Math.PI/2,
 })

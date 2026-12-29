@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { grounds, bicycles } from './grounds'
+import { grounds } from './grounds'
 import { landscape } from './landscape'
 import type { Physics } from '../physics/world'
 import type { Vec3 as Point } from './campus'
@@ -35,8 +35,9 @@ function daylight(scene: T.Scene) {
       }`,
   }))
   sky.renderOrder = -20
+  sky.name = 'sky'
   sky.frustumCulled = false
-  scene.fog = new T.FogExp2(0xc8e8ff, .0042)
+  scene.fog = new T.FogExp2(0xc8e8ff, .0031)
   const sun = new T.DirectionalLight(0xffebcc, 2.6)
   sun.position.set(-75, 98, 83)
   sun.castShadow = true
@@ -85,11 +86,18 @@ export function plaza(scene: T.Scene, physics: Physics) {
   const ground = new T.Mesh(new T.PlaneGeometry(2560,2560),
     new T.MeshStandardMaterial({ map: paving() }))
   ground.rotation.x = -Math.PI / 2
+  ground.name = 'background'
   ground.position.set(-520,0,310)
   ground.receiveShadow = true
   scene.add(ground)
+  const lobbyFloor = new T.Mesh(new T.PlaneGeometry(64,52),new T.MeshStandardMaterial({map:ground.material.map!.clone()}))
+  lobbyFloor.material.map!.repeat.set(5,4)
+  lobbyFloor.material.map!.needsUpdate=true
+  lobbyFloor.rotation.x = -Math.PI/2
+  lobbyFloor.position.set(-5,.018,-34)
+  lobbyFloor.receiveShadow=true
+  scene.add(lobbyFloor)
   grounds(scene,physics)
-  bicycles(scene)
   furnishPlaza(scene,physics)
   landscape(scene,physics)
   return follow
@@ -147,27 +155,8 @@ export function furnishPlaza(scene: T.Scene, physics: Physics) {
       if (random()>.38) place(leaf,[u,.98,v],[.12,.1,.1],random()>.5?0xffc245:0xf47149)
     }
   }
-  function lamp(x: number, z: number) {
-    const metal = 0x384d57
-    const side = x < 0 ? 1 : -1
-    place(rod,[x,2.85,z],[.15,5.7,.15],metal)
-    physics.box([x,2.85,z],[.16,5.7,.16])
-    putBox([x,.3,z],[.28,.6,.28],metal)
-    putBox([x+side*.46,5.68,z],[1.18,.13,.24],metal)
-    putBox([x+side*.7,5.59,z],[.59,.06,.22],0xfff1c3)
-    putBox([x-side*.46,4.0,z],[.8,1.8,.05],0xe76c28)
-    for (const y of [3.25,4.76]) putBox([x-side*.46,y,z+.03],[.8,.037,.026],0xffdd99)
-    for (let i=-1;i<=1;i++) place(cube,[x-side*.46+i*.16,4,z+.03],[.081,.41,.02],0xffefd4,-.43)
-  }
-  function bench(x: number,z: number) {
-    for (const end of [-1,1]) putBox([x+end*1.38,.23,z],[.15,.46,.63],0x3d464b)
-    for (let j=-2;j<=2;j++) putBox([x,.49,z+j*.14],[3.35,.075,.12],0xb57136)
-    physics.box([x,.25,z],[3.35,.52,.72])
-  }
   for (const [x,z] of [[-59,28],[-48,26],[-36,33],[19,13],[36,10],[51,2],[67,-4]] as const) {
     bed(x,z,5,4,6.6+random()*2.3)
-    bench(x,z+2.7)
-    lamp(x+3.8,z)
   }
   const drum = new T.CylinderGeometry(1,1,1,44)
   for (const [y,r,h,tint] of [[.29,5.4,.58,0xb96842],[.63,5.55,.14,0xece0ca],[.73,5.2,.1,0x94a649]] as const) {
@@ -178,10 +167,7 @@ export function furnishPlaza(scene: T.Scene, physics: Physics) {
     const a=j*Math.PI/6
     physics.box([0,.35,29.7],[10.4,.7,2.72]).setRotation(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),a))
   }
-  for(const z of [14,19]) physics.box([-37.8,.48,z],[12,.96,1.8])
-  physics.box([-1.2,.48,15.5],[1.85,.96,14.7])
   for (const x of [-114,-102,-90,-82,-66,-50,-15.5,-9,0]) {
-    if(x !== -15.5) lamp(x,46.5)
     bed(x,50,4.3,4.3,6.1+random()*3.65)
   }
   for(const [z, lakesideZ] of [[62,62],[77,73],[93,93],[109,112]] as const) {
@@ -203,6 +189,7 @@ export function furnishPlaza(scene: T.Scene, physics: Physics) {
     const batch = new T.InstancedMesh(geo, new T.MeshStandardMaterial({ flatShading: true }), instances.length)
     instances.forEach(({matrix,color},i) => { batch.setMatrixAt(i,matrix);batch.setColorAt(i,tint.setHex(color)) })
     batch.castShadow = geo !== hill
+    if(geo===hill) batch.name='backdrop'
     batch.receiveShadow = true
     scene.add(batch)
   }

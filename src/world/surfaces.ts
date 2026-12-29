@@ -89,6 +89,51 @@ function finish(color: number, glass = false, framed = false) {
 }
 
 export function facadeMaterials() {
+  function plaque(label:string) {
+    const map=texture(1024,192,c=>{
+      c.fillStyle='#304453'
+      c.fillRect(0,0,1024,192)
+      c.textAlign='center'
+      c.fillStyle='#fff2cc'
+      c.font='bold 117px "Microsoft YaHei",sans-serif'
+      c.fillText(label,512,137,980)
+    })
+    return new T.MeshBasicMaterial({map})
+  }
+  const rand=randomSequence(57)
+  const books=texture(1024,512,c=>{
+    c.fillStyle='#654231'
+    c.fillRect(0,0,1024,512)
+    const colors=['#ae562c','#a6312b','#234969','#d09b59','#e5dabb','#264644','#748c74','#444054']
+    for(let row=0;row<5;row++) {
+      const base=98+row*101
+      c.fillStyle='#251f26'
+      c.fillRect(12,base-90,1000,90)
+      for(let x=16;x<991;) {
+        const width=7+rand()*12, h=56+rand()*32
+        c.fillStyle=colors[Math.floor(rand()*colors.length)]!
+        c.fillRect(x,base-h,width,h)
+        c.fillStyle='#f9e5b5'
+        c.fillRect(x+1,base-15,width-2,7)
+        c.fillRect(x+2,base-h+9,width-4,2)
+        x+=width+1
+      }
+      c.fillStyle='#e5b881'
+      c.fillRect(0,base,1024,6)
+    }
+    c.fillStyle='#bd8453'
+    for(let x=0;x<=1024;x+=256) c.fillRect(x-7,0,14,512)
+  })
+  const info=texture(1024,192,c=>{
+    c.fillStyle='#174541'
+    c.fillRect(0,0,1024,192)
+    c.fillStyle='#f3e1ae'
+    c.textAlign='center'
+    c.font='bold 83px "Microsoft YaHei",sans-serif'
+    c.fillText('借  还  书  处',512,97)
+    c.font='bold 30px Segoe UI,sans-serif'
+    c.fillText('C I R C U L A T I O N    D E S K',512,154)
+  })
   const holes = texture(240, 240, c => {
     c.fillStyle = '#edf0e7'
     c.fillRect(0, 0, 240, 240)
@@ -97,6 +142,11 @@ export function facadeMaterials() {
     }
   })
   return {
+    deskSign:new T.MeshBasicMaterial({map:info}),
+    museumSign:plaque('中 南 大 学 校 史 馆'),jiangwan:plaque('江 湾 楼'),bronze:finish(0x715749),
+    books:new T.MeshStandardMaterial({map:books,roughness:.87,emissive:0x211711}),
+    lamp:new T.MeshBasicMaterial({color:0xfff3c8}),
+    oak:finish(0xbb8052),fabric:finish(0x27605e),wall:finish(0xefe5ce),slab:finish(0xb9b5ac),
     tile: finish(0xe6ddcc), pillar: finish(0xfff8e9), soffit: finish(0xbab7af),
     lining: finish(0x605f5d), glass: finish(0x1c506a, true),
     sash: new T.MeshStandardMaterial({ color: 0x334854, metalness: .38 }),

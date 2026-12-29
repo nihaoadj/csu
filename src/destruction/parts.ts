@@ -12,10 +12,18 @@ export class Parts {
   private local = new Vector3()
   private wings = { B:0, C:0 }
   private bridge: Part[] = []
+  private attached = new Map<string,Part[]>()
   private removed = { B:0, C:0 }
 
   constructor(parts: Part[]) {
+    const ids = new Set(parts.map(p=>p.id))
     for (const part of parts) {
+      if (part.support) {
+        if (!ids.has(part.support)) throw new Error('缺少支承部件 '+part.support)
+        const items = this.attached.get(part.support) ?? []
+        items.push(part)
+        this.attached.set(part.support,items)
+      }
       if (part.id.startsWith('B.')) this.wings.B++
       if (part.id.startsWith('C.')) this.wings.C++
       if (part.id.startsWith('BC.')) this.bridge.push(part)
@@ -69,6 +77,7 @@ export class Parts {
       this.gone.add(part)
       this.pending.delete(part)
       detached.push(part)
+      for(const child of this.attached.get(part.id) ?? []) this.detach(child)
       const wing = part.id.split('.')[0]
       if ((wing==='B' || wing==='C') && ++this.removed[wing] === this.wings[wing]) {
         for (const link of this.bridge) this.detach(link)

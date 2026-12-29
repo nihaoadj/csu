@@ -160,32 +160,3 @@ export function grounds(scene: T.Scene, physics: Physics) {
     for (const g of geos) g.dispose()
   }
 }
-
-export function bicycles(scene:T.Scene) {
-  const pieces = []
-  const tube = (x:number,y:number,xx:number,yy:number) => {
-    const length = Math.hypot(xx-x,yy-y)
-    pieces.push(new T.CylinderGeometry(.026,.026,length,6)
-      .rotateZ(Math.atan2(yy-y,xx-x)-Math.PI/2).translate((xx+x)/2,(yy+y)/2,0))
-  }
-  for (const x of [-.58,.58]) pieces.push(new T.TorusGeometry(.318,.029,5,20).translate(x,.34,0))
-  tube(-.58,.34,-.18,.76)
-  tube(-.58,.34,0,.34)
-  tube(.58,.34,.35,.94)
-  tube(.35,.76,-.18,.76)
-  tube(.35,.76,0,.34)
-  tube(0,.34,-.23,.89)
-  pieces.push(new T.BoxGeometry(.26,.053,.13).translate(-.23,.92,0))
-  pieces.push(new T.BoxGeometry(.07,.09,.5).translate(.35,.97,0))
-  const bikes = new T.InstancedMesh(mergeGeometries(pieces),tile(0x384456),44)
-  const pose = new T.Object3D()
-  for(let i=0;i<44;i++){
-    pose.position.set(i<28 ? -43+i%14*.8 : -1.2,0,i<28 ? 14+Math.floor(i/14)*5 : 9+(i-28)*.87)
-    pose.rotation.y=(i<28 ? 1.26 : .25)+.09*Math.sin(i)
-    pose.updateMatrix()
-    bikes.setMatrixAt(i,pose.matrix)
-    if(i%4===0) bikes.setColorAt(i,new T.Color(1.5,2,3))
-  }
-  bikes.castShadow = true
-  scene.add(bikes)
-}

@@ -1,5 +1,9 @@
 import * as T from 'three'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { readAsset, base, loadModel } from './assets'
+import { assembleOverview, districtKey } from './overview'
+import { props } from './props'
+import { libraryInterior, classrooms } from './interior'
+import type { Physics } from '../physics/world'
 import { districtParts } from './district'
 import { teachingParts } from './teaching'
 import { facadeMaterials } from './surfaces'
@@ -14,6 +18,7 @@ export interface Part {
   size: Vec3
   yaw?: number
   roll?: number
+  support?: string
 }
 export function orientation(part: Part) {
   return new T.Quaternion().setFromEuler(new T.Euler(0,part.yaw,part.roll,'YXZ'))
@@ -61,37 +66,22 @@ export function bindParts(data: Manifest, model: T.Group) {
   return parts
 }
 
-const base = './assets/campus/xiaoxiang/'
-
-async function readAsset<T>(url: string, decode: (response: Response) => Promise<T>) {
-  const signal = AbortSignal.timeout(15_000)
-  try {
-    const response = await fetch(url, { signal })
-    if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    return await decode(response)
-  } catch (error) {
-    const reason = signal.aborted ? '请求超时' : error instanceof Error ? error.message : '读取失败'
-    throw new Error(`${url.split('/').pop()} 加载失败（${reason}）`, { cause: error })
-  }
-}
-
 export async function loadCampus() {
   const data = await readAsset<Manifest>(base + 'campus.json', response => response.json())
-  const { scene } = await readAsset(base + 'library.glb', async response =>
-    new GLTFLoader().parseAsync(await response.arrayBuffer(), base))
+  const [scene,model,furniture] = await Promise.all([
+    loadModel('library.glb'),loadModel('overview/xiaoxiang.glb'),props(),
+  ])
   const library = bindParts(data, scene)
-  const parts = [...data.parts, ...teachingParts(), ...districtParts()]
+  const parts = [...data.parts,...libraryInterior(),...teachingParts(),...classrooms(),...districtParts()]
   const materials: Record<string,T.Material> = facadeMaterials()
   const box = new T.BoxGeometry()
   const group = new T.Group()
   const slots = new Map<string, { batch: T.InstancedMesh; index: number; pose: T.Matrix4 }>()
+  const districts = new Map<string,T.Group>()
   const batches = new Map<string,Part[]>()
   for (const part of parts) {
-    const [x,,z] = part.center
-    const sector = part.id.split('.')[0]
-    const area = sector === 'library' ? 'library' : sector?.startsWith('osm')
-      ? `${Math.floor(x/240)}.${Math.floor(z/240)}` : 'teaching'
-    const key = area + '.' + part.finish
+    const area = districtKey(part.id)
+    const key = area + (library.has(part.id)?'.glb.':'.') + part.finish
     if (!batches.has(key)) batches.set(key,[])
     batches.get(key)!.push(part)
   }
@@ -119,14 +109,29 @@ export async function loadCampus() {
       slots.set(id, { batch, index, pose })
     })
     batch.computeBoundingSphere()
-    group.add(batch)
+    const district = districtKey(first.id)
+    if (!districts.has(district)) districts.set(district,new T.Group())
+    districts.get(district)!.add(batch)
   }
+  group.add(...districts.values(),furniture.group)
+  const overview = assembleOverview(model,group,districts)
   const hidden = new T.Matrix4().makeScale(0,0,0)
   function visible(id:string, show:boolean) {
     const { batch, index, pose } = slots.get(id)!
+    overview.proxies.get(districtKey(id))?.change(show)
     batch.setMatrixAt(index, show ? pose : hidden)
     batch.instanceMatrix.addUpdateRange(index*16,16)
     batch.instanceMatrix.needsUpdate = true
   }
-  return { group, parts, visible }
+  return {
+    group,parts,visible,
+    collide(physics:Physics) {
+      overview.collide(physics)
+      furniture.collide(physics)
+    },
+    update(eye:T.Vector3) {
+      furniture.update(eye)
+      for (const landmark of overview.proxies.values()) landmark.update(eye)
+    },
+  }
 }

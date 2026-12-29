@@ -1,4 +1,5 @@
 import site from '../world/site.json'
+import { extent } from '../world/aerial'
 import { stops, type Stop } from '../world/stops'
 
 type Position = { x:number, z:number }
@@ -9,6 +10,8 @@ export function locationLabel({x,z}:Position) {
   lastZ = z
   let distance = 130**2, label = '校园漫游'
   for (const stop of stops) {
+    if (stop.name==='图书馆大厅' && (z>0 || x<-37 || x>27 || z< -60)) continue
+    if (stop.name==='A 座教室' && (x< -108 || x> -87 || z<189 || z>201)) continue
     const d = (x-stop.x)**2+(z-stop.z)**2
     if (d < distance) {
       distance = d
@@ -47,13 +50,26 @@ function drawSite(svg:SVGSVGElement) {
   svg.append(north)
 }
 
-export function campusMap(position:Position, pause:()=>void, travel:(stop:Stop)=>void) {
+export function campusMap(position:Position, aerial:()=>string, pause:()=>void, travel:(stop:Stop)=>void) {
   const dialog = document.querySelector<HTMLDialogElement>('#atlas')!
   const svg = dialog.querySelector('svg')!
   const list = dialog.querySelector('.stops')!
+  const {left,top,width,height}=extent
+  svg.setAttribute('viewBox',[left,top,width,height].join(' '))
   drawSite(svg)
+  const photo=shape('image',{x:left,y:top,width,height})
+  svg.insertBefore(photo,svg.lastChild)
+  const switcher=document.getElementById('aerial')!
+  function view(enabled:boolean) {
+    switcher.setAttribute('aria-pressed',String(enabled))
+    switcher.textContent=enabled?'返回平面图':'三维鸟瞰'
+    if(enabled) photo.setAttribute('href',aerial())
+    else photo.removeAttribute('href')
+  }
+  switcher.onclick=()=>view(!photo.hasAttribute('href'))
   // Separate the four close teaching courtyards with short leader lines.
   const labels:Record<string,number[]> = {
+    '图书馆大厅':[100,-136], '图书馆':[5,27], '校史馆':[319,-164], 'A 座教室':[-116,-232],
     '教学楼 A 座':[-254,-240], '教学楼 B 座':[-310,-86],
     '教学楼 C 座':[-292,72], '双廊桥':[-150,8], '教学楼 D 座':[-228,199],
     '综合实验楼':[-430,-10], '外语网络楼':[-552,-100],
@@ -96,7 +112,8 @@ export function campusMap(position:Position, pause:()=>void, travel:(stop:Stop)=
     marker.setAttribute('cy',String(position.x))
     dialog.showModal()
   }
-  dialog.querySelector('button')!.onclick = toggle
+  dialog.onclose=()=>view(false)
+  document.getElementById('close-map')!.onclick=toggle
   document.getElementById('map')!.onclick = toggle
   return {toggle,get open(){return dialog.open}}
 }

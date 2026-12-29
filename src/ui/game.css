@@ -141,3 +141,33 @@ body:not([data-phase=ready],[data-phase=playing]) :is(footer,#hud,.tools),
 
 .credit { position: fixed; bottom: 4px; right: var(--edge); text-shadow: 0 1px 3px #14283e; font-size: 11px; color: #fff; text-decoration: none; z-index: 2 }
 @media(max-width:980px) { .credit { bottom: 29px; font-size: 10px } }
+
+#damage { display:grid; gap:5px; padding:10px 16px; clip-path:none; border-left:3px solid var(--orange); min-width:168px; background:#10243be8 }
+#damage svg { width:19px }
+#damage .pieces { display:flex; gap:6px; align-items:center; white-space:nowrap; font-size:12px }
+#count { margin:0 3px 0 6px; font-size:15px }
+#count::before { content:none }
+#total { font-size:12px }
+.points { display:flex; align-items:center; gap:16px; justify-content:space-between }
+.points small { font-size:12px; color:#ffb24f }
+#score { color:white; font:italic 900 28px/1.12 "Segoe UI",sans-serif; font-variant-numeric:tabular-nums }
+#combo:not([hidden]) { display:flex; align-items:center; position:absolute; bottom:calc(100% + 6px); left:-3px; gap:10px; min-width:100%; padding:5px 13px 8px; background:linear-gradient(110deg,#ffb738,#ff8624); color:#112238; white-space:nowrap; clip-path:var(--cut) }
+#multiplier { font:italic 900 27px/1 "Segoe UI",sans-serif }
+#streak { font-weight:800; font-size:14px }
+#delta { margin-left:auto; font-size:17px; font-weight:900 }
+#meter { position:absolute; bottom:0; left:0; width:100%; background:white; height:3px; transform-origin:left }
+.results { display:flex; justify-content:space-around; font-size:12px; color:#c2d5e8; padding:12px 0; background:#ffffff0d }
+.results b { display:block; font-size:19px; color:white }
+#best { color:var(--orange) }
+.rules { display:block; line-height:1.7; color:#c2d5e8; margin-top:10px; font-size:12px }
+#panel { max-height:96dvh; overflow:auto }
+@media(max-height:575px) {
+  .results { padding:4px 0 }
+  .options label { margin:7px 0 }
+  .rules { display:none }
+}
+@media(max-width:480px) {
+  #damage { min-width:145px; padding:6px 10px }
+  #damage svg { display:none }
+  #drag-hint { font-size:11px }
+}

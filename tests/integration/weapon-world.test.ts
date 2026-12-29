@@ -4,7 +4,7 @@ import { Scene, Vector3 } from 'three'
 import { Round } from '../../src/core/reset'
 import { FixedClock } from '../../src/core/loop'
 import { Debris } from '../../src/destruction/debris'
-import { buildWorld } from '../../src/physics/world'
+import { buildWorld, stepWorld } from '../../src/physics/world'
 import { trace } from '../../src/player/aim'
 import { Loadout } from '../../src/weapons/loadout'
 import type { Part } from '../../src/world/campus'
@@ -28,13 +28,13 @@ function setup() {
   const muzzle = new Vector3(0,3,0)
   const aim = (x=0) => tools.sample(trace(world,muzzle,new Vector3(x,0,-20).normalize()),muzzle)
   const tick = () => {
-    world.step()
+    stepWorld(world)
     tools.settle(round.advance(dt))
     debris.step(dt)
     tools.advance(dt)
   }
   const dispose = () => { disposeScene(scene); world.free() }
-  world.step()
+  stepWorld(world)
   return {tools,world,aim,tick,debris,removed,dispose}
 }
 

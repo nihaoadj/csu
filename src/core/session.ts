@@ -6,6 +6,7 @@ import { canvas, dragHint, enter, pauseButton, preferences, reset, setVolume, se
 export interface Game {
   position: {x:number,z:number}
   travel(stop:Stop): void
+  aerial(): string
   tick(dt: number): void
   draw(alpha: number): void
   pause(): void
@@ -65,7 +66,7 @@ export class Session {
         dragHint.hidden = !this.dragAim
       }
     }
-    const atlas = campusMap(game.position, pause, stop => {
+    const atlas = campusMap(game.position, game.aerial, pause, stop => {
       game.travel(stop)
       void begin()
     })

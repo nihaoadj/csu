@@ -1,9 +1,11 @@
 import { Parts } from '../destruction/parts'
+import { Score } from './score'
 import { SOLID, type Physics } from '../physics/world'
 import type { Part } from '../world/campus'
 
 export class Round {
   readonly parts: Parts
+  readonly score = new Score()
   serial = 0
 
   constructor(private physics: Physics, parts: Part[], private visible: (id:string, on:boolean) => void) {
@@ -18,12 +20,14 @@ export class Round {
 
   advance(dt: number) {
     const detached = this.parts.advance(dt)
+    this.score.advance(detached,dt)
     for (const part of detached) this.project(part,false)
     return detached
   }
 
   reset() {
     this.serial++
+    this.score.reset()
     const restored = this.parts.reset()
     for (const part of restored) this.project(part,true)
     return restored

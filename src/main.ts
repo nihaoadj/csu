@@ -3,8 +3,9 @@ import RAPIER from '@dimforge/rapier3d-compat'
 import { Session, type Game } from './core/session'
 import { Round } from './core/reset'
 import { canvas, message, retry, show, preferences, reset, disableSound } from './ui/menu'
-import { buildWorld } from './physics/world'
+import { buildWorld, stepWorld } from './physics/world'
 import { loadCampus } from './world/campus'
+import { aerial } from './world/aerial'
 import { disposeScene, plaza } from './world/plaza'
 import { Player } from './player/controller'
 import { CameraRig } from './player/camera'
@@ -12,6 +13,7 @@ import { Controls } from './player/input'
 import { armor } from './player/armor'
 import { sight } from './ui/reticle'
 import { status } from './ui/status'
+import { scoreboard } from './ui/score'
 import { locationLabel } from './ui/map'
 import { Loadout } from './weapons/loadout'
 import { WeaponFX } from './feedback/weapon-fx'
@@ -24,12 +26,13 @@ async function createGame(session: Session) {
   if (!context) throw new Error('需要 WebGL 2，请在支持硬件加速的浏览器中打开。')
   const [campus, audio] = await Promise.all([loadCampus(), loadAudio(), RAPIER.init()])
   const physics = buildWorld(campus.parts)
+  campus.collide(physics)
   const { world } = physics
   const renderer = new T.WebGLRenderer({ canvas, context })
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   const scene = new T.Scene()
-  const camera = new T.PerspectiveCamera(58, 1, 0.045, 450)
+  const camera = new T.PerspectiveCamera(58, 1, 0.045, 620)
   scene.add(campus.group)
   const follow = plaza(scene, physics)
   const player = new Player(world)
@@ -44,7 +47,8 @@ async function createGame(session: Session) {
   const loadout = new Loadout(physics,round,debris)
   const { pulse } = loadout
   const hud = status(campus.parts.length)
-  world.step()
+  const scores = scoreboard(round.score)
+  stepWorld(world)
   await Promise.all([renderer.compileAsync(scene,camera), renderer.compileAsync(suit.first,suit.eyeCamera)])
   const controls = new Controls(session)
   let cameraTime = 0
@@ -75,6 +79,7 @@ async function createGame(session: Session) {
     }
     sight(camera,rig.third,hit)
     follow(eye)
+    campus.update(eye)
     locationLabel(eye)
     renderer.render(scene,camera)
     if (!rig.showBody) {
@@ -86,6 +91,7 @@ async function createGame(session: Session) {
   }
 
   function pause() {
+    scores.save()
     cameraTime = 0
     controls.clear()
     loadout.cancel()
@@ -104,13 +110,14 @@ async function createGame(session: Session) {
     debris.clear()
     player.reset()
     rig.reset()
-    world.step()
+    stepWorld(world)
     if (!preferences.reduced && session.playing) {
       fx.repair(restored)
       audio?.play(session.audio, preferences.volume, 'reset')
     }
     hud.flash('reset')
     hud.update(0,0,1)
+    scores.update(0)
     reset.textContent = '已复原'
     if (!session.playing) draw(1)
   }
@@ -163,17 +170,25 @@ async function createGame(session: Session) {
     if (!sampled) sample()
     player.step(dt,controls.right,controls.forward)
     world.timestep = dt
-    world.step()
-    const thrown = loadout.settle(round.advance(dt))
+    stepWorld(world)
+    const previousMultiplier = round.score.multiplier
+    const detached = round.advance(dt)
+    if(!preferences.reduced) fx.cascade(detached,eye)
+    const thrown = loadout.settle(detached)
+    if (round.score.multiplier>previousMultiplier || detached.length>=12) {
+      audio?.play(session.audio,preferences.volume,'collapse')
+    }
     if (thrown) audio?.play(session.audio,preferences.volume,'throw')
     audio?.sustain(session.audio,preferences.volume,loadout.contact,debris.heldCount)
     debris.step(dt)
     hud.weapon(loadout.weapon,loadout.active,debris.heldCount)
     hud.update(dt,round.parts.count,loadout.ready)
+    scores.update(dt)
   }
 
   const game: Game = {
     tick, pause, restore, draw,
+    aerial:aerial(scene,renderer,campus.update),
     position:player.position,
     travel({x,z,tx,ty,tz}) {
       pause()
@@ -182,7 +197,7 @@ async function createGame(session: Session) {
       fx.clear()
       effects.clear()
       hud.miss()
-      world.step()
+      stepWorld(world)
       draw(1)
     },
     resize() {

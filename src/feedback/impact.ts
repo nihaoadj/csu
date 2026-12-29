@@ -133,6 +133,9 @@ export class ImpactFX {
     new T.Mesh(new T.RingGeometry(.963,1,72),new T.MeshBasicMaterial({ ...additive, color, side:T.DoubleSide })))
   private cracks = radialCracks()
   private trails = Array.from({length:4},()=>new ImpactTrail(this.glow))
+  private secondary = Array.from({length:3},()=>new ImpactTrail(this.glow))
+  private nextSecondary = 0
+  private cooldown = 0
   private nextTrail = 0
   private particle = new T.Object3D()
   private center = new T.Vector3()
@@ -143,7 +146,7 @@ export class ImpactFX {
   constructor(scene: T.Scene) {
     this.repaired.frustumCulled = false
     this.group.add(...this.bolts,...this.rings,this.cracks,this.flash,this.muzzle)
-    for (const trail of this.trails) scene.add(trail.group)
+    for (const trail of [...this.trails,...this.secondary]) scene.add(trail.group)
     // Keep the light count stable so firing does not recompile the whole scene.
     scene.add(this.group, this.light, this.repaired)
     this.clear()
@@ -163,6 +166,21 @@ export class ImpactFX {
     outline.visible = outline.count > 0
   }
 
+  cascade(parts:Part[],eye:T.Vector3) {
+    if(parts.length<2 || this.cooldown>0) return
+    // Sample a second break away from the first hit. Limit the extra burst rate
+    // independently so dragging across a lattice cannot erase the pulse trails.
+    const part=parts[parts.length-1]!
+    const source=new T.Vector3(...part.center)
+    const normal=eye.clone().sub(source)
+    const distance=normal.length()
+    if(distance<2 || distance>185) return
+    this.cooldown=.11
+    this.secondary[this.nextSecondary]!.emit(source,normal.normalize(),part.material,
+      T.MathUtils.clamp(distance*.027,.34,1.65))
+    this.nextSecondary=(this.nextSecondary+1)%this.secondary.length
+  }
+
   emit(start: T.Vector3, hit: Impact, reduced: boolean) {
     this.repaired.visible = false
     this.reduced = reduced
@@ -177,6 +195,10 @@ export class ImpactFX {
     for(const bolt of this.bolts) bolt.visible = pulse
     this.muzzle.position.copy(start)
     this.flash.position.copy(this.center)
+    const color=hit.weapon==='gravity' ? 0xbc8aff : hit.weapon==='cutter' ? 0xff913e : 0x4deaff
+    this.rings[0]!.material.color.setHex(color)
+    this.flash.material.color.setHex(material==='stone'?0xffd6ac:color)
+    this.light.color.setHex(color)
     this.light.position.copy(this.center).addScaledVector(normal,1.15)
     for(const bolt of this.bolts) {
       bolt.position.lerpVectors(start,point,.5)
@@ -208,6 +230,8 @@ export class ImpactFX {
   }
 
   update(dt: number) {
+    this.cooldown=Math.max(0,this.cooldown-dt)
+    for (const trail of this.secondary) trail.update(dt)
     for (const trail of this.trails) trail.update(dt)
     if (this.repaired.visible) {
       this.repaired.material.opacity -= dt*2.6
@@ -243,6 +267,8 @@ export class ImpactFX {
   }
 
   clear() {
+    this.cooldown=0
+    for (const trail of this.secondary) trail.group.visible=false
     for (const trail of this.trails) trail.group.visible = false
     this.repaired.visible = false
     this.group.visible = false

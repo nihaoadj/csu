@@ -58,6 +58,7 @@ export function landscape(scene:T.Scene,physics:Physics) {
     batches.get(geo)!.push({matrix:pose.matrix.clone(), color})
   }
   function tree(x:number,z:number,h:number) {
+    if (x< -30 && x> -220 && z< -607) return // keep the east gate pillars clear
     point.set(x,0,z)
     if (approaches.some(path=>path.closestPointToPoint(point,true,nearest).distanceToSquared(point)<16)) return
     place(wood,x,h*.3,z,1,h*.6,1,0x6d5140)

@@ -5,6 +5,8 @@ import { buildWorld } from '../../src/physics/world'
 import { furnishPlaza, disposeScene } from '../../src/world/plaza'
 import { trace } from '../../src/player/aim'
 import site from '../../src/world/site.json'
+import {placements,placeColliders,propBoxes} from '../../src/world/props'
+import catalog from '../../public/assets/campus/xiaoxiang/props/catalog.json'
 
 beforeAll(async () => { await RAPIER.init() })
 
@@ -13,6 +15,10 @@ it('前坪步道和进场车道边线不被树池或灯杆截断', () => {
   const scene = new Scene()
   try {
     furnishPlaza(scene, physics)
+    for(const [key,poses] of placements()) {
+      const model=catalog.assets.find(a=>a.id===key)!
+      placeColliders(physics,poses,propBoxes(key,model.colliders))
+    }
     physics.world.step()
     const blocked = new Set<number>()
     for (const { way, points, kind } of site.features) {

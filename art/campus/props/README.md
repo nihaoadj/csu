@@ -1,6 +1,6 @@
 # 潇湘校区场景道具库
 
-在 `art/campus-props` 分支中，16 件道具分别提供近景与远景 GLB。编辑源文件位于本目录，运行模型和[道具清单](../../../public/assets/campus/xiaoxiang/props/catalog.json)位于 `public/assets/campus/xiaoxiang/props/`。主游戏目前没有自动载入这些模型。
+16 件道具分别提供近景与远景 GLB。编辑源文件位于本目录，运行模型和[道具清单](../../../public/assets/campus/xiaoxiang/props/catalog.json)位于 `public/assets/campus/xiaoxiang/props/`。[主游戏](../../../src/world/props.ts)已使用两档精度及 GLB 内的局部碰撞框。
 
 ## 查看与复测
 
@@ -34,4 +34,4 @@ npm run verify
 1. 按清单中的 `id` 找到道具，按 `near.filename` 或 `far.filename` 读取 GLB。单位为米，Y 向上，默认正面为 +Z。原点落在地面。清单中的 `size` 为近景外接框的宽、高、深。树木和其他非对称模型的原点以摆放位置为准。
 2. GLB 根节点的 `extras.assetId` 采用 `campus.prop.<id>`，两种精度一致。Three.js 导入后可从对应节点的 `userData` 读取。重复摆放时为每个实例分配独立编号，切换精度时保留其位置和状态。
 3. 简化碰撞框同时写入清单的 `colliders` 和根节点的 `extras.colliderBoxes`。每项的 `center`、`size` 分别为局部中心和完整边长，使用 Rapier 的 cuboid 前将边长减半，实例变换只应用一次。树池预设可跨越。路灯和树木仅对杆体或树干设框。
-4. 组合样景、道具和碰撞框只用于美术验收。自行车为静态模型。角色通行、车辆、夜间照明、道具破坏与回合复原均需在游戏接入后验证。
+4. 组合样景用于美术验收。游戏道具为静态配景，自行车不能骑行。调整位置后复查步道和车道的[净空测试](../../../tests/integration/grounds.test.ts)。

@@ -33,4 +33,4 @@
 
 ## 独立预览与素材包
 
-[校园道具库](campus/props/README.md)包含 16 件静态道具、近远景 GLB 和离线样景。[潇湘校区鸟瞰](campus/overview/README.md)用于全校方位和外观比对。两套资源均可独立预览，游戏入口仍加载上面的可破坏场景。鸟瞰与游戏场景的原点和坐标轴不同，接入前需转换坐标并核对碰撞。
+[校园道具库](campus/props/README.md)包含 16 件静态道具、近远景 GLB 和离线样景。[潇湘校区鸟瞰](campus/overview/README.md)保留独立查看器。主游戏按[图层绑定](../src/world/overview.ts)选取静态地面、场馆配景、东门和远景楼栋，按[道具摆放](../src/world/props.ts)实例化道具和碰撞框。重新导出后运行 `npm run verify`，并按[整合记录](../docs/devlog/2026-12-29-campus-integration.md)核对坐标和缺口。

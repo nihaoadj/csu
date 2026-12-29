@@ -1,7 +1,7 @@
 import RAPIER from '@dimforge/rapier3d-compat'
 import { it, expect, beforeAll } from 'vitest'
 import { PerspectiveCamera, Vector3, Scene } from 'three'
-import { buildWorld } from '../../src/physics/world'
+import { buildWorld, stepWorld } from '../../src/physics/world'
 import { Round } from '../../src/core/reset'
 import { Debris } from '../../src/destruction/debris'
 import { trace } from '../../src/player/aim'
@@ -32,6 +32,13 @@ it('连射耗尽碎块预算后，新落点仍有飞散物，复原释放全部�
     const fragments = world.bodies.getAll()
     expect(fragments.length).toBe(72)
     expect(fragments.some(body => body.translation().x > 28)).toBe(true)
+    const handles = fragments.map(body => body.handle)
+    const stone = data.parts.find(part => part.material==='stone')!
+    debris.launch(stone,{ ...impact,part:stone,point:new Vector3(...stone.center) })
+    stepWorld(world)
+    expect(world.bodies.getAll().map(body => body.handle)).toEqual(handles)
+    expect(world.colliders.len()).toBe(73) // 72 shards plus the ground
+    expect(fragments.some(body=>(body.collider(0).halfExtents()?.z ?? 0) > .02)).toBe(true)
     const neighbor = data.parts.find(part => part.id === 'library.eastwing.pane.1.0')!
     debris.launch(neighbor, impact)
     expect(world.bodies.getAll().map(body => body.handle)).toEqual(fragments.map(body => body.handle))
@@ -58,11 +65,11 @@ it('从出生点切换视角瞄准同一扇门，破窗穿行后复原会再次�
     const walk = () => {
       for (let i = 0; i < 500; i++) {
         player.step(dt,0,1)
-        world.step()
+        stepWorld(world)
         round.advance(dt)
       }
     }
-    world.step()
+    stepWorld(world)
     player.look(-53,74)
     const shoulder = aim()
     expect(byHandle.get(shoulder.collider!.handle)?.id).toBe(ids.glass)
@@ -80,7 +87,7 @@ it('从出生点切换视角瞄准同一扇门，破窗穿行后复原会再次�
     round.reset()
     player.reset()
     rig.reset()
-    world.step()
+    stepWorld(world)
     player.look(-53,74)
     walk()
     expect(player.position.z).toBeGreaterThan(.27)
@@ -102,7 +109,7 @@ it('同帧下一步射线越过空窗，碎块不挡人，复原后恢复原始�
   const origin = new Vector3(-16.8125,1.5,2.2)
   player.position.copy(origin).setY(.9)
   player.body.setTranslation(player.position, true)
-  world.step()
+  stepWorld(world)
   const query = (x = origin.x) => {
     const hit = trace(world, origin.clone().setX(x), new Vector3(0,0,-1))
     return byHandle.get(hit.collider!.handle)!
@@ -119,7 +126,7 @@ it('同帧下一步射线越过空窗，碎块不挡人，复原后恢复原始�
   player.yaw = 0
   for(let i=0;i<24;i++) {
     player.step(1/60,0,1)
-    world.step()
+    stepWorld(world)
   }
   expect(player.position.z).toBeLessThan(0)
   debris.step(3)
@@ -127,7 +134,7 @@ it('同帧下一步射线越过空窗，碎块不挡人，复原后恢复原始�
   expect(query().id).toBe(ids.stone)
   round.parts.hit(query(),origin)
   round.reset()
-  world.step()
+  stepWorld(world)
   expect(round.advance(1)).toEqual([])
   expect(hidden.size).toBe(0)
   expect(query().id).toBe(ids.glass)

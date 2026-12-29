@@ -9,6 +9,7 @@ import {plaza, disposeScene} from '../../src/world/plaza'
 import {stops} from '../../src/world/stops'
 import {teachingParts} from '../../src/world/teaching'
 import {districtParts} from '../../src/world/district'
+import {libraryInterior,classrooms} from '../../src/world/interior'
 import type {Manifest} from '../../src/world/campus'
 import library from '../../public/assets/campus/xiaoxiang/campus.json'
 
@@ -19,7 +20,7 @@ vi.mock('../../src/world/surfaces',async importOriginal=>({
 beforeAll(async () => { await RAPIER.init() })
 
 it.each(['library','A','B','C','D'])('%s 单栋由地面射线逐层打穿后可整栋复原',key=>{
-  const parts = (key === 'library' ? (library as Manifest).parts : teachingParts())
+  const parts = (key === 'library' ? [...(library as Manifest).parts,...libraryInterior()] : [...teachingParts(),...classrooms()])
     .filter(part=>part.id.startsWith(key+'.'))
   expect(parts.length).toBeGreaterThan(0)
   const physics = buildWorld(parts)
@@ -50,7 +51,7 @@ it.each(['library','A','B','C','D'])('%s 单栋由地面射线逐层打穿后可
 
 it('地图落点留出整个人物空间，五栋主体与双廊桥均可命中、脱落和复原',()=>{
   const scene = new Scene()
-  const parts = [...(library as Manifest).parts,...teachingParts(),...districtParts()]
+  const parts = [...(library as Manifest).parts,...libraryInterior(),...teachingParts(),...classrooms(),...districtParts()]
   const physics = buildWorld(parts)
   const {world} = physics
   try {
@@ -59,6 +60,7 @@ it('地图落点留出整个人物空间，五栋主体与双廊桥均可命中�
     const round = new Round(physics,parts,()=>{})
     const capsule = new RAPIER.Capsule(.56,.32)
     const expected:Record<string,string> = {
+      图书馆大厅:'library',校史馆:'osm983566665',商学院:'osm1257104115','A 座教室':'A',
       图书馆:'library', '教学楼 A 座':'A','教学楼 B 座':'B','教学楼 C 座':'C','双廊桥':'BC','教学楼 D 座':'D',
       体育场主场:'stadium',体育馆:'osm983556518',毓秀楼:'osm601681750',综合实验楼:'osm381902397',
       外语网络楼:'osm382786879',机电工程学院:'osm381902403',建筑与艺术学院:'osm382863583',理学楼群:'osm382863581',
@@ -74,6 +76,8 @@ it('地图落点留出整个人物空间，五栋主体与双廊桥均可命中�
       const part = hit.collider && physics.byHandle.get(hit.collider.handle)
       if (!expected[name]) continue
       expect.soft(part?.id.split('.')[0],name+' 准星').toEqual(expected[name])
+      if(name==='图书馆大厅') expect(part?.id).toContain('library.inside.service.')
+      if(name==='A 座教室') expect(part?.id).toContain('A.classroom.')
       if (!part) continue
       round.parts.hit(part,hit.point)
       round.advance(1)

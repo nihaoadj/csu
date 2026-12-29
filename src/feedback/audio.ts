@@ -66,7 +66,7 @@ class ImpactAudio {
     this.loop = undefined
   }
 
-  play(ctx: AudioContext | undefined, volume: number, hit: Impact | 'reset' | 'throw') {
+  play(ctx: AudioContext | undefined, volume: number, hit: Impact | 'reset' | 'throw' | 'collapse') {
     if (!ctx || !volume || ctx.state !== 'running') return
     if (!this.bus) {
       this.bus = ctx.createGain()
@@ -116,6 +116,11 @@ class ImpactAudio {
     }
 
     if (hit === 'reset') return burst(420,.24,0,.16,1170)
+    if (hit === 'collapse') {
+      burst(116,.48,0,.46,31)
+      burst(390,.31,.052,.47)
+      return burst(1620,.16,.14,.3)
+    }
     if (hit === 'throw') {
       burst(176,.74,0,.39,33)
       return burst(550,.38,0,.32)

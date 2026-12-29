@@ -36,8 +36,14 @@
     <div id="view-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="view">第三人称</span></div>
     <div id="drag-hint" hidden>按住右键拖动瞄准</div>
     <div id="damage">
+      <div id="combo" hidden>
+        <strong id="multiplier"></strong><span id="streak"></span><em id="delta"></em><i id="meter"></i>
+      </div>
+      <div class="points"><small>本局得分</small><b id="score">0</b></div>
+      <div class="pieces">
       <svg viewBox="0 0 36 36" aria-hidden="true"><path d="m4 12 13-7 6 3-4 6 7-1-8 5zm0 3 12 6v12L4 26zm15 6 5-3-1 5 7-7v10l-11 7zM26 3l-3 8 7-4 1-6zm3 9 5-4 1 4-5 2z"/></svg>
       <div>已破坏<strong id="count">0</strong><small id="total"></small></div>
+      </div>
     </div>
     <div id="weapon" data-tool="pulse">
       <div id="action" hidden></div>
@@ -68,6 +74,10 @@
   <div id="panel">
     <section class="options" aria-label="设置">
       <h1 id="title">已暂停</h1>
+      <section class="results" aria-label="本局成绩">
+        <div>本局得分<b id="result">0</b></div><div>最长连击<b id="longest">0</b></div><div>历史最高<b id="best">0</b></div>
+      </section>
+      <small class="rules">玻璃 10 分 · 金属 20 分 · 墙体 30 分<br>2.5 秒内连续破坏，每 10 件提升一档，最高 5 倍</small>
       <label>音效音量 <input id="volume" type="range" min="0" max="100" value="65"></label>
       <label>减少动态效果 <input id="reduce" type="checkbox"></label>
       <label>拖动瞄准（不锁定鼠标）<input id="drag" type="checkbox"></label>
@@ -88,10 +98,13 @@
     <span class="mobile">请用电脑键鼠体验</span>
   </footer>
   <dialog id="atlas" aria-label="校园地图">
-    <div class="map-title"><strong>潇湘校区 · 校园地图</strong><button aria-label="关闭地图" autofocus>×</button></div>
+    <div class="map-title"><strong>潇湘校区 · 校园地图</strong>
+      <button id="aerial" aria-pressed="false">三维鸟瞰</button>
+      <button id="close-map" aria-label="关闭地图" autofocus>×</button>
+    </div>
     <div class="map-body">
       <div class="chart">
-        <svg aria-hidden="true" viewBox="-1370 -1500 2140 1980"></svg>
+        <svg aria-hidden="true"></svg>
         <small>© OpenStreetMap contributors</small>
       </div>
       <div class="stops"></div>
