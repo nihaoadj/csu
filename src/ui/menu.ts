@@ -22,10 +22,11 @@ volume.oninput = () => {
   sound.title = muted ? '开启声音' : '静音'
   sound.setAttribute('aria-label', sound.title)
 }
-sound.onclick = () => {
-  volume.value = preferences.volume ? '0' : lastVolume
+export function setVolume(value: string) {
+  volume.value = value
   volume.dispatchEvent(new Event('input'))
 }
+sound.onclick = () => setVolume(preferences.volume ? '0' : lastVolume)
 
 export function message(text = '') {
   alert.hidden = !text

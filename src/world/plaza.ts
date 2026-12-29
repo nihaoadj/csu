@@ -1,5 +1,6 @@
 import * as T from 'three'
 import type { Physics } from '../physics/world'
+import type { Vec3 as Point } from './campus'
 import { randomSequence, texture } from './surfaces'
 
 function daylight(scene: T.Scene) {
@@ -69,9 +70,6 @@ function paving() {
   return map
 }
 
-type Point = [number, number, number]
-
-// Pack static plaza details into a batch per geometry, including individual leaf clusters.
 export function plaza(scene: T.Scene, physics: Physics) {
   daylight(scene)
   const random = randomSequence(731)
@@ -86,7 +84,7 @@ export function plaza(scene: T.Scene, physics: Physics) {
   water.rotation.x = -Math.PI / 2
   scene.add(water)
 
-  const batches = new Map<T.BufferGeometry, { matrix: T.Matrix4; color: T.Color }[]>()
+  const batches = new Map<T.BufferGeometry, { matrix: T.Matrix4; color: number }[]>()
   const cube = new T.BoxGeometry()
   const crown = new T.IcosahedronGeometry(1, 1)
   const leaf = new T.IcosahedronGeometry(1, 0)
@@ -99,13 +97,12 @@ export function plaza(scene: T.Scene, physics: Physics) {
     dummy.rotation.set(0, 0, zRotation)
     dummy.updateMatrix()
     if (!batches.has(g)) batches.set(g, [])
-    batches.get(g)!.push({ matrix: dummy.matrix.clone(), color: new T.Color(color) })
+    batches.get(g)!.push({ matrix: dummy.matrix.clone(), color })
   }
   const putBox = (p: Point, size: Point, color: number, solid = false) => {
     place(cube, p, size, color)
     if (solid) physics.box(p, size)
   }
-  // Trees keep their crowns clear of the eye-height walking paths.
   function tree(x: number, z: number, h: number) {
     place(rod, [x, h*.27, z], [h*.061, h*.57, h*.061], 0x694938)
     for (let i = -1; i <= 1; i += 2) {
@@ -171,9 +168,10 @@ export function plaza(scene: T.Scene, physics: Physics) {
     const a=i*2.4, h=12+random()*23
     place(hill,[Math.sin(a)*158,-4,Math.cos(a)*158],[36,h,32],0x4e8791)
   }
+  const tint = new T.Color()
   for (const [geo, instances] of batches) {
     const batch = new T.InstancedMesh(geo, new T.MeshStandardMaterial({ flatShading: true }), instances.length)
-    instances.forEach(({matrix,color},i) => { batch.setMatrixAt(i,matrix);batch.setColorAt(i,color) })
+    instances.forEach(({matrix,color},i) => { batch.setMatrixAt(i,matrix);batch.setColorAt(i,tint.setHex(color)) })
     batch.castShadow = geo !== hill
     batch.receiveShadow = true
     scene.add(batch)

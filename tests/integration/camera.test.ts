@@ -1,0 +1,58 @@
+import { beforeAll, expect, it } from 'vitest'
+import RAPIER from '@dimforge/rapier3d-compat'
+import { PerspectiveCamera, Vector3 } from 'three'
+import { buildWorld } from '../../src/physics/world'
+import { CameraRig } from '../../src/player/camera'
+import { traceAim } from '../../src/player/aim'
+import { Player } from '../../src/player/controller'
+
+beforeAll(async () => { await RAPIER.init() })
+const direction = new Vector3(0, 0, -1)
+const eye = new Vector3(0, 1.6, 0)
+
+it('切换视角保持意向落点，靠墙时收回镜头', () => {
+  const physics = buildWorld([])
+  const { world, box } = physics
+  box([0, 1.5, -8], [4, 3, .5])
+  world.step()
+  const rig = new CameraRig(new PerspectiveCamera())
+  const third = rig.update(world, eye, direction, 1)
+  expect(rig.camera.position.z).toBeGreaterThan(1)
+  rig.toggle()
+  const first = rig.update(world, eye, direction, 1)
+  expect(rig.camera.position.distanceTo(eye)).toBeLessThan(.001)
+  expect(first.point.distanceTo(third.point)).toBeLessThan(.001)
+  rig.toggle()
+  box([0, 1, .64], [4, 4, .2])
+  world.step()
+  rig.update(world, eye, direction, 1)
+  expect(rig.camera.position.z).toBeLessThan(.5)
+  world.free()
+})
+
+it('发射端被近墙遮挡时不能绕墙命中远处', () => {
+  const { world, box } = buildWorld([])
+  const wall = box([0, 1, -1], [.6, 3, .1])
+  box([0, 1, -10], [10, 4, .1])
+  world.step()
+  const hit = traceAim(world, new Vector3(1, 1.6, 0), direction, eye)
+  expect(hit.blocked).toBe(true)
+  expect(hit.collider?.handle).toBe(wall.handle)
+  expect(hit.point.z).toBeCloseTo(-.95)
+  world.free()
+})
+
+it('持续前进时胶囊被完整墙面挡住', () => {
+  const { world, box } = buildWorld([])
+  const player = new Player(world)
+  const start = player.position.clone()
+  box([start.x, 1.5, start.z - 1.8], [10, 3, .2])
+  world.step()
+  for (let i = 0; i < 90; i++) {
+    player.step(1/60, 0, 1)
+    world.step()
+  }
+  expect(player.position.z).toBeLessThan(start.z - 1)
+  expect(player.position.z).toBeGreaterThan(start.z - 1.6)
+  world.free()
+})

@@ -1,5 +1,5 @@
 import { FixedClock } from './loop'
-import { canvas, enter, message, preferences, settings, show, type Phase } from '../ui/menu'
+import { canvas, enter, message, preferences, setVolume, settings, show, type Phase } from '../ui/menu'
 
 export interface Game {
   tick(dt: number): void
@@ -17,6 +17,10 @@ export class Session {
   get playing() { return this.phase === 'playing' }
 
   start(game: Game) {
+    try { game.resize() } catch (error) {
+      game.dispose()
+      throw error
+    }
     const listeners = new AbortController()
     const { signal } = listeners
     const change = (next: Phase) => {
@@ -37,8 +41,8 @@ export class Session {
       if (preferences.volume > 0) {
         try {
           this.audio ??= new AudioContext()
-          void this.audio.resume().catch(() => this.audioUnavailable())
-        } catch { this.audioUnavailable() }
+          void this.audio.resume().catch(() => setVolume('0'))
+        } catch { setVolume('0') }
       }
       try { await canvas.requestPointerLock() } catch { refused() }
     }
@@ -72,13 +76,6 @@ export class Session {
       void this.audio?.close()
     }, { signal })
     change('ready')
-    game.resize()
     frame = requestAnimationFrame(run)
-  }
-
-  private audioUnavailable() {
-    const volume = document.querySelector<HTMLInputElement>('#volume')!
-    volume.value = '0'
-    volume.dispatchEvent(new Event('input'))
   }
 }
