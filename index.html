@@ -31,6 +31,12 @@
   <div id="hud">
     <div id="reticle">
       <i></i><i></i><i></i><i></i><b></b>
+      <span id="capacitor" hidden>
+        <svg viewBox="0 0 60 60" fill="none" stroke-width="4" aria-hidden="true">
+          <circle cx="30" cy="30" r="27" stroke="#fff5"/>
+          <circle cx="30" cy="30" r="27" stroke="#ff386f" pathLength="1" stroke-dasharray="1" transform="rotate(-90 30 30)"/>
+        </svg>
+      </span>
       <div id="impact-note"><span id="notice" role="status"></span><strong id="chain"></strong></div>
     </div>
     <div id="view-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="view">第三人称</span></div>
@@ -45,6 +51,7 @@
       <div>已破坏<strong id="count">0</strong><small id="total"></small></div>
       </div>
     </div>
+    <div id="rack" aria-hidden="true"></div>
     <div id="weapon" data-tool="pulse">
       <div id="action" hidden></div>
       <div class="gun">
@@ -64,6 +71,23 @@
           <path fill="#fff" d="M6 6h28l7 8v12l-8 8H6l8-7h13l4-4v-6l-4-4H14zm43-3h29l14 8h14v17H82l7 16H75l-8-10H49z"/>
           <circle fill="currentColor" cx="17" cy="20" r="6"/>
           <path stroke="currentColor" stroke-width="5" d="M42 1v35M51 7v21m12-10h22m27-5v15"/>
+        </svg>
+        <svg class="rail" viewBox="0 0 130 50" aria-hidden="true">
+          <path fill="#aabfd1" d="M4 13h66v11H4zm84-1h34v12H88z"/>
+          <path fill="#fff" d="M1 6h59l9 6H4zm0 26h61l9-7H4zm56-21 6-8h31l9 10h23v16H96l7 15H88L76 31H58z"/>
+          <path fill="currentColor" d="M0 16h76v5H0zm66-9h5v23h-5zm9 0h5v23h-5zm9 0h5v23h-5zm22 9h22v6h-22z"/>
+        </svg>
+        <svg class="arc" viewBox="0 0 130 50" aria-hidden="true">
+          <path fill="#99bacc" d="M9 5h52v9H9zm0 22h53v9H9zm39-16h74v17H48z"/>
+          <path fill="#fff" d="M18 3h32l11 11H18zm0 24h45L52 38H18zM69 6h21l9 8h26v14H94l8 15H88L70 30z"/>
+          <path fill="currentColor" d="m40 11-8 8h14L24 32l9-10H20zM52 5h5v30h-5zm9 0h5v30h-5zm18 9h14v9H79z"/>
+          <circle cx="9" cy="8" r="7" fill="currentColor"/><circle cx="9" cy="32" r="7" fill="currentColor"/>
+        </svg>
+        <svg class="nova" viewBox="0 0 130 50" aria-hidden="true">
+          <path fill="#95aec6" d="M20 10h101v21H20z"/>
+          <path fill="#fff" d="M3 2h39v8H13zm0 37 10-9h29v9zM41 7l9-6h32l14 10v20H85l7 14H80l-11-9H42zm61 6h22v16h-22z"/>
+          <circle cx="19" cy="20" r="9" fill="currentColor"/>
+          <path fill="currentColor" d="M33 3h5v35h-5zm17 9h35v5H50zm0 10h35v5H50zm39-17h5v27h-5z"/>
         </svg>
         <b id="weapon-name">脉冲炮</b><strong>∞</strong>
       </div>
@@ -92,7 +116,7 @@
   <footer>
     <span><kbd>W A S D</kbd>移动</span>
     <span><kbd>左键</kbd>发射</span>
-    <span><kbd>1 2 3</kbd>切换武器</span>
+    <span><kbd>1–6</kbd>切换武器</span>
     <span><kbd>V</kbd>切换视角</span>
     <span><kbd>R</kbd>复原</span>
     <span class="mobile">请用电脑键鼠体验</span>

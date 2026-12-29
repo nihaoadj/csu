@@ -4,7 +4,12 @@ import type { Aim } from '../player/aim'
 import type { Physics } from '../physics/world'
 import type { Round } from '../core/reset'
 
-export type Weapon = 'pulse' | 'cutter' | 'gravity'
+export const weapons = ['pulse','cutter','gravity','rail','arc','nova'] as const
+export type Weapon = typeof weapons[number]
+export const colors = {
+  pulse:0x4deaff, cutter:0xff913e, gravity:0xbc8aff,
+  rail:0xff326e, arc:0x36ffbf, nova:0xffac28,
+}
 
 export interface Impact {
   round: number
@@ -14,6 +19,10 @@ export interface Impact {
   distance: number
   weapon?: Weapon
   strength?: number
+  power?: number
+  end?: Vector3
+  links?: [Vector3,Vector3][]
+  wave?: number
 }
 
 export function impactFor(weapon: Weapon, round: Round, physics: Physics, aim: Aim, muzzle: Vector3): Impact {

@@ -16,6 +16,8 @@ import { status } from './ui/status'
 import { scoreboard } from './ui/score'
 import { locationLabel } from './ui/map'
 import { Loadout } from './weapons/loadout'
+import type { Impact } from './weapons/pulse'
+import { SpecialFX } from './feedback/special-fx'
 import { WeaponFX } from './feedback/weapon-fx'
 import { loadAudio } from './feedback/audio'
 import { ImpactFX } from './feedback/impact'
@@ -45,7 +47,7 @@ async function createGame(session: Session) {
   const effects = new WeaponFX(scene)
   const debris = new Debris(scene,world)
   const loadout = new Loadout(physics,round,debris)
-  const { pulse } = loadout
+  const special = new SpecialFX(scene)
   const hud = status(campus.parts.length)
   const scores = scoreboard(round.score)
   stepWorld(world)
@@ -61,21 +63,28 @@ async function createGame(session: Session) {
     const hit = rig.update(world,eye,player.direction,dt)
     suit.root.visible = rig.showBody
     suit.pose(player.yaw, player.pitch, player.moving ? player.stride : 0, camera.aspect,
-      preferences.reduced || loadout.weapon !== 'pulse' ? 0 : pulse.kick)
+      preferences.reduced ? 0 : loadout.kick,loadout.charge)
     return hit
   }
 
   function draw(alpha: number) {
-    if (preferences.reduced) fx.reduceMotion()
+    if (preferences.reduced) {
+      fx.reduceMotion()
+      special.clear()
+    }
     const hit = pose(alpha,cameraTime)
     cameraTime = 0
     if (loadout.contact) {
       effects.show(suit.emissionPoint(camera),loadout.contact,loadout.gravity.focus,debris.heldCount,preferences.reduced)
     }
-    if (!preferences.reduced && loadout.weapon === 'pulse' && pulse.kick > 0) {
-      camera.rotateX(pulse.kick*.014)
-      camera.rotateZ(pulse.kick*.006*Math.sin(110*pulse.elapsed))
-      camera.updateMatrixWorld()
+    if (!preferences.reduced) {
+      const kick=loadout.kick
+      if (kick>.001) {
+        camera.rotateX(kick*.014)
+        camera.rotateZ(kick*.006*Math.sin(110*loadout.pulse.elapsed))
+        camera.updateMatrixWorld()
+      }
+      special.recoil(camera)
     }
     sight(camera,rig.third,hit)
     follow(eye)
@@ -96,7 +105,7 @@ async function createGame(session: Session) {
     controls.clear()
     loadout.cancel()
     effects.stop()
-    hud.weapon(loadout.weapon,false,0)
+    hud.weapon(loadout.weapon,false,0,0,loadout.ready)
     audio?.stop()
   }
 
@@ -105,6 +114,7 @@ async function createGame(session: Session) {
     session.resetClock()
     pause()
     loadout.reset()
+    special.clear()
     fx.clear()
     effects.clear()
     debris.clear()
@@ -122,14 +132,19 @@ async function createGame(session: Session) {
     if (!session.playing) draw(1)
   }
 
-  function sample() {
+  function respond(hit:Impact) {
+    const start=suit.emissionPoint(camera)
+    if (hit.weapon==='cutter') effects.mark(hit)
+    if (!preferences.reduced) special.emit(start,hit)
+    fx.emit(start,hit,preferences.reduced)
+    audio?.play(session.audio,preferences.volume,hit)
+  }
+
+  function sample(releasing=false) {
     if (!loadout.active || loadout.ready < 1) return
-    const hits = loadout.sample(pose(1,0),rig.muzzle)
-    for (const hit of hits) {
-      if (hit.weapon === 'cutter') effects.mark(hit)
-      fx.emit(suit.emissionPoint(camera),hit,preferences.reduced)
-      audio?.play(session.audio,preferences.volume,hit)
-    }
+    if (loadout.weapon==='rail' && !releasing) return
+    const hits = loadout.sample(pose(1,0),rig.muzzle,releasing)
+    for (const hit of hits) respond(hit)
     const last = hits.at(-1)
     if (last?.part) hud.flash(last.part.material)
     else if (last) hud.miss()
@@ -139,9 +154,14 @@ async function createGame(session: Session) {
     const input = controls.drain()
     if (input.includes('reset')) return restore()
     cameraTime += dt
-    loadout.advance(dt)
     fx.update(dt)
     effects.update(dt)
+    special.update(dt)
+    const wave = loadout.advance(dt)
+    if (wave && wave.point.distanceTo(player.position)<200) {
+      respond(wave)
+      if (wave.part && wave.wave && loadout.weapon==='nova') hud.wave(wave.wave)
+    }
     let sampled = false
     for (const command of input) {
       if (typeof command === 'object') {
@@ -153,8 +173,10 @@ async function createGame(session: Session) {
         loadout.press()
         if (loadout.weapon !== 'pulse') hud.miss()
       } else {
-        if (command === 'release') loadout.release()
-        else if (command === 'cancel') loadout.cancel()
+        if (command === 'release') {
+          if (loadout.weapon==='rail') sample(true)
+          loadout.release()
+        } else if (command === 'cancel') loadout.cancel()
         else if (command !== 'reset' && command !== loadout.weapon) {
           loadout.select(command)
           suit.select(command)
@@ -179,10 +201,10 @@ async function createGame(session: Session) {
       audio?.play(session.audio,preferences.volume,'collapse')
     }
     if (thrown) audio?.play(session.audio,preferences.volume,'throw')
-    audio?.sustain(session.audio,preferences.volume,loadout.contact,debris.heldCount)
+    audio?.sustain(session.audio,preferences.volume,loadout.contact,debris.heldCount,loadout.charge)
     debris.step(dt)
-    hud.weapon(loadout.weapon,loadout.active,debris.heldCount)
-    hud.update(dt,round.parts.count,loadout.ready)
+    hud.weapon(loadout.weapon,loadout.active,debris.heldCount,loadout.charge,loadout.ready)
+    hud.update(dt,round.parts.count,loadout.charge || loadout.ready)
     scores.update(dt)
   }
 
@@ -194,6 +216,7 @@ async function createGame(session: Session) {
       pause()
       player.place(new T.Vector3(x,.91,z), Math.atan2(x-tx,z-tz),
         Math.atan2(ty-1.63,Math.hypot(tx-x,tz-z)))
+      special.clear()
       fx.clear()
       effects.clear()
       hud.miss()

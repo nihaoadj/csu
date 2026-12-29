@@ -37,13 +37,13 @@ class ImpactAudio {
 
   constructor(private sounds: Timbres) {}
 
-  sustain(ctx: AudioContext | undefined, volume: number, contact: Impact | undefined, held: number) {
-    if (!ctx || !volume || ctx.state !== 'running' || !contact) return this.endLoop()
-    const cutting = contact.weapon === 'cutter'
+  sustain(ctx: AudioContext | undefined, volume: number, contact: Impact | undefined, held: number, charge: number) {
+    if (!ctx || !volume || ctx.state !== 'running' || (!contact && !charge)) return this.endLoop()
+    const cutting = contact?.weapon === 'cutter'
     const now = ctx.currentTime
     if (!this.loop) {
       const source = ctx.createOscillator()
-      source.type = cutting ? 'triangle' : 'sine'
+      source.type = cutting || charge ? 'triangle' : 'sine'
       source.frequency.value = cutting ? 320 : 54
       const gain = ctx.createGain()
       gain.gain.value = 0
@@ -52,7 +52,12 @@ class ImpactAudio {
       this.loop = {source,gain}
     }
     const {source,gain} = this.loop
-    const pitch = cutting ? (contact.part ? 715 : 320) : 69 + held*2.8
+    if (charge) {
+      source.frequency.setTargetAtTime(82+charge*charge*425,now,.036)
+      gain.gain.setTargetAtTime(volume*(.05+charge*.088),now,.032)
+      return
+    }
+    const pitch = cutting ? (contact?.part ? 715 : 320) : 69 + held*2.8
     source.frequency.setTargetAtTime(pitch,now,cutting ? .025 : .34)
     gain.gain.setTargetAtTime(volume * (cutting ? contact.part ? .085 : .018 : held ? .16 : 0),now,.018)
   }
@@ -124,6 +129,34 @@ class ImpactAudio {
     if (hit === 'throw') {
       burst(176,.74,0,.39,33)
       return burst(550,.38,0,.32)
+    }
+    if (hit.weapon === 'rail') {
+      const power=hit.power ?? 0
+      burst(2900,.35,0,.12,120)
+      burst(186,.76+power*.24,.012,.5+power*.35,31)
+      burst(460,.71,.022,.38)
+      burst(1280,.28,.072,.4,85)
+      if (power>.88) burst(88,.62,.135,.61,26)
+    }
+    if (hit.weapon === 'arc') {
+      burst(5100,.45,0,.1)
+      burst(1500,.28,0,.14,90)
+      burst(139,.51,.006,.22,45)
+      const jumps=hit.links?.length ?? 0
+      for(let i=0;i<jumps;i+=2) burst(1900+Math.random()*3000,.24,.024*i,.082)
+    }
+    if (hit.weapon === 'nova') {
+      if (hit.wave) {
+        burst(150-hit.wave*3,.9,0,.53,28)
+        burst(240,.58,.012,.48)
+        burst(950,.36,.065,.4)
+      } else {
+        burst(210,.64,0,.3,50)
+        if (hit.part) {
+          burst(68,.45,.012,.46,740)
+          burst(1240,.25,.12,.36,110)
+        }
+      }
     }
     if (hit.weapon === 'pulse') {
       burst(174,.77,0,.29,35)

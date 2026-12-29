@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { Vec3 } from '../world/campus'
-import type { Weapon } from '../weapons/pulse'
+import { colors, type Weapon } from '../weapons/pulse'
 
 const enamel = (color: number, metalness = .19) => new T.MeshStandardMaterial({ color, metalness, roughness: .46 })
 const shell = enamel(0xf1f1e9)
@@ -112,6 +112,88 @@ function gravityEmitter() {
   return gun
 }
 
+function accelerator() {
+  const gun=new T.Group()
+  const ruby=new T.MeshBasicMaterial({color:colors.rail})
+  plate(gun,seal,[0,-.117,-.15],[.105,.2,.13],.025).rotation.x=-.35
+  plate(gun,slate,[0,0,-.29],[.225,.198,.46],.042)
+  plate(gun,dark,[0,.09,-.36],[.119,.05,.38])
+  for (const side of [-1,1]) {
+    const jaw=new T.Group()
+    jaw.name='rail'+side
+    gun.add(jaw)
+    plate(jaw,seal,[side*.079,.039,-.597],[.105,.147,.52],.022)
+    plate(jaw,shell,[side*.104,.094,-.56],[.096,.078,.531],.02)
+    plate(jaw,ruby,[side*.029,.064,-.609],[.013,.084,.485])
+    plate(jaw,ruby,[side*.096,.134,-.57],[.037,.006,.406])
+    for(let i=0;i<4;i++) {
+      plate(jaw,slate,[side*.147,.047,-.492-.067*i],[.036,.148,.023]).rotation.x=-.27
+    }
+    plate(gun,shell,[side*.099,.037,-.214],[.089,.206,.25],.026)
+    plate(gun,dark,[side*.098,.052,-.081],[.076,.136,.022])
+    for(let i=0;i<4;i++) plate(gun,ruby,[side*.098,.006+i*.03,-.065],[.054,.014,.01])
+  }
+  drum(gun,seal,[0,.024,-.081],.08,.105)
+  drum(gun,ruby,[0,.024,-.024],.059,.012)
+  drum(gun,dark,[0,.024,-.015],.042,.012)
+  drum(gun,hot,[0,.024,-.008],.019,.008)
+  return gun
+}
+
+function tesla() {
+  const gun=new T.Group()
+  const mint=new T.MeshBasicMaterial({color:colors.arc})
+  plate(gun,seal,[0,-.126,-.13],[.117,.21,.138],.032).rotation.x=-.26
+  drum(gun,dark,[0,0,-.388],.094,.56)
+  for (let i=0;i<7;i++) {
+    drum(gun,i%2?mint:slate,[0,.022,-.36-i*.04],i%2?.11:.123,.028)
+  }
+  for (const side of [-1,1]) {
+    const rod=new T.Group()
+    gun.add(rod)
+    rod.position.set(.114*side,.1,-.31)
+    rod.rotation.x=.15
+    rod.rotation.y=-side*.111
+    drum(rod,silver,[0,0,-.246],.037,.472)
+    for(let i=0;i<6;i++) drum(rod,i%2?seal:mint,[0,0,-.17-i*.042],.052,.032)
+    attach(rod,new T.SphereGeometry(.055,16,12),mint,[0,0,-.486])
+    plate(gun,shell,[.106*side,.021,-.251],[.076,.204,.286],.027)
+    plate(gun,seal,[.106*side,.022,-.1],[.065,.118,.032])
+    plate(gun,mint,[.106*side,.022,-.083],[.024,.086,.006])
+  }
+  drum(gun,slate,[0,.018,-.117],.106,.092)
+  drum(gun,dark,[0,.018,-.063],.093,.034)
+  for(const r of [.052,.074]) attach(gun,new T.TorusGeometry(r,.006,6,32),mint,[0,.018,-.044])
+  attach(gun,new T.OctahedronGeometry(.038),hot,[0,.018,-.042])
+  return gun
+}
+
+function starEngine() {
+  const gun=new T.Group()
+  const gold=new T.MeshBasicMaterial({color:colors.nova})
+  plate(gun,seal,[0,-.158,-.123],[.12,.21,.157],.034).rotation.x=-.31
+  drum(gun,slate,[0,0,-.321],.161,.498)
+  for(const z of [-.15,-.31,-.48]) {
+    drum(gun,seal,[0,0,z],.178,.04)
+    drum(gun,gold,[0,0,z+.027],.17,.014)
+  }
+  for(let i=0;i<6;i++) {
+    const petal=new T.Group()
+    gun.add(petal)
+    petal.rotation.z=(i+.5)*Math.PI/3
+    plate(petal,shell,[0,.153,-.332],[.135,.077,.308],.023)
+    plate(petal,seal,[0,.164,-.65],[.092,.063,.25]).rotation.x=-.2
+    plate(petal,gold,[0,.197,-.643],[.044,.013,.186]).rotation.x=-.2
+    plate(petal,orange,[0,.142,-.173],[.107,.062,.05])
+    drum(petal,gold,[0,.139,-.084],.017,.056)
+  }
+  attach(gun,new T.IcosahedronGeometry(.128,1),gold,[0,0,-.681])
+  drum(gun,dark,[0,0,-.075],.129,.071)
+  for(const r of [.068,.105]) attach(gun,new T.TorusGeometry(r,.009,8,36),gold,[0,0,-.035])
+  attach(gun,new T.IcosahedronGeometry(.056,0),orange,[0,0,-.039])
+  return gun
+}
+
 function helmet(parent: T.Group) {
   const head = new T.Group()
   head.position.y = 1.635
@@ -175,9 +257,10 @@ export function armor() {
   arms.position.set(.275,1.34,-.1)
   torso.add(arms)
   const gun = new T.Group()
-  const tools = {pulse:cannon(),cutter:cutter(),gravity:gravityEmitter()}
+  const tools = {pulse:cannon(),cutter:cutter(),gravity:gravityEmitter(),
+    rail:accelerator(),arc:tesla(),nova:starEngine()}
   gun.add(...Object.values(tools))
-  tools.gravity.visible = tools.cutter.visible = false
+  for (const tool of gun.children) tool.visible=tool===tools.pulse
   arms.add(gun)
   plate(arms,shell,[.08,-.17,-.053],[.17,.16,.376],.042).rotation.x = -.18
   plate(arms,slate,[-.29,-.178,-.293],[.188,.18,.61],.069).rotation.y = -.84
@@ -189,14 +272,20 @@ export function armor() {
   light.position.set(-2,3,1)
   first.add(light)
   const held = gun.clone()
+  const jaws=[gun,held].flatMap(model=>[-1,1].map(side=>({
+    jaw:model.getObjectByName('rail'+side)!,side,
+  })))
   eyeCamera.add(held)
   plate(held,seal,[-.033,-.14,-.54],[.187,.152,.175],.035)
   plate(held,shell,[-.121,-.235,-.373],[.159,.141,.382],.035).rotation.y = -.57
   held.rotation.y = .22
   held.scale.setScalar(.87)
+  let heavy=false
   return {
     root, first, eyeCamera,
     select(weapon: Weapon) {
+      heavy=weapon==='rail' || weapon==='arc' || weapon==='nova'
+      held.scale.setScalar(heavy ? .76 : .87)
       for (const [i,model] of gun.children.entries()) {
         held.children[i]!.visible = model.visible = model === tools[weapon]
       }
@@ -205,7 +294,8 @@ export function armor() {
       const tip = new T.Vector3(0,.01,-.835)
       return root.visible ? gun.localToWorld(tip) : camera.localToWorld(held.localToWorld(tip))
     },
-    pose(yaw: number, pitch: number, stride: number, aspect: number, kick: number) {
+    pose(yaw: number, pitch: number, stride: number, aspect: number, kick: number, charge=0) {
+      for (const {jaw,side} of jaws) jaw.position.x=side*charge*.045
       root.rotation.y = yaw
       head.rotation.x = pitch * .62
       arms.rotation.x = pitch + kick*.1
@@ -220,7 +310,8 @@ export function armor() {
         eyeCamera.aspect = aspect
         eyeCamera.updateProjectionMatrix()
       }
-      held.position.set(Math.min(.313,.2*aspect)+step*.004, -.282+Math.abs(step)*.009, -.572+kick*.056)
+      held.position.set(Math.min(heavy ? .348 : .313,.2*aspect)+step*.004,
+        (heavy?-.304:-.282)+Math.abs(step)*.009, (heavy?-.68:-.572)+kick*.056)
       held.rotation.x = .018+kick*.09
     },
   }

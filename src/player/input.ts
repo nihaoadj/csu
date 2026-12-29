@@ -1,6 +1,6 @@
 import type { Session } from '../core/session'
 import { canvas } from '../ui/menu'
-import type { Weapon } from '../weapons/pulse'
+import { weapons, type Weapon } from '../weapons/pulse'
 
 export class Controls {
   private keys = new Set<string>()
@@ -35,9 +35,8 @@ export class Controls {
       this.keys.add(e.code)
       if (e.code === 'KeyV') this.events.push('view')
       if (e.code === 'KeyR') this.events.push('reset')
-      if (e.code === 'Digit1') this.events.push('pulse')
-      if (e.code === 'Digit2') this.events.push('cutter')
-      if (e.code === 'Digit3') this.events.push('gravity')
+      const tool = e.code.startsWith('Digit') ? weapons[Number(e.code.slice(5))-1] : undefined
+      if (tool) this.events.push(tool)
     }, { signal })
     window.addEventListener('mousedown', e => {
       if (!session.playing || (session.dragAim && e.target !== canvas)) return

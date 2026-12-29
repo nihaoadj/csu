@@ -92,9 +92,9 @@ body:not([data-phase=ready],[data-phase=playing]) :is(footer,#hud,.tools),
 #reticle { position: absolute; top: 50%; left: 50%; width: 0; height: 0; filter: drop-shadow(0 1px 2px #051321); color: white }
 #reticle i,#reticle b { position: absolute; background: currentColor }
 #reticle i { width: 2px; height: 9px; top: -16px; left: -1px; transform-origin: 1px 16px; border-radius: 1px }
-#reticle :nth-child(2) { rotate: 90deg }
-#reticle :nth-child(3) { rotate: 180deg }
-#reticle :nth-child(4) { rotate: 270deg }
+#reticle i:nth-child(2) { rotate: 90deg }
+#reticle i:nth-child(3) { rotate: 180deg }
+#reticle i:nth-child(4) { rotate: 270deg }
 #reticle b { width: 4px; height: 4px; border-radius: 50%; left: -2px; top: -2px }
 #reticle.blocked { color: #ff7035 }
 #reticle.blocked::after { content: "遮挡"; position: absolute; top: 18px; left: -20px; width: 40px; font-weight: bold; font-size: 12px; text-align: center; background: var(--ink) }
@@ -108,14 +108,13 @@ body:not([data-phase=ready],[data-phase=playing]) :is(footer,#hud,.tools),
 #count { font-size: 24px; font-variant-numeric: tabular-nums; color: white; line-height: 1.1; margin-right: 4px }
 #count::before { content: ""; display: block }
 #total { font: bold 13px "Segoe UI",sans-serif; color: #c0cdda }
-#weapon { --accent: #50e4ff; right: var(--edge); padding: 6px 17px 12px; border-right: 3px solid var(--orange) }
-#weapon[data-tool=cutter] { --accent: #ff9952 }
-#weapon[data-tool=gravity] { --accent: #d4b1ff }
+#weapon { right: var(--edge); padding: 6px 17px 12px; border-right: 3px solid var(--orange) }
 #action { padding-top: 4px; text-align: right; color: var(--accent); letter-spacing: .05em; font-weight: 600 }
 .gun { display: flex; align-items: center; gap: 14px; height: 44px }
 .gun svg { width: 95px; color: var(--accent) }
 #weapon:not([data-tool=pulse]) .pulse, #weapon:not([data-tool=cutter]) .cutter,
-#weapon:not([data-tool=gravity]) .gravity { display: none }
+#weapon:not([data-tool=gravity]) .gravity, #weapon:not([data-tool=rail]) .rail,
+#weapon:not([data-tool=arc]) .arc, #weapon:not([data-tool=nova]) .nova { display: none }
 .gun b { font-size: 16px; letter-spacing: .075em }
 .gun strong { color: var(--accent); font: bold 28px Arial }
 .charge { height: 5px; background: #071f31; mask-image: repeating-linear-gradient(110deg, black 0 15px,transparent 15px 17px) }
@@ -123,9 +122,9 @@ body:not([data-phase=ready],[data-phase=playing]) :is(footer,#hud,.tools),
 #impact-note { position: absolute; left: 50%; top: calc(50% + 41px); translate: -50%; font-size: 14px; font-weight: bold; color: #fff; text-shadow: 1px 1px 3px #061c2e; opacity: 0; padding: 4px 13px; background: #0c2039dc; border-left: 3px solid var(--material); clip-path: var(--cut); white-space: nowrap }
 #chain:not(:empty) { margin-left: 8px; color: var(--material); font: italic 900 18px/1 "Segoe UI", sans-serif; font-variant-numeric: tabular-nums }
 #reticle.hit i { background: var(--material); rotate: calc(45deg + var(--angle, 0deg)); height: 10px }
-#reticle :nth-child(2) { --angle:90deg }
-#reticle :nth-child(3) { --angle:180deg }
-#reticle :nth-child(4) { --angle:270deg }
+#reticle i:nth-child(2) { --angle:90deg }
+#reticle i:nth-child(3) { --angle:180deg }
+#reticle i:nth-child(4) { --angle:270deg }
 @media(max-width:1140px) {
   #weapon,#damage { bottom: 48px; transform: scale(.82) }
   #weapon { transform-origin: bottom right }
@@ -170,4 +169,24 @@ body:not([data-phase=ready],[data-phase=playing]) :is(footer,#hud,.tools),
   #damage { min-width:145px; padding:6px 10px }
   #damage svg { display:none }
   #drag-hint { font-size:11px }
+}
+
+[data-tool=rail] { --accent:#ff7599 }
+[data-tool=arc] { --accent:#62ffcb }
+[data-tool=nova] { --accent:#ffc04e }
+#weapon { border-color:var(--accent) }
+#capacitor { position:absolute; inset:-30px }
+#capacitor svg { width:60px; height:60px }
+#capacitor circle:last-child { stroke-dashoffset:var(--remaining) }
+#rack { display:none; position:absolute; bottom:var(--edge); left:50%; translate:-50% 0; gap:4px }
+#rack span { display:flex; gap:6px; align-items:center; padding:6px 8px; color:#c8d8df; background:#0a1b30d9; border-bottom:2px solid #88a2b4; font:italic 700 13px "Segoe UI",sans-serif; clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px) }
+[data-tool=pulse] { --accent:#50e4ff }
+[data-tool=cutter] { --accent:#ff9952 }
+[data-tool=gravity] { --accent:#d4b1ff }
+#rack svg { width:43px; color:var(--accent) }
+#rack span:not(.selected) svg { opacity:.66 }
+#rack .selected { background:#0d233bf7; color:var(--accent); border-color:currentColor; transform:translateY(-4px); box-shadow:inset 0 -6px 14px -10px currentColor }
+@media(min-width:1100px) {
+  [data-phase=playing] footer { display:none }
+  [data-phase=playing] #rack { display:flex }
 }

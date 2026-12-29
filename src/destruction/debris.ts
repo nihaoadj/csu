@@ -58,13 +58,14 @@ export class Debris {
     scene.add(...this.meshes)
   }
 
-  launch(part: Part, { point, normal, part: target }: Impact, gather = false) {
+  launch(part: Part, hit: Impact, gather = false, burst = false) {
+    const { point, normal, part: target } = hit
     const { material, size, center } = part
     const glass = material === 'glass'
     const metal = material === 'metal'
     const n = glass ? 7 : metal ? 3 : 5
     // Direct hits displace the oldest fragments. A chain reaction only uses spare slots.
-    const priority = part === target || (gather && this.held < heldLimit)
+    const priority = burst || part === target || (gather && this.held < heldLimit)
     const count = priority ? n : Math.min(n,limit-this.active.length)
     if (!count) return
     const rotation = orientation(part)
@@ -89,6 +90,9 @@ export class Debris {
       start.addScaledVector(normal,plate?.48:.25)
       const velocity = start.clone().sub(point).normalize().multiplyScalar(3 + Math.random()*3)
       velocity.addScaledVector(normal, 3+Math.random()*5)
+      if (hit.wave) velocity.multiplyScalar(1.4 + hit.wave*.046)
+      if (hit.end) velocity.addScaledVector(normal,(i%2 ? -16 : 4)*(1+(hit.power ?? 0)*.6))
+      if (hit.weapon==='arc') velocity.y += 4
       velocity.y += 2 + Math.random()*4
       const tumble = plate ? rotation : new T.Quaternion().setFromEuler(new T.Euler(rand(),rand(),rand()*Math.PI*2))
       const spin = plate ? 7 : 19

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { texture } from '../world/surfaces'
-import type { Impact } from '../weapons/pulse'
+import { colors, type Impact } from '../weapons/pulse'
 import { orientation, type Part, type Substance } from '../world/campus'
 
 const jitter = () => Math.random() - .5
@@ -191,11 +191,13 @@ export class ImpactFX {
     const material = part?.material
     this.center.copy(point).addScaledVector(normal,.09)
     const pulse = !hit.weapon || hit.weapon === 'pulse'
-    this.muzzle.visible = pulse
+    const shot = pulse || hit.weapon==='rail' || hit.weapon==='arc' || hit.weapon==='nova'
+    this.muzzle.visible = shot && !hit.wave
     for(const bolt of this.bolts) bolt.visible = pulse
     this.muzzle.position.copy(start)
     this.flash.position.copy(this.center)
-    const color=hit.weapon==='gravity' ? 0xbc8aff : hit.weapon==='cutter' ? 0xff913e : 0x4deaff
+    const color=colors[hit.weapon ?? 'pulse']
+    this.muzzle.material.color.setHex(color)
     this.rings[0]!.material.color.setHex(color)
     this.flash.material.color.setHex(material==='stone'?0xffd6ac:color)
     this.light.color.setHex(color)
@@ -218,7 +220,7 @@ export class ImpactFX {
       this.trails[this.nextTrail]!.emit(this.center, normal, material, this.size)
       this.nextTrail = (this.nextTrail + 1) % this.trails.length
     }
-    this.flash.visible = pulse && !!part && !reduced
+    this.flash.visible = shot && !!part && !reduced
     this.update(0)
   }
 
