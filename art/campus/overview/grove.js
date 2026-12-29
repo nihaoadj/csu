@@ -6,18 +6,18 @@ import {gardenTrees} from './teaching-court.js';
 export function crownGeometry(){
  const lobe=new T.IcosahedronGeometry(1,0),g=new T.BufferGeometry(),p=[],c=[],n=[];
  const vertex=lobe.attributes.position;
- for(let i=0;i<9;i++){
-  const a=i*2.4,r=i<6?.57:.245,y=i<6?-.12+.13*Math.sin(i*5):.34;
-  const scale=i<6?.55:.63,cs=Math.cos(a),sn=Math.sin(a);
+ for(let i=0;i<17;i++){
+  const a=i*2.4,r=i<6?.51:i<10?.245:.796,y=i<6?-.13+.16*Math.sin(i*5):i<10?.29+.13*Math.sin(i*3):.05+.29*Math.sin(i*4);
+  const scale=i<6?.569:i<10?.535:.29+.076*Math.cos(i*2),cs=Math.cos(a),sn=Math.sin(a);
   for(let j=0;j<vertex.count;j++){
    const u=vertex.getX(j),h=vertex.getY(j),w=vertex.getZ(j);
    const x=u*cs-w*sn,z=w*cs+u*sn;
-   const size=scale*(1+.115*Math.sin(11*x+17*h+7*z+i*3));
+   const size=scale*(1+.161*Math.sin(11*x+17*h+7*z+i*3));
    const v=y+size*h*1.06;
    p.push(r*cs+size*x,v,r*sn+size*z);
    // Shared corners on the same lobe need identical shading across faces.
    n.push(x,h/1.06,z);
-   const k=(.8+.39*v)*(.97+.085*Math.sin(i*7+4*x+3*h+8*z));
+   const k=(.78+.45*v)*(.97+.136*Math.sin(i*7+4*x+3*h+8*z));
    c.push(k*(1+.13*v),k,k*(.94-.12*v))
   }
  }
@@ -90,7 +90,8 @@ export function courtyardTrees(trees){
   trees.push([x,z,h,w,true])
  }
  gardenTrees(trees);
- for(const p of [[1274.7,1579.6,8.9,3.9,2],[1293.5,1562.2,9.8,3.6,.5],
+ for(const p of [[1258,1694,9.3,3.82,2.36],[1282,1689,8.8,3.44,-1.44],[1311,1681,8.7,3.5,1.17],
+  [1274.7,1579.6,8.9,3.9,2],[1293.5,1562.2,9.8,3.6,.5],
   [1248,1617.9,10,4.6,2.4],[1217,1645.3,8.7,3.85,1.8],[1178,1659,9.6,4.33,1.1],
   [1127,1649,10.2,4.8,.3],[1438,1469,11.4,5,1.5],[1469,1437,9.5,4.8,1.9],
   [1472,1403,10.5,4.9,2.6],[1286.8,1581.7,7.6,3.4,.3]]){

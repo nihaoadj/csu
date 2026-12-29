@@ -52,21 +52,41 @@ const {chromium}=require('@playwright/test'),{pathToFileURL}=require('node:url')
    }
   }
   const details=await page.locator('#details button').allTextContents();
-  if(details.length!==22)throw Error('Expected 22 detail views');
+  if(details.length!==26)throw Error('Expected 26 detail views');
   if(!list.length){
    fs.mkdirSync(path.join(dir,'近景'),{recursive:true});
    for(const name of details){
     await page.keyboard.press('v');await settled();
     if(!((await page.locator('#detailBar span').textContent()).endsWith(name)))throw Error('Wrong detail '+name);
     await shot('近景/'+name);
-    if(name==='求真桥'||name==='图书馆前坪'){
+    if(['求真桥','图书馆前坪','信息楼东路口','主体育场西看台'].includes(name)){
      await page.evaluate(()=>document.querySelector('#sun').click());await shot('近景/'+name+'黄昏');
      await page.evaluate(()=>document.querySelector('#sun').click())
     }
    }
    await page.keyboard.press('Escape');await settled()
   }
+  const props=await page.locator('#props button').allTextContents();
+  if(props.length!==18)throw Error('Expected 18 prop views');
+  if(!list.length){
+   fs.mkdirSync(path.join(dir,'道具'),{recursive:true});
+   for(const name of props){
+    await page.keyboard.press('p');await settled();
+    if(!(await page.locator('#detailBar span').textContent()).endsWith(name))throw Error('Wrong prop '+name);
+    await shot('道具/'+name);
+    if(['东门指路牌','玉带湖观景台','冷饮橱窗','图书馆电动车区'].includes(name)){
+     await page.evaluate(()=>document.querySelector('#sun').click());await shot('道具/'+name+'黄昏');
+     await page.evaluate(()=>document.querySelector('#sun').click())
+    }
+   }
+   await page.keyboard.press('Escape');await settled()
+  }
   if(test){
+   for(const n of [15,16,17,18,15]){
+    await page.keyboard.press('e');await settled();
+    if(!(await page.locator('#detailBar span').textContent()).endsWith(props[n-1]))throw Error('Wrong scooter view '+n);
+   }
+   await page.keyboard.press('Escape');await settled();
    await page.keyboard.press('h');await page.locator('#walk').click();await page.keyboard.press('w');await page.keyboard.press('Escape');
    await page.click('#find');await page.locator('#details button').getByText('东侧天桥内部',{exact:true}).click();
    await settled();await page.click('#walk');
@@ -82,6 +102,10 @@ const {chromium}=require('@playwright/test'),{pathToFileURL}=require('node:url')
    if(!((await page.locator('#detailBar span').textContent()).endsWith('B、C 座连廊')))throw Error('Detail button mismatch');
    await page.click('#leaveDetail');await settled();
    if(await page.locator('#detailBar').isVisible())throw Error('Detail controls still visible');
+   await page.click('#find');await page.click('#propsTab');await page.locator('#props button').last().click();await settled();
+   await shot('竖屏电动车区');await page.click('#nextDetail');await settled();
+   if(!(await page.locator('#detailBar span').textContent()).endsWith(props[0]))throw Error('Prop loop mismatch');
+   await shot('竖屏导览栏');await page.click('#leaveDetail');
   }
   if(errors.length)throw errors[0]
  }finally{await browser.close()}

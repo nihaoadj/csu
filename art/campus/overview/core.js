@@ -12,6 +12,23 @@ export function surface(w,h=w,density=1){
 export function map(c,repeat=true){let m=new T.CanvasTexture(c.canvas); m.colorSpace=T.SRGBColorSpace;m.anisotropy=16;if(repeat)m.wrapS=m.wrapT=T.RepeatWrapping;return m}
 const batch=new Map(), cache=new Map();
 export const base=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide});
+// The shared solid-material batch also contains small fittings. Restrict
+// joints to pale masonry, with a wider module on near-horizontal faces.
+base.onBeforeCompile=s=>{
+ s.vertexShader='varying vec3 tilePoint;varying vec3 wallAxis;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntilePoint=position;wallAxis=abs(normal);');
+ s.fragmentShader='varying vec3 tilePoint;varying vec3 wallAxis;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+  #include <color_fragment>
+  vec3 tint=diffuseColor.rgb;
+  float amount=smoothstep(.35,.63,min(tint.r,tint.g))*(1.-smoothstep(.07,.22,abs(tint.r-tint.b)));
+  vec2 p=wallAxis.y>.76?tilePoint.xz/1.55:vec2(wallAxis.x>wallAxis.z?tilePoint.z:tilePoint.x,tilePoint.y)/vec2(1.12,.72);
+  vec2 footprint=max(fwidth(p),vec2(.0002));
+  float fade=1.-smoothstep(.045,.31,max(footprint.x,footprint.y));
+  vec2 grid=1.-smoothstep(vec2(.001),footprint+.008,abs(fract(p+.5)-.5));
+  vec2 idx=floor(p);
+  float d=fract(52.982*fract(dot(idx,vec2(.06711,.00584))))-.5;
+  diffuseColor.rgb*=1.+amount*fade*(d*.049-.143*max(grid.x,grid.y));
+ `)
+};
 function tint(color){if(typeof color!='string')return color;if(!cache.has(color))cache.set(color,new T.Color(color));return cache.get(color)}
 export function tri(p,q,r,col,mat=base,u=[0,0],v=[1,0],w=[1,1]){
  if(!batch.has(mat))batch.set(mat,{p:[],c:[],uv:[]});
@@ -107,6 +124,8 @@ for(const material of glass){
    hash+=dot(hash,hash.yzx+33.33);
    float room=fract((hash.x+hash.y)*hash.z);
    float pane=1.-smoothstep(.26,.56,sampledDiffuseColor.r);
+   float fres=pow(1.-max(0.,dot(normalize(vViewPosition),normal)),3.);
+   totalEmissiveRadiance+=vec3(.10,.163,.207)*fres*pane*(1.-uDusk)*(.55+.45*fract(vMapUv.y));
    float floorY=fract(vMapUv.y);
    float shade=smoothstep(.06,.42,floorY)*(1.-smoothstep(.65,.97,floorY));
    float light=(.065+.45*smoothstep(.6,.96,room))*(.18+.82*shade);

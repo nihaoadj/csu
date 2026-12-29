@@ -1,15 +1,11 @@
 import {layer,data,block,wing,footprint,sign,slab,rect,eachSegment,white,stone,steel,roof,pane,inside} from './core.js';
+import {roofPlant as plant,informationDetails} from './cladding.js';
 import {paving} from './land.js';
 import {library} from './library.js';
 import {teaching} from './teaching.js';
+import {doorways} from './doors.js';
 import {entrance} from './entrance.js';
 const cream='#f7f2e7', dk='#324f60';
-function steps(x,z,w,n,dir=1){
- for(let i=0;i<n;i++)block(x,0,z+dir*i*.52,w,.16*(n-i),.55,stone)
-}
-function plant(x,h,z,w=4,d=5){
- block(x,h,z,w,1.4,d,'#919a97');block(x,h+1.4,z,w+.35,.21,d+.35,'#daddd4')
-}
 function east(){
  entrance();
  layer("01 商学院");
@@ -24,10 +20,9 @@ function east(){
   eachSegment([podium[a],podium[b]],(x,z,X,Z,len,r)=>{
    block((x+X)/2,11.45,(z+Z)/2,len+.35,1.9,1.1,cream,r);
    const n=Math.round(len/3.9);
-   for(let j=0;j<=n;j++)block(x+(X-x)*j/n,.18,z+(Z-z)*j/n,.56,11.3,.88,cream,r)
+   for(let j=0;j<=n;j++)if(a!==0||Math.abs(x+(X-x)*j/n-1776.1)>5.74)block(x+(X-x)*j/n,.18,z+(Z-z)*j/n,.56,11.3,.88,cream,r)
   })
  }
- for(let j=0;j<4;j++)block(1776,0,1365-j*.7,26,.72-j*.17,.72,stone,-.198);
  block(1874.66,12.95,1399,.69,21.4,5.25,'#324d61');
  for(let s of [-1,1])block(1874.77,12.95,1399+s*5.8,1.05,21.75,6.6,cream);
  for(let i=0;i<3;i++)sign('商学院'[i],1875.4,32.7-i*1.96,1405.5,1.8,1.8,Math.PI/2);
@@ -100,7 +95,6 @@ function north(id,p){
   wing(151,486,12,19,23,5,3,'#b8c8cf',0,-.12);
   block(151,23,486,13,1.1,20,cream,-.12);
   for(let x of [113,168])plant(x,21.14,476-.12*(x-94),9,6);
-  for(let j=0;j<4;j++)block(150,0,455-j*.68,21,.8-j*.18,.7,stone,-.12)
  }
 }
 // Information building, 04-01 to 04-03. The entrance faces north across the lake.
@@ -142,7 +136,8 @@ function information(){
  [...'信息楼'].forEach((c,i)=>sign(c,1339.62,19-i*2.05,1750,2,2,Math.PI/2));
  for(let x of [1254,1277,1325])plant(x,21.14,1754,9,6);
  block(1266,20.83,1742.5,47,.35,.75,steel);
- block(1338.5,21.02,1775,3.1,.33,54,steel)
+ block(1338.5,21.02,1775,3.1,.33,54,steel);
+ informationDetails(paving)
 }
 // Small mechanical housings aligned with the south wing roof axes.
 function southRoofs(id,p,h){
@@ -183,9 +178,8 @@ function dining(){
  for(let [x,z,w,d] of [[936,1495,60,15],[933,1542,54,17],[914,1518,16,34],[952,1518,16,34]]){
   wing(x,z,w,d,15,3,1,cream,0,0,'#e1e0d7')
  }
- for(let i=0;i<12;i++)block(910+i*4.5,0,1486.6,.62,15.7,1.6,cream);
+ for(let i=0;i<12;i++)if(Math.abs(910+i*4.5-935)>5.62)block(910+i*4.5,0,1486.6,.62,15.7,1.6,cream);
  block(935,4.3,1485,22,.53,6,steel);
- steps(935,1484,24,4,-1);
  plant(944,15.7,1543,12,6);plant(914,15.7,1519,6,9)
 }
 function edgeDetail(p,h,brick){
@@ -225,11 +219,11 @@ export function buildings(){
   if(!brick&&f>=3&&z>1490)southRoofs(id,p,h);
   if(id===382786879){
    wing(818,1417,39,16,6,1,3,'#aac0c5');block(818,6.6,1417,42,.7,17,cream);
-   for(let x=800;x<=836;x+=4)block(x,0,1425,1,6.8,1,stone);
+   for(let x=800;x<=836;x+=4)if(Math.abs(x-818)>5.75)block(x,0,1425,1,6.8,1,stone);
    for(let x of [776,816,847])plant(x,25.3,1350,8,5)
   }
   if(id===381902397){
-   block(936,4.1,1428,28,.72,7,steel);steps(936,1431,28,5);
+   block(936,4.1,1428,28,.72,7,steel);
    for(let x of [926,946])block(x,0,1430,.8,4.3,.8,stone);
    plant(933,17.1,1359,13,6)
   }
@@ -237,5 +231,5 @@ export function buildings(){
   if(id===1051625136)for(let j=0;j<7;j++)block(833+j*6,17.1,1716,2,.71,17,'#96abb4');
   if(id===382863583)for(let j=0;j<8;j++)block(1547+j*5,21.2,1610-j*2,1.9,.4,12,'#81979d',-.38)
  }
- information();dining();teaching();library();east()
+ information();dining();teaching();library();east();doorways()
 }

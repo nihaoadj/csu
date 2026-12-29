@@ -2,6 +2,7 @@ import {T,scene,data,layer,enableLayers} from './core.js';
 import {bridgework} from './waterside.js';
 import {landscape,water,greenery} from './land.js';
 import {buildings} from './architecture.js';
+import {exportProps} from './props.js';
 import {sports} from './athletics.js';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -9,7 +10,7 @@ import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Merge vegetation into two ordinary indexed meshes to avoid importing thousands of objects.
 function vegetation(obj){
- const crown=!!obj.instanceColor,raw=crown?new T.IcosahedronGeometry(1,0):new T.CylinderGeometry(.16,.29,1,5,1,true);
+ const crown=!!obj.instanceColor,raw=crown?new T.IcosahedronGeometry(1,1):new T.CylinderGeometry(.16,.29,1,5,1,true);
  raw.deleteAttribute('normal');raw.deleteAttribute('uv');
  const reduced=mergeVertices(raw),v=reduced.getAttribute('position'),idx=reduced.index.array;
  const pos=new Float32Array(obj.count*v.count*3),faces=new Uint32Array(obj.count*idx.length);
@@ -18,7 +19,11 @@ function vegetation(obj){
   obj.getMatrixAt(i,mat);if(crown)obj.getColorAt(i,color);
   for(let j=0;j<v.count;j++){
    point.fromBufferAttribute(v,j);
-   const l=crown?.88+.28*point.y:1,base=(i*v.count+j)*3;
+   if(crown){
+    const {x,y,z}=point;
+    point.multiplyScalar(1+.117*Math.sin(9*x+7*y+4*z)+.079*Math.cos(12*z+3*x))
+   }
+   const l=crown?.84+.39*point.y:1,base=(i*v.count+j)*3;
    rgb[base]=color.r*255*l;rgb[base+1]=color.g*255*l;rgb[base+2]=color.b*255*l;
    point.applyMatrix4(mat).toArray(pos,base)
   }
@@ -76,6 +81,7 @@ window.makeModel=async()=>{
    }
   }
  }
+ exportProps(model,groups);
  model.updateMatrixWorld(true);
  const exporter=new GLTFExporter();exporter.register(writer=>({afterParse(){writer.json.asset.copyright=data.credits}}));
  const glb=await exporter.parseAsync(model,{binary:true});

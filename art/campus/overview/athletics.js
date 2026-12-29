@@ -1,5 +1,7 @@
 import {T,layer,block,bar,wing,glass,sign,quad,rect,mesh,white,steel,stone,surface,map,TAU,slab} from './core.js';
+import {sideTiers,eastTiers,westTiers,tribune,goal} from './stands.js';
 import {paving} from './land.js';
+export const baskets=[];
 function plane(c,x,z,w,d,r=0,repeat=1){
  const g=new T.PlaneGeometry(w,d),uv=g.attributes.uv;
  if(repeat>1)for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*repeat);
@@ -39,6 +41,7 @@ function field(x,z,rot,stands){
  c.beginPath();c.arc(0,0,9.15,0,TAU);c.stroke();
  const p=(u,y,v)=>[x+u*Math.cos(rot)-v*Math.sin(rot),y,z+u*Math.sin(rot)+v*Math.cos(rot)];
  for(let s of [-1,1]){
+  goal(p,s);
   c.strokeRect(-20.16,s*52.5,40.32,-s*16.5);c.strokeRect(-9.16,s*52.5,18.32,-s*5.5);
   c.beginPath();c.arc(0,s*41.5,9.15,s>0?3.79:.65,s>0?5.63:2.49);c.stroke();
   c.fillRect(-.2,s*41.5,.4,.4);
@@ -66,10 +69,7 @@ function field(x,z,rot,stands){
   const curve=(t,r,y)=>[x+(51+r)*Math.cos(t),y,z+s*(42+(51+r)*Math.sin(t))];
   for(let i=0;i<25;i++){
    const a=i*Math.PI/32,b=(i+1)*Math.PI/32;
-   for(let j=0;j<6;j++){
-    let h=j*1.07,r=j*1.61;
-    quad(curve(a,r,h+1),curve(b,r,h+1),curve(b,r+1.61,h+2.07),curve(a,r+1.61,h+2.07),i%6?'#72949c':stone)
-   }
+   sideTiers(a,b,curve,i);
    quad(curve(a,9.66,7.42),curve(b,9.66,7.42),curve(b,15,7.42),curve(a,15,7.42),stone);
    quad(curve(a,9.66,0),curve(b,9.66,0),curve(b,9.66,7.4),curve(a,9.66,7.4),'#76868a');
    bar(curve(a,15,7.7),curve(b,15,7.7),.58,white);
@@ -78,10 +78,7 @@ function field(x,z,rot,stands){
  }
  for(let i=0;i<16;i++){
   let v=z-42+i*5.25;
-  for(let j=0;j<6;j++){
-   let u=x+51+j*1.61,h=1+j*1.07;
-   quad([u,h,v],[u,h,v+5.25],[u+1.61,h+1.07,v+5.25],[u+1.61,h+1.07,v],i%5?'#69929e':stone)
-  }
+  eastTiers(x,v,i);
   block(x+63,6.8,v+2.625,6,.61,5.25,stone);block(x+65,0,v,.54,9,.54,white);
   block(x+60.5,0,v+2.625,.4,7.4,5.25,'#728b91')
  }
@@ -97,10 +94,7 @@ function field(x,z,rot,stands){
  }
  for(let i=0;i<32;i++){
   const a=i/16-1,b=(i+1)/16-1;
-  for(let j=0;j<10;j++){
-   const r=52+j*3.6,h=2+j*1.55;
-   quad(P(a,r,h),P(b,r,h),P(b,r+3.6,h+1.55),P(a,r+3.6,h+1.55),i%5===1?white:j===4&&i>=13&&i<19?'#be4339':'#c7b7a0')
-  }
+  westTiers(P,H,i,a,b);
   quad(P(a,88,0),P(b,88,0),P(b,88,17.5),P(a,88,17.5),'#667b83');
   quad(P(a,90,H(a)-2),P(b,90,H(b)-2),P(b,50,H(b)),P(a,50,H(a)),'#f6f2e6');
   for(const d of [0,1.6])bar(P(a,50,H(a)-d),P(b,50,H(b)-d),.36,white);
@@ -112,6 +106,7 @@ function field(x,z,rot,stands){
    for(let j=0;j<5;j++)bar(P(a,50+j*7.6,H(a)-1.6-j*.88),P(a,57.6+j*7.6,H(a)-.4-j*.4),.28,stone)
   }
  }
+ tribune(x,z);
  for(const v of [972,1074])for(const u of [241,459])lights(u,v,19)
 }
 function fence(x,z,w,d){
@@ -142,10 +137,7 @@ function games(){
    c.beginPath();c.arc(0,-8.2,1.8,0,TAU);c.stroke();c.restore();
    for(let i=0;i<count;i++){
     const a=211+i*19.5+9.75;
-    block(a,0,z+15.3*s,.22,3.4,.22,steel);
-    block(a,3.2,z+14*s,.18,.18,3,steel);
-    block(a,3,z+12.8*s,1.85,1.12,.12,white);
-    block(a,3.23,z+12.42*s,.5,.08,.5,'#c75739')
+    baskets.push({id:'basket',x:a,y:.21,z:z+12.425*s,r:s===1?Math.PI:0})
    }
   }
   plane(c,x,z,w,32,0,count);
@@ -243,7 +235,8 @@ export function sports(){
   block(614,0,958+i*.68,19,6-i*.24,.7,stone)
  }
  block(585,6,958,94,3.4,2,stone);
- sign('中南大学体育馆',585,7.6,959.1,39,2.7);
+ block(548.7,0,958.45,20.35,7.54,1.85,stone);
+ sign('中南大学体育馆',548.7,4.81,959.43,16.4,1.47,0,steel);
  block(505,15,896.2,48,4,1.2,stone,-.36);
  sign('游泳馆 · 羽毛球馆',505.35,17,897.1,38,2.6,.36)
 }

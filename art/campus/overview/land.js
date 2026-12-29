@@ -1,5 +1,9 @@
 import {T,scene,data,layer,walls,rect,eachSegment,inside,rand,pick,map,surface,block,mesh,quad,TAU} from './core.js';
 import {crownGeometry,courtyardTrees} from './grove.js';
+import {leafMaterial} from './canopy.js';
+import {propFootprints,reserveProps} from './prop-layout.js';
+import {reserveEntries,forecourts} from './portals.js';
+import {streets,crossing} from './streets.js';
 import {courts} from './teaching-court.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 const S=4096, side=2048,x0=0,z0=0,scale=S/side,ctx=surface(S),occ=surface(side);
@@ -30,7 +34,8 @@ function laneMarkings(){
     if((id===382863584||id===382863577)&&mx>978&&mx<1228)continue;
     // The separate zebra crossing in front of the library covers both lanes.
     if(Math.abs(mx-1305)<5.3&&Math.abs(mz-1445.75)<9.2)continue;
-    const corners=rect(mx,mz,b-a,.52,angle);
+    if(crossing(mx,mz))continue;
+    const corners=rect(mx,mz,b-a,.215,angle);
     if(corners.every(([u,v])=>inside(u,v,data.bound)))quad(...corners.map(([u,v])=>[u,.045,v]),'#e5e1cb')
    }
    travelled+=len
@@ -40,8 +45,8 @@ function laneMarkings(){
 
 export function landscape(){
  ctx.fillStyle='#88a482';ctx.fillRect(x0,z0,side,side);
- paint(ctx,data.bound,'#8eac67');
- for(let p of data.parks)paint(ctx,p,pick(['#9aba71','#aac37f','#9eb66d','#bad184']));
+ paint(ctx,data.bound,'#86a35b');
+ for(let p of data.parks)paint(ctx,p,pick(['#8eb465','#a2bb72','#91b16b','#aabe74']));
  for(let i=0;i<15000;i++){
   ctx.fillStyle=pick(['#546f3410','#e0de9520','#56764b09','#3573580a']);ctx.beginPath();ctx.ellipse(rand()*side+x0,rand()*side+z0,rand()*30+2,rand()*15+1,rand()*3,0,TAU);ctx.fill()
  }
@@ -74,10 +79,11 @@ export function landscape(){
  paving(rect(1290,1734,91,11));paving(rect(1305,1758,19,12));
  paving(rect(1414,1796,92,35),'#ded4bf');
  paving(rect(943,1460,38,33),'#d4cbb5');
+ forecourts(paving);propFootprints(paving);
  for(let i=0;i<2;i++){
   for(const [id,t,,p]of ways){
    const w=width(id,t),trail=w<4||t=='footway',size=i?w:w+(trail?1.8:3.4);
-   paint(ctx,p,i?trail?'#dcd3bf':t=='service'?'#aaa99e':'#848b8b':'#d0caba',size);
+   paint(ctx,p,i?trail?'#dcd3bf':t=='service'?'#969992':'#767f82':'#d0caba',size);
    if(!i)avoid(p,size+1)
   }
  }
@@ -106,16 +112,6 @@ export function landscape(){
   block(x,.5,z,.125,3.85,.125,'#365057');
   block(x,4.35,z,.42,.68,.42,'#fff3cf');
   block(x,5.03,z,.61,.1,.61,'#394e55');
- }
- function seat(x,z,r){
-  const c=Math.cos(r),s=Math.sin(r);
-  for(let j of [-.86,.86])block(x+j*c,.04,z+j*s,.23,.47,.66,'#716c5e',r);
-  for(let k of [-.24,0,.24])block(x-k*s,.5,z+k*c,2.35,.13,.2,'#af8159',r);
-  avoid(rect(x,z,4,2,r))
- }
- for(const [x,z,r] of [[1128,1629,0],[1151,1626,-.25],[1176,1614,-.55],[1212,1574,-1.15],[1222,1547,-1.5],
- [1245,1418,0],[1275,1418,0],[1263,1494,0],[1263,1503,0],[1317,1427,0],[1317,1449,0]]){
-  seat(x,z,r);light(x+2.25*Math.cos(r),z+2.25*Math.sin(r))
  }
  // Reflect the paved circulation and planting beds in the east gate photograph.
  for(const [x,z]of [[1785,1315],[1830,1306],[1875,1297],[1920,1288]]){
@@ -147,16 +143,21 @@ export function water(){
  uv+=vec2(.0007,.0019)*s;
  vec3 ref=texture2D(tDiffuse,uv).rgb;
  float f=pow(1.-abs(normalize(cameraPosition-loc).y),2.);
- vec3 dep=mix(vec3(.026,.205,.184),vec3(.035,.095,.15),warm);
+ float pools=.5+.5*sin(.045*p.x+sin(p.y*.12))*sin(.063*p.y+.7*cos(p.x*.09));
+ vec3 dep=mix(mix(vec3(.016,.163,.165),vec3(.024,.245,.184),pools),vec3(.026,.085,.134),warm);
+ float breeze=sin(.17*p.y+.25*p.x+sin(.31*p.x))*sin(2.3*p.y+.8*sin(1.1*p.x));
+ float ripple=1.-smoothstep(.15,1.6,max(fwidth(p.x),fwidth(p.y)));
+ dep+=vec3(.004,.014,.013)*breeze*ripple;
  float wind=sin(p.y*22.+sin(p.x*2.4+p.y*.8)*1.2+sin(p.x*.19)*2.);
  float glint=pow(max(0.,wind*s),6.)*.013*(1.-smoothstep(80.,270.,length(cameraPosition-loc)));
- gl_FragColor=vec4(mix(dep,ref,.16+.57*f)+vec3(.005,.012,.014)*s+glint,1.);
+ gl_FragColor=vec4(mix(dep,ref,.145+.67*f)+vec3(.005,.012,.014)*s*ripple+glint,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`;
  w.frustumCulled=false;scene.add(w);return w
 }
 export function greenery(){
+ reserveEntries(avoid);reserveProps(avoid);streets(width,avoid);
  // The occupancy raster prevents trees growing through roofs, pitches and water.
  const grid=occ.getImageData(0,0,side,side).data, trees=[];
  const fits=(x,z,r)=>{
@@ -178,12 +179,12 @@ export function greenery(){
  }
  const add=(x,z,h,ordered=false)=>{
   if((x>1073&&x<1111&&z>1290&&z<1332)||(x>98&&x<145&&z>213&&z<236)||(x>124&&x<149&&z>272&&z<316)||!fits(x,z,h*.18)||x>553&&x<616&&z>950&&z<1027||x>1272&&x<1312&&z>1678&&z<1748||x>190&&x<215&&z>536&&z<579)return;
-  const wide=h*(ordered?.38:.3+rand()*.18);
+  const wide=h*(ordered?.399:.321+rand()*.18);
   if(crowded(x,z,wide))return;
   if(x>1980&&z>1280&&z<1340||x>1262&&x<1304&&z>1545&&z<1599)return;
   trees.push([x,z,h,wide,ordered]);
   for(let j=0;j<3;j++){
-   ctx.beginPath();ctx.fillStyle=['#25392514','#1732221a','#0f301a34'][j];ctx.arc(x,z,wide*(1.42-.28*j),0,TAU);ctx.fill()
+   ctx.beginPath();ctx.fillStyle=['#2539251f','#1732222a','#0f301a4a'][j];ctx.arc(x,z,wide*(1.42-.28*j),0,TAU);ctx.fill()
   }
  };
  for (const [id,t,br,p]of ways){
@@ -202,25 +203,36 @@ export function greenery(){
   for(let i=0;i<len;i+=11)for(let sign of [-1,1])if(rand()>.52)add(x+i*Math.cos(r)-7*sign*Math.sin(r),z+i*Math.sin(r)+7*sign*Math.cos(r),6+rand()*6)
  });
  for(const [x,z] of [[1183,1606],[1223,1543],[1133,1616],[1031,1613],[1004,1606],[1001,1600],[1232,1562],[1266,1571],[1212,1602],[1257,1591],[1175,1622],[1163,1627],[1176,1632],[1076,1620],[1115,1626],[1250,1610],[1226,1632],[1221,1629],[1242,1603]])add(x,z,8+rand()*4);
- for(let i=0;i<2700;i++){
+ for(let i=0;i<3200;i++){
   let x=rand()*2030,z=rand()*1850;
   if(x>950&&x<1350&&z>1310&&z<1670||x>1680&&x<2010&&z>1230&&z<1400)continue;
   if(!inside(x,z,data.bound))continue;
   const n=3;
   for(let j=0;j<n;j++)add(x+rand()*37-18,z+rand()*36-18,6+rand()*11)
  }
+ // Low canopy clusters along planted banks. Keep the lawn in front of D open.
+ for(const [id,p] of data.lakes)if(id===382863603){
+  eachSegment(p,(x,z,X,Z,len,r)=>{
+   if(x>1020&&x<1210&&z<1665||x>1259&&x<1312&&z<1604)return;
+   for(let u=1.8;u<len;u+=5)for(const side of [-1,1]){
+    const d=side*(3.8+.89*Math.cos(x+u));
+    const a=x+u*Math.cos(r)-d*Math.sin(r),b=z+u*Math.sin(r)+d*Math.cos(r);
+    if(!(a>1245&&a<1330&&b>1680&&b<1700))add(a,b,2.15+rand()*2.79)
+   }
+  })
+ }
  layer('庭院树池与垂柳');
  courtyardTrees(trees);
  layer('地面与道路');
  laneMarkings();
  const g=crownGeometry();
- const crown=new T.InstancedMesh(g,new T.MeshStandardMaterial({vertexColors:true}),trees.length);
+ const crown=new T.InstancedMesh(g,leafMaterial(),trees.length);
  const stem=new T.InstancedMesh(new T.CylinderGeometry(.16,.29,1,5),new T.MeshLambertMaterial({color:'#745d46'}),trees.length);
  const m=new T.Object3D();
- const palette=['#608c47','#759f4a','#638953','#96af4f','#4d7950','#418162','#778d31','#809e36','#3d7345','#527e40','#a4b55b','#64924a','#4e8258','#82a744','#799939','#6d9542','#688b41','#4c7951','#c4ac49'];
+ const palette=['#527f40','#759e46','#4d7847','#7ea144','#316849','#337457','#778d31','#809e36','#3d7345','#527e40','#a4b55b','#64924a','#4e8258','#82a744','#799939','#6d9542','#688b41','#4c7951','#c4ac49'];
  trees.forEach(([x,z,h,w,order],i)=>{
   m.position.set(x,h*.27,z);m.scale.set(1,h*.54,1);m.rotation.set(0,0,0);m.updateMatrix();stem.setMatrixAt(i,m.matrix);
-  m.position.y=h*.638;m.scale.set(w,h*.405,w*(.73+rand()*.35));m.rotation.set(rand()*.28,rand()*TAU,rand()*.22);m.updateMatrix();crown.setMatrixAt(i,m.matrix);crown.setColorAt(i,new T.Color(order?pick(palette.slice(0,6)):pick(palette)))
+  m.position.y=h*.638;m.scale.set(w*1.046,h*(.392+.047*Math.sin(i*3.3)),w*(.784+rand()*.36));m.rotation.set(rand()*.28,rand()*TAU,rand()*.22);m.updateMatrix();crown.setMatrixAt(i,m.matrix);crown.setColorAt(i,new T.Color(order?pick(palette.slice(0,6)):pick(palette)))
  });
  crown.castShadow=crown.receiveShadow=true;scene.add(crown,stem);
  // Soft edges under buildings, baked into the texture for both outputs.
@@ -249,6 +261,11 @@ export function greenery(){
     diffuseColor.rgb=mix(center,sharp,closeUp*smoothstep(.04,.19,length(hi-lo)));
    }
    float grass=smoothstep(.018,.075,diffuseColor.g-diffuseColor.r);
+   // Two mowing scales and a subtle variation across the individual paving stones.
+   vec2 field=mat2(.905,.425,-.425,.905)*p;
+   float grassMix=sin(field.x*.065+sin(field.y*.085))*sin(field.y*.061+cos(p.x*.13));
+   float mowing=sin(field.x*.66+.46*cos(field.y*.09));
+   diffuseColor.rgb*=1.+grass*(.108*grassMix+.047*mowing)*(1.-smoothstep(1.,5.,max(pixel.x,pixel.y)));
    vec2 uv=p/vec2(1.3,.87);
    vec2 span=max(fwidth(uv),vec2(.001));
    vec2 edge=abs(fract(uv+.5)-.5);
@@ -261,7 +278,9 @@ export function greenery(){
    float noise=fract((m.x+m.y)*m.z)-.5;
    float stone=smoothstep(.26,.45,diffuseColor.r)*(1.-grass);
    float grain=1.-smoothstep(.018,.055,max(pixel.x,pixel.y));
-   diffuseColor.rgb*=1.+grain*noise*(.045+.145*grass)-strength*stone*.19*lines;
+   vec2 cell=floor(uv);
+   float shade=fract(52.982*fract(dot(cell,vec2(.06711,.00584))))-.5;
+   diffuseColor.rgb*=1.+grain*noise*(.124+.175*grass)+strength*stone*(.077*shade-.24*lines);
   `)
  };
  // The exported ground itself follows the campus polygon, including its narrow notches.
