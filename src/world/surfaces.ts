@@ -43,20 +43,26 @@ function finish(color: number, glass = false) {
   const mat = new T.MeshStandardMaterial({ color, roughness: glass ? 0.19 : 0.8 })
   mat.customProgramCacheKey = () => glass ? 'glass' : 'ashlar'
   mat.onBeforeCompile = s => {
-    s.vertexShader = 'varying vec3 facade;\n' + s.vertexShader.replace('#include <begin_vertex>', `
+    // The exported boxes are axis aligned. Use both in-plane axes even on roofs and returns.
+    const coordinates = 'varying vec3 facade; varying vec2 panelUv;\n'
+    s.vertexShader = coordinates + s.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
-      facade = (instanceMatrix * vec4(position,1.)).xyz;`)
-    s.fragmentShader = 'varying vec3 facade;\n' + s.fragmentShader.replace('#include <opaque_fragment>', glass ? `
+      facade = (instanceMatrix * vec4(position,1.)).xyz;
+      panelUv = abs(normal.y) > .5 ? facade.xz : (abs(normal.x) > .5 ? facade.zy : facade.xy);`)
+    s.fragmentShader = coordinates + s.fragmentShader.replace('#include <opaque_fragment>', glass ? `
       vec3 dir = normalize(facade - cameraPosition);
       float skyline = dir.y + 0.02*sin(dir.x*23.) + 0.012*sin(dir.x*76.);
       vec3 tint = mix(vec3(.008,.028,.046),vec3(.035,.14,.23),smoothstep(-.03,.52,skyline));
       float sheen = pow(.5+.5*cos(14.*dir.x - 10.*dir.y),18.);
-      vec2 grid = fract(facade.xy / vec2(.85, 1.64));
-      float strip = 1.-smoothstep(.002,.016, min(grid.x,grid.y));
+      vec2 st = panelUv / vec2(.85, 1.64);
+      vec2 fw = clamp(fwidth(st),.0001,.5);
+      vec2 seam = abs(fract(st-.5)-.5);
+      vec2 lines = (1.-smoothstep(vec2(.0), fw+.007, seam)) * min(vec2(1.), .012/fw);
+      float strip = max(lines.x,lines.y);
       outgoingLight = tint + outgoingLight*.15 + vec3(.024,.05,.07)*sheen
         + strip*.048 + vec3(.033,.067,.099)*smoothstep(.045,.055,skyline);
       #include <opaque_fragment>` : `
-      vec2 st = vec2(facade.x + facade.z, facade.y)/vec2(1.38,.72);
+      vec2 st = panelUv/vec2(1.38,.72);
       vec2 fw = clamp(fwidth(st),.0001,.5);
       vec2 seam = abs(fract(st-.5)-.5)/fw;
       float line = 1.-min(1.,min(seam.x,seam.y));

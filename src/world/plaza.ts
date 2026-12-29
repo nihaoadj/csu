@@ -73,7 +73,6 @@ function paving() {
 
 export function plaza(scene: T.Scene, physics: Physics) {
   daylight(scene)
-  const random = randomSequence(731)
   const ground = new T.Mesh(new T.PlaneGeometry(356,320),
     new T.MeshStandardMaterial({ map: paving() }))
   ground.rotation.x = -Math.PI / 2
@@ -82,7 +81,11 @@ export function plaza(scene: T.Scene, physics: Physics) {
   scene.add(ground)
   grounds(scene,physics)
   bicycles(scene)
+  furnishPlaza(scene,physics)
+}
 
+export function furnishPlaza(scene: T.Scene, physics: Physics) {
+  const random = randomSequence(731)
   const batches = new Map<T.BufferGeometry, { matrix: T.Matrix4; color: number }[]>()
   const cube = new T.BoxGeometry()
   const crown = new T.IcosahedronGeometry(1, 1)
@@ -166,15 +169,16 @@ export function plaza(scene: T.Scene, physics: Physics) {
   }
   for(const z of [14,19]) physics.box([-37.8,.48,z],[12,.96,1.8])
   physics.box([-1.2,.48,15.5],[1.85,.96,14.7])
-  for (const x of [-114,-102,-90,-78,-66,-50,-36,-9,1]) {
-    if(x !== -36) lamp(x,46.5)
+  for (const x of [-114,-102,-90,-82,-66,-50,-30,-9,0]) {
+    if(x !== -30) lamp(x,46.5)
     bed(x,50,4.3,4.3,6.1+random()*3.65)
   }
-  for(const z of [62,77,93,109]) {
-    for(const x of [-120,-5,28]) bed(x,z,4.5,5,7.3+random()*2.5)
-    for(const x of [8.5,20]) bed(x,z-2,2.5,3,6.3+random()*2)
+  for(const [z, lakesideZ] of [[62,62],[77,73],[93,93],[109,112]] as const) {
+    for(const x of [-120,-5]) bed(x,z,4.5,5,7.3+random()*2.5)
+    bed(30,lakesideZ,4.5,5,7.3+random()*2.5)
+    for(const x of [10.5,18.4]) bed(x,z-2,2.5,3,6.3+random()*2)
   }
-  for(const x of [-122,-98,-79,-55,-29,-9,15,34,62]) bed(x,131,12,7,10)
+  for(const x of [-118,-98,-79,-51,-29,-9,15,34,51]) bed(x,131,12,7,10)
   for(const z of [-71,-55,-39,-22,-9,10,26]) bed(-95,z,7,9,8.5)
   for(const x of [-68,-57,-41,-33,-28,16,27,38,50,61]) bed(x,-79,6,6,6.8+random()*4)
   for (const x of [-28.5,-3,5.4]) putBox([x,.001,18],[.40,.002,35],0x817f7a)
