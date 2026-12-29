@@ -1,16 +1,68 @@
 import RAPIER from '@dimforge/rapier3d-compat'
 import { it, expect, beforeAll } from 'vitest'
-import { Vector3, Scene } from 'three'
+import { PerspectiveCamera, Vector3, Scene } from 'three'
 import { buildWorld } from '../../src/physics/world'
 import { Round } from '../../src/core/reset'
 import { Debris } from '../../src/destruction/debris'
 import { trace } from '../../src/player/aim'
 import { Player } from '../../src/player/controller'
+import { CameraRig } from '../../src/player/camera'
+import { Pulse } from '../../src/weapons/pulse'
+import { disposeScene, furnishPlaza } from '../../src/world/plaza'
 import { readFileSync } from 'node:fs'
 import type { Manifest } from '../../src/world/campus'
 import ids from '../fixtures/library-bay.json'
 
 beforeAll(async () => { await RAPIER.init() })
+
+it('从出生点切换视角瞄准同一扇门，破窗穿行后复原会再次被门挡住', () => {
+  const data: Manifest = JSON.parse(readFileSync('public/assets/campus/xiaoxiang/campus.json','utf8'))
+  const physics = buildWorld(data.parts)
+  const scene = new Scene()
+  const { world, byHandle } = physics
+  try {
+    furnishPlaza(scene, physics)
+    const player = new Player(world)
+    const rig = new CameraRig(new PerspectiveCamera(58,16/9))
+    const round = new Round(physics, data.parts, () => {})
+    const dt = 1/60
+    const aim = () => rig.update(world, player.position.clone().add(new Vector3(0,.72,0)), player.direction, dt)
+    const walk = () => {
+      for (let i = 0; i < 500; i++) {
+        player.step(dt,0,1)
+        world.step()
+        round.advance(dt)
+      }
+    }
+    world.step()
+    player.look(-53,74)
+    const shoulder = aim()
+    expect(byHandle.get(shoulder.collider!.handle)?.id).toBe(ids.glass)
+    rig.toggle()
+    const first = aim()
+    expect(first.point.distanceTo(shoulder.point)).toBeLessThan(.001)
+    const pulse = new Pulse()
+    pulse.fire(round,physics,first,rig.muzzle)
+    round.advance(dt)
+    rig.toggle()
+    // At the spawn angle the ray passes pane 5 and reaches the next bay behind it.
+    expect(byHandle.get(aim().collider!.handle)?.id).toBe('library.entry.lining.6')
+    walk()
+    expect(player.position.z).toBeLessThan(-1)
+    round.reset()
+    player.reset()
+    rig.reset()
+    world.step()
+    player.look(-53,74)
+    walk()
+    expect(player.position.z).toBeGreaterThan(.27)
+    expect(player.position.z).toBeLessThan(1)
+  } finally {
+    disposeScene(scene)
+    world.free()
+  }
+})
+
 it('同帧下一步射线越过空窗，碎块不挡人，复原后恢复原始碰撞', () => {
   const data: Manifest = JSON.parse(readFileSync('public/assets/campus/xiaoxiang/campus.json','utf8'))
   const physics = buildWorld(data.parts)

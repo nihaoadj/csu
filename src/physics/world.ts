@@ -14,7 +14,9 @@ export function buildWorld(parts: Part[]) {
     return world.createCollider(RAPIER.ColliderDesc.cuboid(x / 2, y / 2, z / 2)
       .setTranslation(...center).setCollisionGroups(SOLID))
   }
-  box([0, -0.25, 10], [356, 0.5, 320])
+  // An exact plane avoids lateral drift when sweeping a capsule over a very wide box.
+  const ground = new RAPIER.HalfSpace({ x: 0, y: 1, z: 0 })
+  world.createCollider(new RAPIER.ColliderDesc(ground).setCollisionGroups(SOLID))
   for (const part of parts) {
     const collider = box(part.center, part.size)
     byId.set(part.id, collider)

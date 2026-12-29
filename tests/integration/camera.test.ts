@@ -10,6 +10,24 @@ beforeAll(async () => { await RAPIER.init() })
 const direction = new Vector3(0, 0, -1)
 const eye = new Vector3(0, 1.6, 0)
 
+it('在无障碍地面斜走五秒，角色沿准星方向匀速前进', () => {
+  const { world } = buildWorld([])
+  const player = new Player(world)
+  try {
+    player.look(-53,74)
+    const expected = player.position.clone().addScaledVector(
+      player.direction.clone().setY(0).normalize(), 7.6 * 5)
+    world.step()
+    for (let i = 0; i < 300; i++) {
+      player.step(1/60, 0, 1)
+      world.step()
+    }
+    expect(player.position.distanceTo(expected)).toBeLessThan(.03)
+  } finally {
+    world.free()
+  }
+})
+
 it('切换视角保持意向落点，靠墙时收回镜头', () => {
   const physics = buildWorld([])
   const { world, box } = physics

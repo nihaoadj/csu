@@ -169,8 +169,8 @@ export function furnishPlaza(scene: T.Scene, physics: Physics) {
   }
   for(const z of [14,19]) physics.box([-37.8,.48,z],[12,.96,1.8])
   physics.box([-1.2,.48,15.5],[1.85,.96,14.7])
-  for (const x of [-114,-102,-90,-82,-66,-50,-30,-9,0]) {
-    if(x !== -30) lamp(x,46.5)
+  for (const x of [-114,-102,-90,-82,-66,-50,-24,-9,0]) {
+    if(x !== -24) lamp(x,46.5)
     bed(x,50,4.3,4.3,6.1+random()*3.65)
   }
   for(const [z, lakesideZ] of [[62,62],[77,73],[93,93],[109,112]] as const) {
