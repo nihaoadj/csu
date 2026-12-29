@@ -13,13 +13,17 @@
 
 ## 多人协作
 
-- 开始前查看相关任务、分支和工作区，确认任务负责人、共享接口、依赖与交付证据。分工和移交按[多人协作指南](CONTRIBUTING.md#领取任务与拆分工作)执行。并行工作使用独立分支与工作区，保留其他贡献者未提交的修改。
+- 开始前查看相关任务、分支和工作区，确认任务负责人、共享接口、依赖与交付证据。分工和移交按[多人协作指南](CONTRIBUTING.md#领取任务与拆分工作)执行。并行工作使用独立分支与工作区，保留其他贡献者未提交的修改。提交前核对当前分支、目标仓库和暂存区。
 - 涉及二进制资产时检查已有认领，约定由谁整合与导出。公开提交前核对授权、元数据和个人信息。PR 或审查意见中标明复测结果及剩余风险。
 
 ## 开发环境
 
 - 使用 Node.js 24 和 npm。直接依赖以 [package.json](package.json) 为准，按 `package-lock.json` 使用 `npm ci` 安装，依赖变更同步更新锁文件。
-- 首版采用 TypeScript 严格模式、Vite、Three.js、Rapier 3D 和 Web Audio。按 `package.json` 中已提供的脚本执行检查。Vite 构建和类型检查分别验证，规划中的命令在落地前不可当作已可用。
+- 首版采用 TypeScript 严格模式、Vite、Three.js、Rapier 3D 和 Web Audio。完整验证运行 `npm run verify`，针对性复测可运行 `package.json` 的单项脚本。Vite 构建和类型检查分别验证，规划中的命令在落地前不可当作已可用。
+
+## 规范维护
+
+- 实现规则归 `CODING_STANDARDS.md`，审查规则归 `REVIEW.md`，协作流程归 `CONTRIBUTING.md`。引入新规则时参照[来源与适用边界](docs/engineering-sources.md)，保留具体触发场景和验证办法。自动化检查与文档冲突时定位原因并同步更正。
 
 ## 美术与资料
 

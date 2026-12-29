@@ -17,13 +17,10 @@ npm run dev
 打开终端提示的本地地址，点击开始后允许锁定鼠标，按 Esc 暂停。已有自定义 Git 钩子时先查看[协作说明](CONTRIBUTING.md#第一次参与)。
 
 ```sh
-npm run typecheck
-npm test
-npm run build
-npm run test:e2e
+npm run verify
 ```
 
-浏览器测试在 Windows 默认使用 Chrome，其他平台默认使用 Playwright Chromium。需要时先执行 `npx playwright install chromium` 并设置 `BROWSER_CHANNEL=chromium`。生产构建可通过 `npm run preview` 查看。
+`verify` 顺序运行静态检查、严格类型检查、Vitest、生产构建和 Playwright。浏览器测试在 Windows 默认使用 Chrome，其他平台默认使用 Playwright Chromium。需要时先执行 `npx playwright install chromium` 并设置 `BROWSER_CHANNEL=chromium`。生产构建可通过 `npm run preview` 查看。
 
 ## 一起开发
 
@@ -34,7 +31,7 @@ npm run test:e2e
 - [初版规划](docs/plans/2026-12-29-1304-feat-csu-xiaoxiang-sandbox-plan.md) 提供玩法、键位、八个开发单元、依赖顺序与验收目标。
 - [地图与建筑参考](docs/research/xiaoxiang-campus.md) 汇集五栋建筑的校方照片、地图条目与待核实细节。
 - [技术栈](docs/tech-stack.md) 解释 Three.js、Rapier、Vite 和验证方案的选择。[依赖清单](package.json) 记录具体版本。
-- [工程规范](CODING_STANDARDS.md) 和[审查标准](REVIEW.md)列出实现与验证要求。
+- [工程规范](CODING_STANDARDS.md) 和[审查标准](REVIEW.md)列出实现与验证要求。[规范依据](docs/engineering-sources.md)给出具体技能原文、取舍和检查入口。
 - [项目协作规则](AGENTS.md) 与 [美术资产约定](art/README.md) 说明模块分工、编号和资源归档方式。
 
 ![潇湘校区首批建模范围和三处轮廓提示](docs/research/xiaoxiang-layout.svg)
