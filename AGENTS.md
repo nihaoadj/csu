@@ -13,13 +13,21 @@
 
 ## 多人协作
 
-- 开始前查看相关任务、分支和工作区，确认任务负责人、共享接口、依赖与交付证据。分工和移交按[多人协作指南](CONTRIBUTING.md#领取任务与拆分工作)执行。并行工作使用独立分支与工作区，保留其他贡献者未提交的修改。
+- 开工、接手或准备合并时按[团队动态](docs/team-updates.md)执行 `npm run updates`，可附计划修改的路径。先读与本次任务相关的队友变更、未合入 PR 和依赖，核对同一接口的调用方。离线使用 `npm run updates -- --offline`。
+- 提交前说明本次影响和队友下一步。发生交接时给出分支、提交、复测方法和剩余工作。优先更新原任务或 PR，避免多人维护重复清单。
+- 开始前查看相关任务、分支和工作区，确认任务负责人、共享接口、依赖与交付证据。分工和移交按[多人协作指南](CONTRIBUTING.md#两个人怎么分工)执行。并行工作使用独立分支与工作区，保留其他贡献者未提交的修改。提交前核对当前分支、目标仓库和暂存区。
 - 涉及二进制资产时检查已有认领，约定由谁整合与导出。公开提交前核对授权、元数据和个人信息。PR 或审查意见中标明复测结果及剩余风险。
 
 ## 开发环境
 
 - 使用 Node.js 24 和 npm。直接依赖以 [package.json](package.json) 为准，按 `package-lock.json` 使用 `npm ci` 安装，依赖变更同步更新锁文件。
-- 首版采用 TypeScript 严格模式、Vite、Three.js、Rapier 3D 和 Web Audio。按 `package.json` 中已提供的脚本执行检查。Vite 构建和类型检查分别验证，规划中的命令在落地前不可当作已可用。
+- 首版采用 TypeScript 严格模式、Vite、Three.js、Rapier 3D 和 Web Audio。完整验证运行 `npm run verify`，针对性复测可运行 `package.json` 的单项脚本。Vite 构建和类型检查分别验证，规划中的命令在落地前不可当作已可用。
+
+## 规范维护
+
+- 按[文档规范](docs/README.md)维护说明。关键决策、难复现问题、阶段交付和跨人移交使用[开发记录模板](docs/templates/development-log.md)，普通小改动在 PR 说明。
+- 玩家可见功能、开发方式和兼容性发生变化时，按[版本和更新记录](CONTRIBUTING.md#版本和更新记录)维护 [CHANGELOG.md](CHANGELOG.md)。
+- 实现规则归 `CODING_STANDARDS.md`，审查规则归 `REVIEW.md`，协作流程归 `CONTRIBUTING.md`。引入新规则时参照[来源与适用边界](docs/engineering-sources.md)，保留具体触发场景和验证办法。自动化检查与文档冲突时定位原因并同步更正。
 
 ## 美术与资料
 

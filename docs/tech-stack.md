@@ -9,6 +9,7 @@
 | 领域 | 选择 | 选用理由 | 最早验证点 |
 | --- | --- | --- | --- |
 | 本地工具 | Node.js 24、npm 11 | 本机为 Node 24.14.0、npm 11.9.0，满足所选 Vite 和 Vitest 的 Node 版本声明 | U1 生成并保留 npm 锁文件 |
+| 静态检查 | [Oxlint](https://oxc.rs/docs/guide/usage/linter.html) | 检查 TypeScript 与脚本中的正确性问题、显式 any 和 debugger，类型推导由 tsc 独立检查 | `npm run lint`，并入 `npm run verify` |
 | 构建与类型 | [Vite](https://vite.dev/guide/)、TypeScript 严格模式 | 可直接产出[静态站点](https://vite.dev/guide/static-deploy.html)。[编译转译与类型检查分开](https://vite.dev/guide/features.html#typescript) | U1 用生产预览检验资源路径 |
 | 三维渲染 | [Three.js WebGLRenderer](https://threejs.org/docs/pages/WebGLRenderer.html)、同发行系列的 @types/three | 可分别管理建筑分区、实例、阴影、水面与双镜头。基线为 WebGL 2 | U1 验证上下文创建，U2 看样板近景和批次 |
 | 物理 | [@dimforge/rapier3d-compat](https://rapier.rs/docs/user_guides/javascript/getting_started_js/) | 同一世界支持[角色及射线车辆](https://rapier.rs/docs/user_guides/javascript/character_controller/)、刚体与[空间查询](https://rapier.rs/docs/user_guides/javascript/scene_queries/) | U1 量化内嵌 WASM 下载与初始化，U7 检查车辆 |

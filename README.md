@@ -17,24 +17,23 @@ npm run dev
 打开终端提示的本地地址，点击开始后允许锁定鼠标，按 Esc 暂停。已有自定义 Git 钩子时先查看[协作说明](CONTRIBUTING.md#第一次参与)。
 
 ```sh
-npm run typecheck
-npm test
-npm run build
-npm run test:e2e
+npm run verify
 ```
 
-浏览器测试在 Windows 默认使用 Chrome，其他平台默认使用 Playwright Chromium。需要时先执行 `npx playwright install chromium` 并设置 `BROWSER_CHANNEL=chromium`。生产构建可通过 `npm run preview` 查看。
+`verify` 顺序运行静态检查、严格类型检查、Vitest、生产构建和 Playwright。浏览器测试在 Windows 默认使用 Chrome，其他平台默认使用 Playwright Chromium。需要时先执行 `npx playwright install chromium` 并设置 `BROWSER_CHANNEL=chromium`。生产构建可通过 `npm run preview` 查看。
 
 ## 一起开发
 
-从[开放任务](https://github.com/nihaoadj/csu/issues)选取工作，或[报告问题](https://github.com/nihaoadj/csu/issues/new/choose)。[多人协作指南](CONTRIBUTING.md)说明任务认领、模块分工、独立工作区、模型交接与合并流程。外部贡献者可通过 fork 发起 PR。
+开工先执行 `npm run updates`，查看队友的新提交、并行分支和重叠文件。需要接手任务时打开[团队动态](docs/team-updates.md)，其中有在做的任务、PR、模型认领入口和交接示例。
+从[开放任务](https://github.com/nihaoadj/csu/issues)选取工作，或[报告问题](https://github.com/nihaoadj/csu/issues/new/choose)。[日常更新与协作](CONTRIBUTING.md)说明同步代码、分工、模型交接与合并流程。查看[更新记录](CHANGELOG.md)了解近期变化。外部贡献者可通过 fork 发起 PR。
 
 ## 项目入口
 
+- [文档规范与索引](docs/README.md)说明每类更新写在哪里。[开发记录](docs/devlog/README.md)提供模板和实际示例。
 - [初版规划](docs/plans/2026-12-29-1304-feat-csu-xiaoxiang-sandbox-plan.md) 提供玩法、键位、八个开发单元、依赖顺序与验收目标。
 - [地图与建筑参考](docs/research/xiaoxiang-campus.md) 汇集五栋建筑的校方照片、地图条目与待核实细节。
 - [技术栈](docs/tech-stack.md) 解释 Three.js、Rapier、Vite 和验证方案的选择。[依赖清单](package.json) 记录具体版本。
-- [工程规范](CODING_STANDARDS.md) 和[审查标准](REVIEW.md)列出实现与验证要求。
+- [工程规范](CODING_STANDARDS.md) 和[审查标准](REVIEW.md)列出实现与验证要求。[规范依据](docs/engineering-sources.md)给出具体技能原文、取舍和检查入口。
 - [项目协作规则](AGENTS.md) 与 [美术资产约定](art/README.md) 说明模块分工、编号和资源归档方式。
 
 ![潇湘校区首批建模范围和三处轮廓提示](docs/research/xiaoxiang-layout.svg)
