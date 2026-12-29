@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { texture } from '../world/surfaces'
 import type { Impact } from '../weapons/pulse'
-import type { Part, Substance } from '../world/campus'
+import { orientation, type Part, type Substance } from '../world/campus'
 
 const jitter = () => Math.random() - .5
 const additive = { transparent: true, blending: T.AdditiveBlending, depthWrite: false }
@@ -153,8 +153,10 @@ export class ImpactFX {
     const outline = this.repaired
     outline.count = Math.min(parts.length,outline.instanceMatrix.count)
     for (let i=0;i<outline.count;i++) {
-      const { center, size } = parts[parts.length-1-i]!
-      outline.setMatrixAt(i,this.particle.matrix.makeScale(...size).setPosition(...center))
+      const part = parts[parts.length-1-i]!
+      this.particle.scale.set(...part.size)
+      outline.setMatrixAt(i,this.particle.matrix.makeRotationFromQuaternion(orientation(part))
+        .scale(this.particle.scale).setPosition(...part.center))
     }
     outline.instanceMatrix.needsUpdate = true
     outline.material.opacity = .88
@@ -166,10 +168,13 @@ export class ImpactFX {
     this.reduced = reduced
     this.age = 0
     this.group.visible = true
-    this.size = T.MathUtils.clamp(hit.distance*.066,.64,3.2)
+    this.size = T.MathUtils.clamp(hit.distance*.066,.64,3.2) * (hit.strength ?? 1)
     const { part, point, normal } = hit
     const material = part?.material
     this.center.copy(point).addScaledVector(normal,.09)
+    const pulse = !hit.weapon || hit.weapon === 'pulse'
+    this.muzzle.visible = pulse
+    for(const bolt of this.bolts) bolt.visible = pulse
     this.muzzle.position.copy(start)
     this.flash.position.copy(this.center)
     this.light.position.copy(this.center).addScaledVector(normal,1.15)
@@ -191,7 +196,7 @@ export class ImpactFX {
       this.trails[this.nextTrail]!.emit(this.center, normal, material, this.size)
       this.nextTrail = (this.nextTrail + 1) % this.trails.length
     }
-    this.flash.visible = !!part && !reduced
+    this.flash.visible = pulse && !!part && !reduced
     this.update(0)
   }
 
@@ -218,11 +223,11 @@ export class ImpactFX {
     const duration = this.reduced ? .09 : .18
     const pulse = Math.max(0,1-t/duration)
     const size = this.size
-    this.muzzle.visible = !this.reduced && t < .12
+    this.muzzle.visible &&= !this.reduced && t < .12
     this.muzzle.scale.setScalar(.3 + .28*pulse)
     this.muzzle.material.opacity = pulse*pulse
     this.bolts.forEach((bolt,i) => {
-      bolt.visible = pulse > 0
+      bolt.visible &&= pulse > 0
       bolt.scale.x = bolt.scale.y = (.012+.05*i) * (pulse+.15)
       bolt.material.opacity = pulse*(i === 0 ? 1 : .42)
     })

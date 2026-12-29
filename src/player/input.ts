@@ -1,10 +1,10 @@
 import type { Session } from '../core/session'
 import { canvas } from '../ui/menu'
+import type { Weapon } from '../weapons/pulse'
 
 export class Controls {
   private keys = new Set<string>()
-  private events: ('view' | 'reset' | 'fire' | { x: number; y: number })[] = []
-  held = false
+  private events: ('view' | 'reset' | 'fire' | 'release' | 'cancel' | Weapon | { x: number; y: number })[] = []
   private drag?: { x: number; y: number }
   private listeners = new AbortController()
 
@@ -17,7 +17,7 @@ export class Controls {
       if (session.dragAim) canvas.setPointerCapture(e.pointerId)
     }, { signal })
     canvas.addEventListener('pointercancel', () => {
-      this.held = false
+      if (session.playing) this.events.push('cancel')
       this.drag = undefined
     }, { signal })
     window.addEventListener('mousemove', e => {
@@ -35,16 +35,18 @@ export class Controls {
       this.keys.add(e.code)
       if (e.code === 'KeyV') this.events.push('view')
       if (e.code === 'KeyR') this.events.push('reset')
+      if (e.code === 'Digit1') this.events.push('pulse')
+      if (e.code === 'Digit2') this.events.push('cutter')
+      if (e.code === 'Digit3') this.events.push('gravity')
     }, { signal })
     window.addEventListener('mousedown', e => {
       if (!session.playing || (session.dragAim && e.target !== canvas)) return
       if (session.dragAim && e.button === 2) this.drag = { x:e.clientX, y:e.clientY }
       if (e.button !== 0) return
-      this.held = true
       this.events.push('fire')
     }, { signal })
     window.addEventListener('mouseup', e => {
-      if (e.button === 0) this.held = false
+      if (session.playing && e.button === 0) this.events.push('release')
       if (e.button === 2) this.drag = undefined
     }, { signal })
     window.addEventListener('keyup', e => this.keys.delete(e.code), { signal })
@@ -54,7 +56,6 @@ export class Controls {
   get right() { return Number(this.keys.has('KeyD')) - Number(this.keys.has('KeyA')) }
   get forward() { return Number(this.keys.has('KeyW')) - Number(this.keys.has('KeyS')) }
   clear() {
-    this.held = false
     this.drag = undefined
     this.keys.clear()
     this.events.length = 0

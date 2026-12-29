@@ -52,3 +52,18 @@ it('天鹅路的两条车道分别与桥面相接，自行车停放区位于图�
   expect(path(1026958181).at(-1)).toEqual(path(1026958182)[0])
   expect(path(601858255).every(([, z])=>z! > 9 && z! < 37)).toBe(true)
 })
+
+it('全区投影保留东西两侧教学、体育区和两条空中连廊的独立轮廓', () => {
+  const ways = new Map(site.features.map(f => [f.way,f]))
+  for (const id of [966198402,382786880,382796822,382796818,381902395,1253896187,
+    1253896188,382863583,382873097,381902403,983556518,1184141286,1028640412,382813681,
+    1304083514,382863569]) {
+    expect(ways.has(id),String(id)).toBe(true)
+  }
+  expect(ways.get(382863583)!.points.every(([,z])=>z! < -165)).toBe(true)
+  expect(ways.get(1184141286)!.points.every(([x,z])=>x! < -720 && z! > 1000)).toBe(true)
+  expect(site.stadium.relation).toBe(17880215)
+  for (const [x,z,u,v] of site.stadium.sections) {
+    expect(Math.hypot(u!+419,v!-987)).toBeGreaterThan(Math.hypot(x!+419,z!-987))
+  }
+})

@@ -31,12 +31,42 @@ export async function loadAudio() {
 
 class ImpactAudio {
   private playing = new Set<AudioScheduledSourceNode>()
+  private loop?: { source: OscillatorNode; gain: GainNode }
   private noise?: AudioBuffer
   private bus?: GainNode
 
   constructor(private sounds: Timbres) {}
 
-  play(ctx: AudioContext | undefined, volume: number, hit: Impact | 'reset') {
+  sustain(ctx: AudioContext | undefined, volume: number, contact: Impact | undefined, held: number) {
+    if (!ctx || !volume || ctx.state !== 'running' || !contact) return this.endLoop()
+    const cutting = contact.weapon === 'cutter'
+    const now = ctx.currentTime
+    if (!this.loop) {
+      const source = ctx.createOscillator()
+      source.type = cutting ? 'triangle' : 'sine'
+      source.frequency.value = cutting ? 320 : 54
+      const gain = ctx.createGain()
+      gain.gain.value = 0
+      source.connect(gain).connect(ctx.destination)
+      source.start()
+      this.loop = {source,gain}
+    }
+    const {source,gain} = this.loop
+    const pitch = cutting ? (contact.part ? 715 : 320) : 69 + held*2.8
+    source.frequency.setTargetAtTime(pitch,now,cutting ? .025 : .34)
+    gain.gain.setTargetAtTime(volume * (cutting ? contact.part ? .085 : .018 : held ? .16 : 0),now,.018)
+  }
+
+  endLoop() {
+    if (!this.loop) return
+    const {source,gain} = this.loop
+    source.stop()
+    source.disconnect()
+    gain.disconnect()
+    this.loop = undefined
+  }
+
+  play(ctx: AudioContext | undefined, volume: number, hit: Impact | 'reset' | 'throw') {
     if (!ctx || !volume || ctx.state !== 'running') return
     if (!this.bus) {
       this.bus = ctx.createGain()
@@ -86,12 +116,18 @@ class ImpactAudio {
     }
 
     if (hit === 'reset') return burst(420,.24,0,.16,1170)
-    burst(174,.77,0,.29,35)
-    burst(1720,.21,0,.148,86)
-    burst(3500,.34,0,.105)
+    if (hit === 'throw') {
+      burst(176,.74,0,.39,33)
+      return burst(550,.38,0,.32)
+    }
+    if (hit.weapon === 'pulse') {
+      burst(174,.77,0,.29,35)
+      burst(1720,.21,0,.148,86)
+      burst(3500,.34,0,.105)
+    }
     if (!hit.part) return
     const spec = this.sounds[hit.part.material]
-    const gain = 1 / (1 + hit.distance*.018)
+    const gain = (hit.strength ?? 1) / (1 + hit.distance*.018)
     const delay = .018 + Math.min(.085,hit.distance*.0015)
     burst(spec.filter,gain,delay,spec.decay)
     burst(spec.pitch,.25*gain,delay,spec.decay,spec.pitch*.86)
@@ -102,6 +138,7 @@ class ImpactAudio {
   }
 
   stop() {
+    this.endLoop()
     for (const source of this.playing) source.stop()
     this.playing.clear()
   }

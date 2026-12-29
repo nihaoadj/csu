@@ -22,4 +22,11 @@
 - [建模脚本](campus/build_library.py) 生成 [Blender 源文件](campus/library.blend)、[运行模型](../public/assets/campus/xiaoxiang/library.glb) 和[部件清单](../public/assets/campus/xiaoxiang/campus.json)。从根目录使用装有 `bpy==5.3.1` 的 Python 执行 `python art/campus/build_library.py`。脚本会覆盖三份产物，直接修改源文件前请先保存自己的版本。
 - Blender 中的每个部件使用单位立方体网格和局部缩放，导出时保留 `partId` 和 `finish`。立面和广场材质由 [surfaces.ts](../src/world/surfaces.ts) 与 [plaza.ts](../src/world/plaza.ts) 生成。
 - 场地采用[转换脚本](campus/extract_site.py)和[地图数据](../src/world/site.json)。原版来自 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，派生数据集使用 ODbL 1.0。Python 安装 `shapely==2.1.2` 后，可执行 `python art/campus/extract_site.py 路径/区域.json`。省略参数会读取实时数据，版本可能改变，需复查道路接点与水岸。
-- 角色和脉冲炮由 [armor.ts](../src/player/armor.ts) 构造，冲击特效与[材质参数](../public/assets/audio/impacts.json)由 [feedback](../src/feedback) 在运行时生成。均为项目自制，未使用第三方角色、游戏资产或音乐。
+- 角色和三把武器由 [armor.ts](../src/player/armor.ts) 构造，冲击特效与[材质参数](../public/assets/audio/impacts.json)由 [feedback](../src/feedback) 在运行时生成。均为项目自制，未使用第三方角色、游戏资产或音乐。
+
+## 教学区和外围
+
+2026-12-29，项目组依据[参考镜头与地图记录](../docs/research/xiaoxiang-campus.md)编写参数模型，运行时生成几何与贴图。项目自制部分随项目发布，地图派生数据沿用上述来源和许可。无校方照片或在线底图随游戏分发。
+
+- [教学楼](../src/world/teaching.ts)使用 A1、BC1、D1、P1。部件前缀为 `A.`、`B.`、`C.`、`D.` 和 `BC.`。调整柱网、屋面和连廊时复查局部旋转、牌面和各站落点。
+- [外围建筑](../src/world/district.ts)按地图 way 编号分组。[体育场](../src/world/stadium.ts)按内外环生成独立看台，西看台已包含在内。立面、层高和座席采用简化参数。[植被与坡面](../src/world/landscape.ts)不代表实测清单。

@@ -12,7 +12,9 @@ import { Controls } from './player/input'
 import { armor } from './player/armor'
 import { sight } from './ui/reticle'
 import { status } from './ui/status'
-import { Pulse, type Impact } from './weapons/pulse'
+import { locationLabel } from './ui/map'
+import { Loadout } from './weapons/loadout'
+import { WeaponFX } from './feedback/weapon-fx'
 import { loadAudio } from './feedback/audio'
 import { ImpactFX } from './feedback/impact'
 import { Debris } from './destruction/debris'
@@ -29,18 +31,19 @@ async function createGame(session: Session) {
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(58, 1, 0.045, 450)
   scene.add(campus.group)
-  plaza(scene, physics)
+  const follow = plaza(scene, physics)
   const player = new Player(world)
   const rig = new CameraRig(camera)
   const suit = armor()
   scene.add(suit.root)
   const eye = new T.Vector3()
   const round = new Round(physics, campus.parts, campus.visible)
-  const pulse = new Pulse()
   const fx = new ImpactFX(scene)
+  const effects = new WeaponFX(scene)
   const debris = new Debris(scene,world)
+  const loadout = new Loadout(physics,round,debris)
+  const { pulse } = loadout
   const hud = status(campus.parts.length)
-  let impact: Impact | undefined
   world.step()
   await Promise.all([renderer.compileAsync(scene,camera), renderer.compileAsync(suit.first,suit.eyeCamera)])
   const controls = new Controls(session)
@@ -54,7 +57,7 @@ async function createGame(session: Session) {
     const hit = rig.update(world,eye,player.direction,dt)
     suit.root.visible = rig.showBody
     suit.pose(player.yaw, player.pitch, player.moving ? player.stride : 0, camera.aspect,
-      preferences.reduced ? 0 : pulse.kick)
+      preferences.reduced || loadout.weapon !== 'pulse' ? 0 : pulse.kick)
     return hit
   }
 
@@ -62,12 +65,17 @@ async function createGame(session: Session) {
     if (preferences.reduced) fx.reduceMotion()
     const hit = pose(alpha,cameraTime)
     cameraTime = 0
-    if (!preferences.reduced && pulse.kick > 0) {
+    if (loadout.contact) {
+      effects.show(suit.emissionPoint(camera),loadout.contact,loadout.gravity.focus,debris.heldCount,preferences.reduced)
+    }
+    if (!preferences.reduced && loadout.weapon === 'pulse' && pulse.kick > 0) {
       camera.rotateX(pulse.kick*.014)
       camera.rotateZ(pulse.kick*.006*Math.sin(110*pulse.elapsed))
       camera.updateMatrixWorld()
     }
     sight(camera,rig.third,hit)
+    follow(eye)
+    locationLabel(eye)
     renderer.render(scene,camera)
     if (!rig.showBody) {
       renderer.autoClear = false
@@ -80,6 +88,9 @@ async function createGame(session: Session) {
   function pause() {
     cameraTime = 0
     controls.clear()
+    loadout.cancel()
+    effects.stop()
+    hud.weapon(loadout.weapon,false,0)
     audio?.stop()
   }
 
@@ -87,9 +98,9 @@ async function createGame(session: Session) {
     const restored = round.reset()
     session.resetClock()
     pause()
-    impact = undefined
-    pulse.elapsed = 1
+    loadout.reset()
     fx.clear()
+    effects.clear()
     debris.clear()
     player.reset()
     rig.reset()
@@ -104,40 +115,76 @@ async function createGame(session: Session) {
     if (!session.playing) draw(1)
   }
 
-  function fire() {
-    if (pulse.ready < 1) return
-    const target = pose(1,0)
-    impact = pulse.fire(round,physics,target,rig.muzzle)
-    fx.emit(suit.emissionPoint(camera), impact, preferences.reduced)
-    audio?.play(session.audio, preferences.volume, impact)
-    if (impact.part) hud.flash(impact.part.material)
-    else hud.miss()
+  function sample() {
+    if (!loadout.active || loadout.ready < 1) return
+    const hits = loadout.sample(pose(1,0),rig.muzzle)
+    for (const hit of hits) {
+      if (hit.weapon === 'cutter') effects.mark(hit)
+      fx.emit(suit.emissionPoint(camera),hit,preferences.reduced)
+      audio?.play(session.audio,preferences.volume,hit)
+    }
+    const last = hits.at(-1)
+    if (last?.part) hud.flash(last.part.material)
+    else if (last) hud.miss()
   }
 
   function tick(dt: number) {
     const input = controls.drain()
     if (input.includes('reset')) return restore()
     cameraTime += dt
-    pulse.elapsed += dt
+    loadout.advance(dt)
     fx.update(dt)
+    effects.update(dt)
+    let sampled = false
     for (const command of input) {
-      if (typeof command === 'object') player.look(command.x,command.y)
-      else if (command === 'view') rig.toggle()
-      else if (command === 'fire') fire()
+      if (typeof command === 'object') {
+        player.look(command.x,command.y)
+        if (loadout.weapon === 'pulse') continue
+      } else if (command === 'view') {
+        rig.toggle()
+      } else if (command === 'fire') {
+        loadout.press()
+        if (loadout.weapon !== 'pulse') hud.miss()
+      } else {
+        if (command === 'release') loadout.release()
+        else if (command === 'cancel') loadout.cancel()
+        else if (command !== 'reset' && command !== loadout.weapon) {
+          loadout.select(command)
+          suit.select(command)
+          hud.miss()
+        } else continue
+        audio?.endLoop()
+        effects.stop()
+        continue
+      }
+      sample()
+      sampled = true
     }
-    if (controls.held) fire()
+    if (!sampled) sample()
     player.step(dt,controls.right,controls.forward)
     world.timestep = dt
     world.step()
-    for (const part of round.advance(dt)) {
-      if (impact?.round === round.serial) debris.launch(part,impact)
-    }
+    const thrown = loadout.settle(round.advance(dt))
+    if (thrown) audio?.play(session.audio,preferences.volume,'throw')
+    audio?.sustain(session.audio,preferences.volume,loadout.contact,debris.heldCount)
     debris.step(dt)
-    hud.update(dt,round.parts.count,pulse.ready)
+    hud.weapon(loadout.weapon,loadout.active,debris.heldCount)
+    hud.update(dt,round.parts.count,loadout.ready)
   }
 
   const game: Game = {
     tick, pause, restore, draw,
+    position:player.position,
+    travel({x,z,tx,ty,tz}) {
+      pause()
+      player.place(new T.Vector3(x,.91,z), Math.atan2(x-tx,z-tz),
+        Math.atan2(ty-1.63,Math.hypot(tx-x,tz-z)))
+      fx.clear()
+      effects.clear()
+      hud.miss()
+      world.step()
+      draw(1)
+    },
     resize() {
       renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))
       renderer.setSize(innerWidth, innerHeight, false)

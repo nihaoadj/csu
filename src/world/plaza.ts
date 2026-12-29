@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { grounds, bicycles } from './grounds'
+import { landscape } from './landscape'
 import type { Physics } from '../physics/world'
 import type { Vec3 as Point } from './campus'
 import { randomSequence, texture } from './surfaces'
@@ -9,7 +10,7 @@ function daylight(scene: T.Scene) {
     side: T.BackSide, depthWrite: false,
     vertexShader: `varying vec3 pos;
       void main(){
-        pos = position - cameraPosition;
+        pos = position;
         gl_Position = (projectionMatrix * modelViewMatrix * vec4(position,1.)).xyww;
       }`,
     fragmentShader: `varying vec3 pos;
@@ -34,6 +35,7 @@ function daylight(scene: T.Scene) {
       }`,
   }))
   sky.renderOrder = -20
+  sky.frustumCulled = false
   scene.fog = new T.FogExp2(0xc8e8ff, .0042)
   const sun = new T.DirectionalLight(0xffebcc, 2.6)
   sun.position.set(-75, 98, 83)
@@ -42,7 +44,14 @@ function daylight(scene: T.Scene) {
   Object.assign(sun.shadow.camera, { left: -106, right: 106, top: 88, bottom: -88, near: .5, far: 295 })
   sun.shadow.normalBias = .035
   sun.shadow.bias = -.0002
-  scene.add(sky, sun, new T.HemisphereLight(0xd3e6ff, 0xffe1c4, 1.74))
+  scene.add(sky, sun, sun.target, new T.HemisphereLight(0xd3e6ff, 0xffe1c4, 1.74))
+  return (position:T.Vector3) => {
+    sky.position.copy(position)
+    const x = Math.round(position.x/24)*24
+    const z = Math.round(position.z/24)*24
+    sun.target.position.set(x,0,z)
+    sun.position.set(x-75,98,z+83)
+  }
 }
 
 function paving() {
@@ -67,21 +76,23 @@ function paving() {
     c.putImageData(pixels, 0, 0)
   })
   map.wrapS = map.wrapT = T.RepeatWrapping
-  map.repeat.set(28, 25)
+  map.repeat.set(200, 200)
   return map
 }
 
 export function plaza(scene: T.Scene, physics: Physics) {
-  daylight(scene)
-  const ground = new T.Mesh(new T.PlaneGeometry(356,320),
+  const follow = daylight(scene)
+  const ground = new T.Mesh(new T.PlaneGeometry(2560,2560),
     new T.MeshStandardMaterial({ map: paving() }))
   ground.rotation.x = -Math.PI / 2
-  ground.position.z = 10
+  ground.position.set(-520,0,310)
   ground.receiveShadow = true
   scene.add(ground)
   grounds(scene,physics)
   bicycles(scene)
   furnishPlaza(scene,physics)
+  landscape(scene,physics)
+  return follow
 }
 
 export function furnishPlaza(scene: T.Scene, physics: Physics) {
@@ -185,7 +196,7 @@ export function furnishPlaza(scene: T.Scene, physics: Physics) {
   for (const z of [10,24,35]) putBox([-13,.002,z],[59,.002,.29],0x878684)
   for(let i=0;i<52;i++) {
     const a=i*2.4, h=12+random()*23
-    place(hill,[Math.sin(a)*229,-4,Math.cos(a)*229],[36,h,32],0x4e8791)
+    place(hill,[-520+Math.sin(a)*1320,-4,310+Math.cos(a)*1390],[168,h*4,144],0x4e8791)
   }
   const tint = new T.Color()
   for (const [geo, instances] of batches) {

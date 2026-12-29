@@ -1,5 +1,5 @@
 import RAPIER from '@dimforge/rapier3d-compat'
-import type { Part, Vec3 } from '../world/campus'
+import { orientation, type Part, type Vec3 } from '../world/campus'
 
 // The upper 16 bits select membership, the lower 16 the permitted contacts.
 export const SOLID = 0x0001_ffff
@@ -19,6 +19,7 @@ export function buildWorld(parts: Part[]) {
   world.createCollider(new RAPIER.ColliderDesc(ground).setCollisionGroups(SOLID))
   for (const part of parts) {
     const collider = box(part.center, part.size)
+    if (part.yaw || part.roll) collider.setRotation(orientation(part))
     byId.set(part.id, collider)
     byHandle.set(collider.handle, part)
   }

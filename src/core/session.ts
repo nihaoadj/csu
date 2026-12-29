@@ -1,7 +1,11 @@
 import { FixedClock } from './loop'
+import { campusMap } from '../ui/map'
+import type { Stop } from '../world/stops'
 import { canvas, dragHint, enter, pauseButton, preferences, reset, setVolume, settings, show, type Phase } from '../ui/menu'
 
 export interface Game {
+  position: {x:number,z:number}
+  travel(stop:Stop): void
   tick(dt: number): void
   draw(alpha: number): void
   pause(): void
@@ -61,6 +65,10 @@ export class Session {
         dragHint.hidden = !this.dragAim
       }
     }
+    const atlas = campusMap(game.position, pause, stop => {
+      game.travel(stop)
+      void begin()
+    })
     canvas.onclick = () => { if (this.phase === 'ready') void begin() }
     enter.onclick = begin
     pauseButton.onclick = pause
@@ -77,6 +85,8 @@ export class Session {
     window.addEventListener('blur', pause, { signal })
     document.addEventListener('visibilitychange', () => { if (document.hidden) pause() }, { signal })
     window.addEventListener('keydown', event => {
+      if (event.code === 'KeyM' && !event.repeat && this.phase !== 'settings') return atlas.toggle()
+      if (atlas.open) return
       if (this.phase === 'paused' && event.code === 'KeyR' && !event.repeat) game.restore()
       if (event.code === 'Escape') {
         if (this.phase === 'settings') change('ready')

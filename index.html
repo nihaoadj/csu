@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>裂境 · 潇湘校区图书馆</title>
+  <title>裂境 · 潇湘校区</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./src/ui/game.css">
+  <link rel="stylesheet" href="./src/ui/map.css">
 </head>
 <body data-phase="loading">
   <canvas id="world" aria-label="中南大学潇湘校区三维场景"></canvas>
@@ -14,9 +15,10 @@
   <header>
     <div class="badge">
       <svg viewBox="0 0 48 46" aria-hidden="true"><path d="m3 11 21-10 20 10-15 7-6-6-6 6zM2 14l13 7 3 5 4 18L2 33zm44 0L26 24l6 3-6 17 20-11z" fill="currentColor"/></svg>
-      <div><strong>潇湘校区</strong><small>中南大学 <i></i> 图书馆</small></div>
+      <div><strong>潇湘校区</strong><small>中南大学 <i></i> <span id="location">图书馆</span></small></div>
     </div>
     <div class="tools">
+      <button id="map" aria-label="校园地图"><kbd>M</kbd> 地图</button>
       <button id="sound" class="icon" title="静音" aria-label="静音">
         <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="wave" d="M15 9q3 3 0 6m3-9q6 6 0 12"/><path class="mute" d="m16 10 5 5m0-5-5 5"/></svg>
       </button>
@@ -37,20 +39,32 @@
       <svg viewBox="0 0 36 36" aria-hidden="true"><path d="m4 12 13-7 6 3-4 6 7-1-8 5zm0 3 12 6v12L4 26zm15 6 5-3-1 5 7-7v10l-11 7zM26 3l-3 8 7-4 1-6zm3 9 5-4 1 4-5 2z"/></svg>
       <div>已破坏<strong id="count">0</strong><small id="total"></small></div>
     </div>
-    <div id="weapon">
+    <div id="weapon" data-tool="pulse">
+      <div id="action" hidden></div>
       <div class="gun">
-        <svg viewBox="0 0 130 50" aria-hidden="true">
+        <svg class="pulse" viewBox="0 0 130 50" aria-hidden="true">
           <path fill="#afbdcb" d="M5 13h41v13H5zm91 1h27v13L108 31H93z"/>
           <path fill="#5ae4ff" d="M11 12h4v16h-4zm8 0h4v16h-4zm8 0h4v16h-4zm15 4h27v8H42z"/>
           <path fill="#f6f9fc" fill-rule="evenodd" d="M34 8h47l5 5h18v18H87l6 13H79L68 31H41l-7-7zm9 7v9h26v-9zM2 11h6v17H2zM70 3h17v5H70zm38 10h16l4 4v10l-20 5z"/>
           <path fill="#ff992d" d="M73 11h6v16h-6zm36 6h15v4h-15zM35 30h19l-4 6H39z"/>
         </svg>
-        <b>脉冲炮</b><strong>∞</strong>
+        <svg class="cutter" viewBox="0 0 130 50" aria-hidden="true">
+          <path fill="#b1c5d6" d="M13 7h61v21H13l10-10zM91 12h30v14H91z"/>
+          <path fill="#fff" d="M8 4h48v8H3zm-5 20h53v8H9zm44-8 12-11h35l12 12-10 13H83l7 14H77L64 30H47z"/>
+          <path fill="currentColor" d="M2 16h39v4H2zm53 1 9-8h19l-9 8zm4 9 5-5h30l-5 5zm45-12h22v10h-22z"/>
+        </svg>
+        <svg class="gravity" viewBox="0 0 130 50" aria-hidden="true">
+          <path fill="#afbdcb" d="M26 14h97v13H26z"/>
+          <path fill="#fff" d="M6 6h28l7 8v12l-8 8H6l8-7h13l4-4v-6l-4-4H14zm43-3h29l14 8h14v17H82l7 16H75l-8-10H49z"/>
+          <circle fill="currentColor" cx="17" cy="20" r="6"/>
+          <path stroke="currentColor" stroke-width="5" d="M42 1v35M51 7v21m12-10h22m27-5v15"/>
+        </svg>
+        <b id="weapon-name">脉冲炮</b><strong>∞</strong>
       </div>
       <div class="charge"><i id="ready"></i></div>
     </div>
   </div>
-  <div id="loading"><b></b> 正在载入图书馆</div>
+  <div id="loading"><b></b> 正在载入潇湘校区</div>
   <div id="panel">
     <section class="options" aria-label="设置">
       <h1 id="title">已暂停</h1>
@@ -68,10 +82,22 @@
   <footer>
     <span><kbd>W A S D</kbd>移动</span>
     <span><kbd>左键</kbd>发射</span>
+    <span><kbd>1 2 3</kbd>切换武器</span>
     <span><kbd>V</kbd>切换视角</span>
     <span><kbd>R</kbd>复原</span>
     <span class="mobile">请用电脑键鼠体验</span>
   </footer>
+  <dialog id="atlas" aria-label="校园地图">
+    <div class="map-title"><strong>潇湘校区 · 校园地图</strong><button aria-label="关闭地图" autofocus>×</button></div>
+    <div class="map-body">
+      <div class="chart">
+        <svg aria-hidden="true" viewBox="-1370 -1500 2140 1980"></svg>
+        <small>© OpenStreetMap contributors</small>
+      </div>
+      <div class="stops"></div>
+    </div>
+    <div class="map-tip">橙色圆点为当前位置　·　选择地点前往，保留破坏进度</div>
+  </dialog>
   <script type="module" src="./src/main.ts"></script>
 </body>
 </html>

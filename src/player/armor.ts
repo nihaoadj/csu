@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { Vec3 } from '../world/campus'
+import type { Weapon } from '../weapons/pulse'
 
 const enamel = (color: number, metalness = .19) => new T.MeshStandardMaterial({ color, metalness, roughness: .46 })
 const shell = enamel(0xf1f1e9)
@@ -59,6 +60,55 @@ function cannon() {
   drum(gun,dark,[0,.016,-.058],.041,.01)
   drum(gun,hot,[0,.016,-.051],.019,.01)
   plate(gun,seal,[0,-.133,-.104],[.1,.19,.116],.03).rotation.x = -.35
+  return gun
+}
+
+function cutter() {
+  const gun = new T.Group()
+  const plasma = new T.MeshBasicMaterial({ color:0xff9a35 })
+  plate(gun,seal,[0,-.12,-.12],[.1,.19,.12],.025).rotation.x = -.35
+  plate(gun,slate,[0,0,-.32],[.19,.19,.5],.034)
+  plate(gun,orange,[0,.065,-.3],[.205,.1,.39],.03)
+  plate(gun,seal,[0,.12,-.32],[.125,.052,.31])
+  plate(gun,plasma,[0,.149,-.32],[.027,.009,.273])
+  for (const side of [-1,1]) {
+    plate(gun,shell,[side*.093,.012,-.36],[.061,.15,.382],.023)
+    plate(gun,slate,[side*.127,.017,-.35],[.015,.095,.238])
+    for (let i=0;i<4;i++) {
+      plate(gun,plasma,[side*.137,.017,-.26-i*.055],[.009,.068,.018]).rotation.x = -.38
+    }
+    plate(gun,seal,[0,side*.083,-.64],[.13,.083,.342])
+    plate(gun,shell,[0,side*.107,-.646],[.149,.067,.365])
+    plate(gun,plasma,[0,side*.042,-.692],[.135,.014,.26])
+    plate(gun,orange,[0,side*.11,-.747],[.15,.074,.046])
+  }
+  for (let i=0;i<3;i++) plate(gun,plasma,[0,.05-i*.04,-.065],[.11-i*.022,.016,.015])
+  return gun
+}
+
+function gravityEmitter() {
+  const gun = new T.Group()
+  const field = new T.MeshBasicMaterial({ color:0xc984ff })
+  plate(gun,seal,[0,-.133,-.107],[.11,.19,.12],.03).rotation.x = -.35
+  drum(gun,slate,[0,0,-.34],.121,.46)
+  drum(gun,shell,[0,0,-.302],.148,.26)
+  for (const z of [-.165,-.44,-.55]) drum(gun,seal,[0,0,z],.16,.028)
+  for (const z of [-.143,-.486,-.514]) drum(gun,field,[0,0,z],.145,.016)
+  drum(gun,dark,[0,0,-.1],.093,.037)
+  attach(gun,new T.TorusGeometry(.063,.009,8,32),field,[0,0,-.077])
+  drum(gun,field,[0,0,-.072],.026,.013)
+  attach(gun,new T.IcosahedronGeometry(.092,1),field,[0,0,-.707])
+  for (let i=0;i<3;i++) {
+    const claw = new T.Group()
+    claw.rotation.z = i*Math.PI*2/3
+    gun.add(claw)
+    plate(claw,slate,[0,.147,-.29],[.085,.047,.19])
+    plate(claw,field,[0,.172,-.29],[.043,.008,.14])
+    plate(claw,seal,[0,.163,-.626],[.081,.073,.245]).rotation.x = .23
+    plate(claw,shell,[0,.18,-.677],[.101,.07,.212])
+    plate(claw,slate,[0,.157,-.798],[.085,.063,.096]).rotation.x = -.63
+    plate(claw,field,[0,.142,-.69],[.074,.014,.147])
+  }
   return gun
 }
 
@@ -124,7 +174,10 @@ export function armor() {
   const arms = new T.Group()
   arms.position.set(.275,1.34,-.1)
   torso.add(arms)
-  const gun = cannon()
+  const gun = new T.Group()
+  const tools = {pulse:cannon(),cutter:cutter(),gravity:gravityEmitter()}
+  gun.add(...Object.values(tools))
+  tools.gravity.visible = tools.cutter.visible = false
   arms.add(gun)
   plate(arms,shell,[.08,-.17,-.053],[.17,.16,.376],.042).rotation.x = -.18
   plate(arms,slate,[-.29,-.178,-.293],[.188,.18,.61],.069).rotation.y = -.84
@@ -143,6 +196,11 @@ export function armor() {
   held.scale.setScalar(.87)
   return {
     root, first, eyeCamera,
+    select(weapon: Weapon) {
+      for (const [i,model] of gun.children.entries()) {
+        held.children[i]!.visible = model.visible = model === tools[weapon]
+      }
+    },
     emissionPoint(camera: T.PerspectiveCamera) {
       const tip = new T.Vector3(0,.01,-.835)
       return root.visible ? gun.localToWorld(tip) : camera.localToWorld(held.localToWorld(tip))

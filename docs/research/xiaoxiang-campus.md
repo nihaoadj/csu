@@ -13,11 +13,22 @@
 | 建筑外框 | [施工组织设计公开转载](https://max.book118.com/html/2021/1009/6011200033004022.shtm)列出南北 144.6 m、东西 72 m，主馆 7 层、北翼 4 层、南翼 3 层。[同一文档的另一份预览](https://www.studocu.com/row/document/qinghai-university/cas-28578-16-7-ethyl-glycidate-pmk-oil/中南大学新校区图书馆施工组织设计1-中南大学新校区图书馆施工组织设计1/99680774)记载总高 33.6 m | 属于同一历史设计的两个转载。模型用上述三向总尺寸约束外框。楼内分层、塔片突出量、檐高、窗宽和入口进深仍按照片估算 |
 | 平面冲突 | [OSM 图书馆轮廓](https://www.openstreetmap.org/way/272333087)投影后南北约 159 m、东西约 75 m，地图高度标签 21 m | 可能存在测绘、取点和附属体量差异。采用文档的建筑尺度，地图用于朝向、退界和临水关系。外框测试只验证模型满足选定数值 |
 | 道路与广场 | 提取[天鹅路](https://www.openstreetmap.org/way/382804977)、[致远路](https://www.openstreetmap.org/way/382809343)、[笃行桥](https://www.openstreetmap.org/way/382807524)、[前坪绿地](https://www.openstreetmap.org/way/382796824)及[停车区](https://www.openstreetmap.org/way/601858255) | 保留各自折线、边界和双向道路接点。路面宽度、标线、人行横道、桥面高度、路灯、树池和车辆排布为游戏估计 |
-| 水岸与景观 | [水岸一](https://www.openstreetmap.org/way/382863603)、[水岸二](https://www.openstreetmap.org/way/382863560)，结合 P1、L2 对照 | 平面取自地图。岸高、花坛、铺装、树种、远景群山和内部衬墙为简化场景。教学楼群及完整校区未进入当前模型 |
+| 水岸与景观 | [水岸一](https://www.openstreetmap.org/way/382863603)、[水岸二](https://www.openstreetmap.org/way/382863560)，结合 P1、L2 对照 | 平面取自地图。岸高、花坛、铺装、树种、远景群山和内部衬墙为简化场景。教学区和西侧体育区的校准见下节 |
 
-[运行数据 site.json](../../src/world/site.json) 由 2026-12-29 的 [OpenStreetMap 区域数据](https://api.openstreetmap.org/api/0.6/map.json?bbox=112.9352,28.1505,112.9414,28.1551) 投影、裁剪并按厘米取整。原点为 28.152985° N、112.938710° E，X 向南、Y 向上、Z 向西，单位米。坐标的取整精度与地物的定位误差需分开理解。数据含来源、对象编号和版本，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，该派生数据集按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。发布时保留署名和数据获取途径。
+[运行数据 site.json](../../src/world/site.json) 由 2026-12-29 的 [OpenStreetMap 区域数据](https://api.openstreetmap.org/api/0.6/map.json?bbox=112.9251,28.149,112.946,28.1665) 投影、裁剪并按厘米取整。原点为 28.152985° N、112.938710° E，X 向南、Y 向上、Z 向西，单位米。坐标的取整精度与地物的定位误差需分开理解。数据含来源、对象编号和版本，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，该派生数据集按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。发布时保留署名和数据获取途径。
 
-下图展示规划范围，当前试玩场地见[模型截图与偏差表](../../tests/manual/campus.md)。
+## 扩展到校界
+
+按[校界 966198402](https://www.openstreetmap.org/way/966198402)投影得到约 1.161 km²。此数值描述导入范围，不能替代校方用地统计。校内线段按交点分段，当前保留 61 段道路、46 段服务道路、13 段步道、14 段桥面、6 片水面和 57 块绿地。段数不等于道路或桥梁座数。行走范围使用更大的矩形，边界外配景简化。
+
+| 位置 | 校准依据 | 模型选择与未知项 |
+| --- | --- | --- |
+| 教学区 | [A](https://www.openstreetmap.org/way/382786880)、[B](https://www.openstreetmap.org/way/382796822)、[C](https://www.openstreetmap.org/way/382796818)、[D](https://www.openstreetmap.org/way/381902395) 对照下方 A1、BC1、D1 | 根据折点调整楼翼、凹口和楼间距。暂取层高 4.2 m，A 四层、B/C 六层、D 三至四层。窗格、牌面、层数与内部开间待复测 |
+| B/C 与 D 座 | [东廊](https://www.openstreetmap.org/way/1253896188)、[西廊](https://www.openstreetmap.org/way/1253896187)、[情人坡](https://www.openstreetmap.org/way/1026539906) | 根据两个独立轮廓布置廊桥。斜撑节距、桥层、坡高 4.8 m、两段扇形半径 80 m 和 54 m 均为拟合值 |
+| 中轴与西侧体育区 | [校方走访记录](https://csup.csu.edu.cn/info/1027/1063.htm)、[体育教研部场地记录](https://sports.csu.edu.cn/info/2710/8134.htm)、[新校体育场内外环](https://www.openstreetmap.org/relation/17880215)、[北侧跑道](https://www.openstreetmap.org/way/1184141286) | 中轴部分路段表现为红色，具体起止点待核。以带内外环的体育场作主场，北侧田径场作副场。按 96 个方向采样轮廓，屋盖高差、座椅、通道和球门均简化 |
+| 外围体块 | [综合实验楼](https://www.openstreetmap.org/way/381902397)、[外语网络楼](https://www.openstreetmap.org/way/382786879)、[建筑与艺术学院](https://www.openstreetmap.org/way/382863583)、[体育馆](https://www.openstreetmap.org/way/983556518)等 | 44 条普通建筑轮廓含重叠附属体、平台和体育场西看台。西看台并入体育场。其余按各自周界生成墙窗与屋顶，优先采用地图层数、高度标签，缺失时估算。未逐栋复原入口和内装 |
+
+下图为早期规划示意。游戏地图直接绘制上述投影，当前试玩场地见[模型截图与偏差表](../../tests/manual/campus.md)。
 
 ![教学区、图书馆和滨水空间的相对关系示意](./xiaoxiang-layout.svg)
 

@@ -13,11 +13,16 @@ export function grounds(scene: T.Scene, physics: Physics) {
   const grass = tile(0x8fba49)
   const water = tile(0x43949c)
   const asphalt = tile(0x575b60)
+  const cycleway = tile(0xab5042)
   const walk = tile(0xd5bb94)
   const stripe = tile(0xfff7da)
   const curb = tile(0xaba798)
   const ivory = tile(0xe6e3d3)
   const parking = tile(0xb0aaa2)
+  const track = tile(0xb25340)
+  const turf = tile(0x3a975e)
+  const court = tile(0x427f9a)
+  const plaza = tile(0xe4d8bf)
   const random = randomSequence(31)
   const grain = texture(256,256,c => {
     c.fillStyle = '#ffffff'
@@ -41,10 +46,15 @@ export function grounds(scene: T.Scene, physics: Physics) {
       outgoingLight += .28*haze*vec3(.6,.9,1.)+vec3(.1,.15,.15)*smoothstep(.9,1.6,w);
       #include <opaque_fragment>`)
   }
-  const batches = new Map<T.Material,T.BufferGeometry[]>()
+  const batches = new Map<T.Material,Map<number,T.BufferGeometry[]>>()
   const add = (mat: T.Material,g: T.BufferGeometry) => {
-    if (!batches.has(mat)) batches.set(mat,[])
-    batches.get(mat)!.push(g.index ? g.toNonIndexed() : g)
+    if (!batches.has(mat)) batches.set(mat,new Map())
+    g.computeBoundingSphere()
+    const {x,z} = g.boundingSphere!.center
+    const k = Math.floor(x/300)*100+Math.floor(z/300)
+    const sectors = batches.get(mat)!
+    if (!sectors.has(k)) sectors.set(k,[])
+    sectors.get(k)!.push(g.index ? g.toNonIndexed() : g)
   }
   function strip(mat:T.Material, start:T.Vector2, end:T.Vector2, width:number, y:number, depth:number, solid=false) {
     const delta=end.clone().sub(start)
@@ -64,40 +74,68 @@ export function grounds(scene: T.Scene, physics: Physics) {
   }
   for (const feature of site.features) {
     const { points,kind,way } = feature
-    if(kind==='library') continue
+    if(['library','boundary','teaching','building','stadium-inner','stadium-outer'].includes(kind)) continue
     if(kind==='park') { polygon(points,grass,.009); continue }
-    if(kind==='bicycles') { polygon(points,parking,.013); continue }
-    const lake = kind==='water'
+    if(kind==='plaza') { polygon(points,plaza,.016); continue }
+    if(kind==='bicycles' || kind==='parking') { polygon(points,parking,.013); continue }
+    if(kind==='water') { polygon(points,water,.025); continue }
     const bridge = kind==='bridge'
-    if (lake) polygon(points,water,.025)
     const path=points.map(p=>new T.Vector2(p[0],p[1]))
+    if (['soccer','tennis','basketball','badminton','running'].includes(kind)) {
+      polygon(points,kind==='running' ? track : kind==='soccer' ? turf : court,kind==='running' ? .035 : .045)
+      for (let i=1;i<path.length;i++) strip(stripe,path[i-1]!,path[i]!,.13,.057,.01)
+      if (kind==='soccer' || kind==='tennis') {
+        const center = new T.Box2().setFromPoints(path).getCenter(new T.Vector2())
+        const axis = new T.Vector2(1,way===1184141287 ? -.383 : 0).normalize()
+        const side = new T.Vector2(-axis.y,axis.x)
+        const half = kind==='soccer' ? 32 : 5.4
+        const point = (x:number,z:number) => center.clone().addScaledVector(axis,x).addScaledVector(side,z)
+        strip(stripe,point(0,-half),point(0,half),.14,.058,.01)
+        if (kind==='soccer') {
+          add(stripe,new T.RingGeometry(9,9.2,60).rotateX(-Math.PI/2).translate(center.x,.065,center.y))
+          for(const s of [-1,1]) {
+            const end = s*51
+            strip(stripe,point(end,-20),point(end,20),.14,.063,.01)
+            strip(stripe,point(end-s*16,-20),point(end-s*16,20),.14,.063,.01)
+            for(const h of [-1,1]) {
+              strip(stripe,point(end,h*20),point(end-s*16,h*20),.14,.063,.01)
+              const post = point(end,h*3.66)
+              add(ivory,new T.BoxGeometry(.15,2.44,.15).translate(post.x,1.24,post.y))
+            }
+            strip(ivory,point(end,-3.66),point(end,3.66),.15,2.45,.15)
+          }
+        } else strip(ivory,point(0,-half),point(0,half),.08,.94,.12)
+      }
+      continue
+    }
     for(let i=1; i<path.length; i++) {
       const a=path[i-1]!, b=path[i]!
-      if(lake) {
-        const m=a.clone().lerp(b,.5)
-        if (m.x>85 && Math.abs(m.y+4.1+.74*(m.x-91))<9) continue
+      if(kind==='bank') {
         strip(curb,a,b,.33,.17,.32,true)
         continue
       }
-      if (kind==='walk') { strip(walk,a,b,1.62,.01,.022); continue }
+      if (kind==='walk') { strip(walk,a,b,1.62,.018,.031); continue }
       if (kind==='service') { strip(asphalt,a,b,4.8,.012,.024); continue }
       const d=b.clone().sub(a).normalize()
       const n=new T.Vector2(-d.y,d.x)
       const shift = (v:T.Vector2, k:number) => v.clone().addScaledVector(n,k)
-      const divided = [382804977,1026958181,382807524,1026958182].includes(way)
+      const divided = [382804977,1026958181,382807524,1026958182,382809373,1025796095,
+        382813619,1025796099,1025796091,1025796093].includes(way)
       const width = divided ? 4.65 : 5.3
       const y = bridge ? .085 : .032
       const from=a.clone().addScaledVector(d,-.55)
       const to=b.clone().addScaledVector(d,.55)
-      strip(asphalt,from,to,width,y/2,y)
+      const axial = [835206202,835206203,835206204,835206205,602115891,602115894].includes(way)
+      strip(axial ? cycleway : asphalt,from,to,width,y/2,y)
       for (const k of (divided ? [1] : [-1,1])) {
         const edge = k * (width/2-.23)
         strip(stripe,shift(a,edge),shift(b,edge),.102,y+.004,.007)
         if (!bridge) continue
-        const u=shift(a,edge+.22), v=shift(b,edge+.22)
+        const u=shift(a,edge+k*.22), v=shift(b,edge+k*.22)
         for (const h of [.21,.68,1.05]) strip(ivory,u,v,.16,h,.115,h===.68)
-        for(let j=0; j<=56; j++) {
-          const post = u.clone().lerp(v,j/56)
+        const posts = Math.ceil(u.distanceTo(v)/1.7)
+        for(let j=0; j<=posts; j++) {
+          const post = u.clone().lerp(v,j/posts)
           add(ivory,new T.BoxGeometry(.15,1.12,.15).translate(post.x,.56,post.y))
         }
       }
@@ -114,7 +152,7 @@ export function grounds(scene: T.Scene, physics: Physics) {
     const z=38.3+j*.68
     strip(stripe,new T.Vector2(-20,z),new T.Vector2(-16.2,z),.34,.047,.01)
   }
-  for (const [mat,geos] of batches) {
+  for (const [mat,sectors] of batches) for (const geos of sectors.values()) {
     const mesh = new T.Mesh(mergeGeometries(geos),mat)
     mesh.receiveShadow = true
     mesh.castShadow = mat===ivory

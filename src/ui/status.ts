@@ -1,4 +1,5 @@
 import type { Substance } from '../world/campus'
+import type { Weapon } from '../weapons/pulse'
 import { preferences } from './menu'
 
 const hud = document.querySelector<HTMLElement>('#hud')!
@@ -8,6 +9,10 @@ const bar = document.querySelector<HTMLElement>('#ready')!
 const notice = document.querySelector<HTMLElement>('#notice')!
 const note = document.querySelector<HTMLElement>('#impact-note')!
 const chain = document.querySelector<HTMLElement>('#chain')!
+const card = document.querySelector<HTMLElement>('#weapon')!
+const label = document.querySelector<HTMLElement>('#weapon-name')!
+const action = document.querySelector<HTMLElement>('#action')!
+const names = { pulse:'脉冲炮', cutter:'等离子切割器', gravity:'引力场发射器' }
 const material = {
   glass: ['玻璃碎裂','#72f6ff'],
   stone: ['墙板崩落','#ffe09d'],
@@ -21,8 +26,21 @@ export function status(total: number) {
   let displayed = 0
   let beforeShot = 0
   return {
+    weapon(tool: Weapon, active: boolean, held: number) {
+      if (tool !== card.dataset.tool) {
+        card.dataset.tool = tool
+        label.textContent = names[tool]
+        action.hidden = tool === 'pulse'
+      }
+      const hint = tool === 'cutter' ? '按住左键扫过立面'
+        : tool === 'pulse' ? ''
+        : !active ? '按住左键聚拢 · 松开抛散'
+        : held ? '已聚拢 ' + held + ' 块 · 松开抛散' : '范围内无可吸附物'
+      if (hint !== action.textContent) action.textContent = hint
+    },
     miss() {
       time = 0
+      reticle.classList.remove('hit')
       notice.textContent = ''
       chain.textContent = ''
     },

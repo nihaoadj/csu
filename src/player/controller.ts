@@ -45,8 +45,8 @@ export class Player {
     motion.copy(controller.computedMovement())
     if (controller.computedGrounded()) this.falling = 0
     position.add(motion)
-    position.x = MathUtils.clamp(position.x, -132, 137)
-    position.z = MathUtils.clamp(position.z, -83, 123)
+    position.x = MathUtils.clamp(position.x, -1442, 401)
+    position.z = MathUtils.clamp(position.z, -683, 1301)
     this.body.setNextKinematicTranslation(position)
     const distance = Math.hypot(motion.x, motion.z)
     this.stride += distance * 2.25
@@ -54,12 +54,16 @@ export class Player {
   }
 
   reset() {
-    this.previous.copy(spawn)
-    this.position.copy(spawn)
-    this.body.setTranslation(spawn, true)
-    this.body.setNextKinematicTranslation(spawn)
-    this.yaw = yaw
-    this.pitch = pitch
+    this.place(spawn,yaw,pitch)
+  }
+
+  place(point:Vector3, heading:number, elevation:number) {
+    this.previous.copy(point)
+    this.position.copy(point)
+    this.body.setTranslation(point, true)
+    this.body.setNextKinematicTranslation(point)
+    this.yaw = heading
+    this.pitch = elevation
     this.look(0, 0)
     this.falling = this.stride = 0
     this.moving = false

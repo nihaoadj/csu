@@ -18,7 +18,7 @@ export function randomSequence(seed: number) {
   }
 }
 
-function sign() {
+function sign(block?: string) {
   const map = texture(2048, 208, c => {
     c.fillStyle = '#203342'
     c.fillRect(0, 0, 2048, 208)
@@ -31,24 +31,30 @@ function sign() {
     c.shadowOffsetY = 5
     c.font = 'bold 126px "Microsoft YaHei",sans-serif'
     c.fillStyle = '#ffe3a1'
-    c.fillText('中 南 大 学 图 书 馆', 1024, 132)
+    c.fillText(block ? `中 南 大 学  ·  教 学 楼  ${block} 座` : '中 南 大 学 图 书 馆', 1024, 132)
     c.font = 'bold 30px Arial'
-    c.fillText('C E N T R A L   S O U T H   U N I V E R S I T Y     L I B R A R Y', 1024, 183)
+    c.fillText(block ? `C E N T R A L   S O U T H   U N I V E R S I T Y      /      ${block}` :
+      'C E N T R A L   S O U T H   U N I V E R S I T Y     L I B R A R Y', 1024, 183)
   })
   return new T.MeshBasicMaterial({ map })
 }
 
 // Facade coordinates remain continuous across separately destructible panels.
-function finish(color: number, glass = false) {
+function finish(color: number, glass = false, framed = false) {
   const mat = new T.MeshStandardMaterial({ color, roughness: glass ? 0.19 : 0.8 })
-  mat.customProgramCacheKey = () => glass ? 'glass' : 'ashlar'
+  mat.customProgramCacheKey = () => framed ? 'framed' : glass ? 'glass' : 'ashlar'
   mat.onBeforeCompile = s => {
-    // The exported boxes are axis aligned. Use both in-plane axes even on roofs and returns.
-    const coordinates = 'varying vec3 facade; varying vec2 panelUv;\n'
+    // Project on each panel's own axes, including curved façades and roof returns.
+    const coordinates = 'varying vec3 facade; varying vec2 panelUv; varying vec2 pane;\n'
     s.vertexShader = coordinates + s.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
       facade = (instanceMatrix * vec4(position,1.)).xyz;
-      panelUv = abs(normal.y) > .5 ? facade.xz : (abs(normal.x) > .5 ? facade.zy : facade.xy);`)
+      pane = position.xy + .5;
+      vec3 u = normalize(instanceMatrix[0].xyz);
+      vec3 v = normalize(instanceMatrix[1].xyz);
+      vec3 w = normalize(instanceMatrix[2].xyz);
+      panelUv = abs(normal.y) > .5 ? vec2(dot(facade,u),dot(facade,w))
+        : vec2(dot(facade,abs(normal.x) > .5 ? w : u),dot(facade,v));`)
     s.fragmentShader = coordinates + s.fragmentShader.replace('#include <opaque_fragment>', glass ? `
       vec3 dir = normalize(facade - cameraPosition);
       float skyline = dir.y + 0.02*sin(dir.x*23.) + 0.012*sin(dir.x*76.);
@@ -61,6 +67,15 @@ function finish(color: number, glass = false) {
       float strip = max(lines.x,lines.y);
       outgoingLight = tint + outgoingLight*.15 + vec3(.024,.05,.07)*sheen
         + strip*.048 + vec3(.033,.067,.099)*smoothstep(.045,.055,skyline);
+      ${framed ? `
+        vec2 span = vec2(pane.x * 5., pane.y + .27);
+        vec2 edge = abs(fract(span-.5)-.5);
+        vec2 fade = max(fwidth(span),vec2(.002));
+        vec2 frame = (1.-smoothstep(vec2(.01),fade+.024,edge))*min(vec2(1.),.045/fade);
+        float screen = fract(sin(dot(floor(panelUv/vec2(3.9,3.8)),vec2(17.,56.)))*452.3);
+        outgoingLight *= (.67+screen*.42) * (1.-.55*smoothstep(.87,1.,pane.y));
+        outgoingLight = mix(outgoingLight,vec3(.38,.43,.45),max(frame.x,frame.y));
+      ` : ''}
       #include <opaque_fragment>` : `
       vec2 st = panelUv/vec2(1.38,.72);
       vec2 fw = clamp(fwidth(st),.0001,.5);
@@ -88,5 +103,13 @@ export function facadeMaterials() {
     aluminium: new T.MeshStandardMaterial({ color: 0x9cafb9 }),
     lattice: new T.MeshStandardMaterial({ map: holes, alphaTest: .5 }),
     nameplate: sign(),
+    signA: sign('A'), signB: sign('B'), signC: sign('C'), signD: sign('D'),
+    bridgeSteel: new T.MeshStandardMaterial({color:0x11625b,metalness:.32,roughness:.49}),
+    roof: finish(0xb5c4c7), brick: finish(0xb77558), porcelain: finish(0xf4f1eb),
+    seaGlass: finish(0x438a99,true,true), ribbed: finish(0x9fb9c5),
+    framed: finish(0x1c506a,true,true),
+    canopy: new T.MeshStandardMaterial({color:0xf3f2ec}),
+    blueSeats: new T.MeshStandardMaterial({color:0x2674a4}),
+    aquaSeats: new T.MeshStandardMaterial({color:0x64bbbf}),
   }
 }

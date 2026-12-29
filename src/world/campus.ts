@@ -1,5 +1,7 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { districtParts } from './district'
+import { teachingParts } from './teaching'
 import { facadeMaterials } from './surfaces'
 
 export type Vec3 = [number, number, number]
@@ -10,6 +12,11 @@ export interface Part {
   finish: string
   center: Vec3
   size: Vec3
+  yaw?: number
+  roll?: number
+}
+export function orientation(part: Part) {
+  return new T.Quaternion().setFromEuler(new T.Euler(0,part.yaw,part.roll,'YXZ'))
 }
 export interface Manifest { building: string; unit: string; up: string; parts: Part[] }
 
@@ -72,38 +79,54 @@ export async function loadCampus() {
   const data = await readAsset<Manifest>(base + 'campus.json', response => response.json())
   const { scene } = await readAsset(base + 'library.glb', async response =>
     new GLTFLoader().parseAsync(await response.arrayBuffer(), base))
-  const parts = bindParts(data, scene)
+  const library = bindParts(data, scene)
+  const parts = [...data.parts, ...teachingParts(), ...districtParts()]
+  const materials: Record<string,T.Material> = facadeMaterials()
+  const box = new T.BoxGeometry()
   const group = new T.Group()
   const slots = new Map<string, { batch: T.InstancedMesh; index: number; pose: T.Matrix4 }>()
-  const materials = facadeMaterials()
-  const batches = new Map<string, {id: string; mesh: T.Mesh}[]>()
-  for (const part of parts.values()) {
-    const batch = batches.get(part.finish)
-    if (batch) batch.push(part)
-    else batches.set(part.finish,[part])
+  const batches = new Map<string,Part[]>()
+  for (const part of parts) {
+    const [x,,z] = part.center
+    const sector = part.id.split('.')[0]
+    const area = sector === 'library' ? 'library' : sector?.startsWith('osm')
+      ? `${Math.floor(x/240)}.${Math.floor(z/240)}` : 'teaching'
+    const key = area + '.' + part.finish
+    if (!batches.has(key)) batches.set(key,[])
+    batches.get(key)!.push(part)
   }
-  for (const [finish, material] of Object.entries(materials)) {
-    const entries = batches.get(finish)
-    if (!entries) continue
-    const geo = entries[0]!.mesh.geometry
-    // Blender's cube atlas packs six faces. Map each front face to a full panel.
-    const xyz = geo.getAttribute('position')
-    const uv = geo.getAttribute('uv')
-    for (let i = 0; i < xyz.count; i++) uv.setXY(i, xyz.getX(i) + .5, xyz.getY(i) + .5)
-    const batch = new T.InstancedMesh(geo, material, entries.length)
-    batch.castShadow = finish !== 'glass' && finish !== 'lattice'
+  for (const entries of batches.values()) {
+    const first = entries[0]!
+    const original = library.get(first.id)
+    const geometry = original?.mesh.geometry ?? box
+    if (original) {
+      // Blender's cube atlas packs six faces. Give each front face the full sign.
+      const xyz = geometry.getAttribute('position')
+      const uv = geometry.getAttribute('uv')
+      for (let i=0;i<xyz.count;i++) uv.setXY(i,xyz.getX(i)+.5,xyz.getY(i)+.5)
+    }
+    const material = materials[first.finish]
+    if (!material) throw new Error(`缺少材质 ${first.id} · ${first.finish}`)
+    const batch = new T.InstancedMesh(geometry,material,entries.length)
+    batch.castShadow = first.material !== 'glass' && first.finish !== 'lattice'
     batch.receiveShadow = true
-    entries.forEach(({ id, mesh }, index) => {
-      batch.setMatrixAt(index, mesh.matrixWorld)
-      slots.set(id, { batch, index, pose: mesh.matrixWorld })
+    entries.forEach((part,index) => {
+      const {id} = part
+      if (slots.has(id)) throw new Error(`重复部件 ${id}`)
+      const pose = library.get(id)?.mesh.matrixWorld ?? new T.Matrix4().compose(
+        new T.Vector3(...part.center),orientation(part),new T.Vector3(...part.size))
+      batch.setMatrixAt(index, pose)
+      slots.set(id, { batch, index, pose })
     })
+    batch.computeBoundingSphere()
     group.add(batch)
   }
-  const hidden = new T.Matrix4().makeScale(0, 0, 0)
-  function visible(id: string, show: boolean) {
+  const hidden = new T.Matrix4().makeScale(0,0,0)
+  function visible(id:string, show:boolean) {
     const { batch, index, pose } = slots.get(id)!
     batch.setMatrixAt(index, show ? pose : hidden)
+    batch.instanceMatrix.addUpdateRange(index*16,16)
     batch.instanceMatrix.needsUpdate = true
   }
-  return { group, parts: data.parts, visible }
+  return { group, parts, visible }
 }

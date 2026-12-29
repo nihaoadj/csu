@@ -1,16 +1,22 @@
 import * as T from 'three'
 import RAPIER from '@dimforge/rapier3d-compat'
 import { DEBRIS } from '../physics/world'
-import type { Part } from '../world/campus'
+import { orientation, type Part } from '../world/campus'
 import type { Impact } from '../weapons/pulse'
 
 const limit = 72
+const heldLimit = 32
+const up = new T.Vector3(0,1,0)
+const zero = new T.Vector3()
+const lifetime = () => 1.25+Math.random()*.65
 const rand = () => Math.random() - .5
 interface Shard {
   body: RAPIER.RigidBody
   size: T.Vector3
   material: Part['material']
   life: number
+  held: boolean
+  floatTime: number
 }
 
 function bentStrip() {
@@ -33,6 +39,9 @@ function batch(geometry: T.BufferGeometry, options: T.MeshStandardMaterialParame
 
 export class Debris {
   private active: Shard[] = []
+  private held = 0
+  private velocity = new T.Vector3()
+  get heldCount() { return this.held }
   private batches = {
     glass: batch(new T.CylinderGeometry(1,1,2,3).rotateX(Math.PI/2),
       { color: 0x74e3fe, roughness: .16, emissive: 0x205578, transparent: true, opacity: .81 }),
@@ -46,40 +55,99 @@ export class Debris {
     scene.add(...this.meshes)
   }
 
-  launch(part: Part, { point, normal, part: target }: Impact) {
+  launch(part: Part, { point, normal, part: target }: Impact, gather = false) {
     const { material, size, center } = part
     const glass = material === 'glass'
     const metal = material === 'metal'
     const n = glass ? 7 : metal ? 3 : 5
     // Direct hits displace the oldest fragments. A chain reaction only uses spare slots.
-    if (part === target) {
-      while (this.active.length + n > limit) this.world.removeRigidBody(this.active.shift()!.body)
+    if (part === target || (gather && this.held < heldLimit)) {
+      while (this.active.length + n > limit) {
+        const index = this.active.findIndex(piece => !piece.held)
+        this.world.removeRigidBody(this.active.splice(index,1)[0]!.body)
+      }
     }
+    if (this.active.length >= limit) return
+    const rotation = orientation(part)
+    const origin = new T.Vector3(...center)
+    const offset = point.clone().sub(origin).applyQuaternion(rotation.clone().invert())
     for(let i=0; i<n && this.active.length < limit; i++) {
       const width = .08 + Math.random()*(glass ? .25 : .47)
       const scale = metal ? new T.Vector3(width*1.45,.055,.036)
         : new T.Vector3(glass ? width*.68 : width,width*(1.15+rand()),glass ? .012 : width*.7)
-      const start = new T.Vector3(...center)
+      const start = new T.Vector3()
       for (const axis of [0,1,2] as const) {
         const radius = Math.max(0, size[axis]/2-.05)
         const spread = Math.min(radius,1.2)
         const maxOffset = radius-spread
-        const delta = T.MathUtils.clamp(point.getComponent(axis) - center[axis],-maxOffset,maxOffset)
-        start.setComponent(axis, center[axis] + delta + rand()*spread*2)
+        const delta = T.MathUtils.clamp(offset.getComponent(axis),-maxOffset,maxOffset)
+        start.setComponent(axis, delta + rand()*spread*2)
       }
+      start.applyQuaternion(rotation).add(origin)
       start.addScaledVector(normal,.25)
       const velocity = start.clone().sub(point).normalize().multiplyScalar(3 + Math.random()*3)
       velocity.addScaledVector(normal, 3+Math.random()*5)
       velocity.y += 2 + Math.random()*4
-      const rotation = new T.Quaternion().setFromEuler(new T.Euler(rand(),rand(),rand()*Math.PI*2))
-      const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setRotation(rotation)
+      const tumble = new T.Quaternion().setFromEuler(new T.Euler(rand(),rand(),rand()*Math.PI*2))
+      const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setRotation(tumble)
         .setTranslation(start.x,start.y,start.z)
         .setLinvel(velocity.x,velocity.y,velocity.z)
         .setAngvel({ x: rand()*19, y: rand()*19, z: rand()*19 }))
       this.world.createCollider(RAPIER.ColliderDesc.cuboid(scale.x*.8,scale.y*.8,scale.z*.8)
         .setRestitution(.32).setCollisionGroups(DEBRIS),body)
-      this.active.push({body,size:scale,material,life:1.25+Math.random()*.65})
+      const held = gather && this.held < heldLimit
+      if (held) this.held++
+      this.active.push({body,size:scale,material,life:lifetime(),held,floatTime:0})
     }
+  }
+
+  gather(muzzle: T.Vector3, point: T.Vector3, radius: number) {
+    const segment = new T.Line3(muzzle,point)
+    const position = new T.Vector3()
+    const closest = new T.Vector3()
+    for (const piece of this.active) {
+      if (this.held >= heldLimit) break
+      if (piece.held) continue
+      position.copy(piece.body.translation())
+      segment.closestPointToPoint(position,true,closest)
+      if (position.distanceToSquared(closest) > radius * radius) continue
+      piece.held = true
+      this.held++
+    }
+  }
+
+  pull(focus: T.Vector3) {
+    let i = 0
+    for (const {body,held} of this.active) {
+      if (!held) continue
+      const phase = i * 2.4
+      const r = .28 + .12*Math.sqrt(i++)
+      this.velocity.set(Math.cos(phase)*r, Math.sin(phase)*r, Math.cos(phase*2)*.48)
+        .add(focus).sub(body.translation()).multiplyScalar(10).clampLength(0,64)
+      body.setGravityScale(0,true)
+      body.setLinvel(this.velocity,true)
+    }
+  }
+
+  release(direction?: T.Vector3) {
+    if (!this.held) return
+    let i = 0
+    for (const piece of this.active) {
+      if (!piece.held) continue
+      piece.held = false
+      piece.floatTime = direction ? .24 : 0
+      piece.body.setGravityScale(direction ? 0 : 1,true)
+      if (!direction) {
+        piece.body.setLinvel(zero,true)
+        continue
+      }
+      const angle = ((i++ + .5) / this.held - .5) * 1.2
+      this.velocity.copy(direction).applyAxisAngle(up,angle).multiplyScalar(23 + Math.random()*8)
+      this.velocity.y += 1.8 + Math.random()*4
+      piece.body.setLinvel(this.velocity,true)
+      piece.life = lifetime()
+    }
+    this.held = 0
   }
 
   step(dt: number) {
@@ -87,6 +155,11 @@ export class Debris {
     if (!active.length) return
     for (let i=active.length-1; i>=0; i--) {
       const piece = active[i]!
+      if (piece.held) continue
+      if (piece.floatTime > 0) {
+        piece.floatTime -= dt
+        if (piece.floatTime <= 0) piece.body.setGravityScale(1,true)
+      }
       piece.life -= dt
       if (piece.life <= 0 || piece.body.isSleeping()) {
         this.world.removeRigidBody(piece.body)
@@ -94,11 +167,11 @@ export class Debris {
       }
     }
     for (const mesh of this.meshes) mesh.count = 0
-    for (const {body,size,material,life} of active) {
+    for (const {body,size,material,life,held} of active) {
       const mesh = this.batches[material]
       object.position.copy(body.translation())
       object.quaternion.copy(body.rotation())
-      object.scale.copy(size).multiplyScalar(Math.min(1,life*4))
+      object.scale.copy(size).multiplyScalar(held ? 1 : Math.min(1,life*4))
       object.updateMatrix()
       mesh.setMatrixAt(mesh.count++,object.matrix)
     }
@@ -108,6 +181,7 @@ export class Debris {
   clear() {
     for(const {body} of this.active) this.world.removeRigidBody(body)
     this.active.length = 0
+    this.held = 0
     for (const mesh of this.meshes) mesh.count = 0
   }
 }
