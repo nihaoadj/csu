@@ -25,12 +25,16 @@ npm run test:e2e
 
 浏览器测试在 Windows 默认使用 Chrome，其他平台默认使用 Playwright Chromium。需要时先执行 `npx playwright install chromium` 并设置 `BROWSER_CHANNEL=chromium`。生产构建可通过 `npm run preview` 查看。
 
+## 一起开发
+
+从[开放任务](https://github.com/nihaoadj/csu/issues)选取工作，或[报告问题](https://github.com/nihaoadj/csu/issues/new/choose)。[多人协作指南](CONTRIBUTING.md)说明任务认领、模块分工、独立工作区、模型交接与合并流程。外部贡献者可通过 fork 发起 PR。
+
 ## 项目入口
 
 - [初版规划](docs/plans/2026-12-29-1304-feat-csu-xiaoxiang-sandbox-plan.md) 提供玩法、键位、八个开发单元、依赖顺序与验收目标。
 - [地图与建筑参考](docs/research/xiaoxiang-campus.md) 汇集五栋建筑的校方照片、地图条目与待核实细节。
 - [技术栈](docs/tech-stack.md) 解释 Three.js、Rapier、Vite 和验证方案的选择。[依赖清单](package.json) 记录具体版本。
-- [Git 协作流程](CONTRIBUTING.md) 说明如何开分支、提交 PR 和合并。[工程规范](CODING_STANDARDS.md) 和[审查标准](REVIEW.md)列出实现与验证要求。
+- [工程规范](CODING_STANDARDS.md) 和[审查标准](REVIEW.md)列出实现与验证要求。
 - [项目协作规则](AGENTS.md) 与 [美术资产约定](art/README.md) 说明模块分工、编号和资源归档方式。
 
 ![潇湘校区首批建模范围和三处轮廓提示](docs/research/xiaoxiang-layout.svg)

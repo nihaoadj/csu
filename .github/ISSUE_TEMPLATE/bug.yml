@@ -1,0 +1,28 @@
+name: 游戏或开发流程异常
+description: 记录可复现的问题与影响
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: 这是公开仓库。截图和日志请先移除账号、令牌和本机路径。
+  - type: input
+    id: version
+    attributes:
+      label: 版本与环境
+      description: 尽量提供提交号、系统和浏览器。图形问题可补充 GPU 和分辨率。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 最短复现步骤
+      placeholder: 从哪个机位、哪种视角、哪个操作或命令开始？出现频率如何？
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 预期、实际结果和影响
+      description: 说明哪些操作被阻断，能否复原，附上可公开的证据。
+    validations:
+      required: true
