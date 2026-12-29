@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校园场景道具库 · 潇湘校区</title>
+<style>
+*{box-sizing:border-box}
+:root{--line:#dee5e0;--green:#12664e;--mint:#dbf0e4;--dim:#657571;--rail:clamp(300px,23vw,380px);color:#193831;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;background:#f9faf7}
+body,h1,h2,p{margin:0}body{height:100dvh;display:grid;grid-template-columns:var(--rail) 1fr;grid-template-rows:72px 1fr;overflow:hidden}
+button,input,select{color:inherit;font:inherit}button,select{cursor:pointer}button{display:flex;align-items:center;justify-content:center;gap:9px;background:none;border:0;font-weight:600;border-radius:10px;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #78bdb1;outline-offset:2px}
+button:hover{background:#e3ede7}svg{width:19px;height:19px;flex:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+header{display:flex;grid-column:1/-1;gap:14px;align-items:center;padding:0 26px;background:white;border-bottom:1px solid var(--line)}
+.logo{background:var(--green);width:38px;height:38px;display:grid;place-items:center;border-radius:11px;color:#efffeb}
+.logo svg{width:28px;height:28px;stroke-width:1.5}
+h1{font-size:20px;font-weight:750;letter-spacing:.025em}
+.campus{display:flex;align-items:center;gap:6px;color:var(--dim);border-left:1px solid #cfdad4;margin-left:8px;padding-left:22px;font-size:13px}
+.campus svg{width:16px}
+#save{margin-left:auto;color:white;background:var(--green);height:39px;padding:0 19px;letter-spacing:.02em;border-radius:9px}
+#save:hover{background:#0b503c}
+aside{background:#fff;min-height:0;display:flex;flex-direction:column;padding:20px 0 0;border-right:1px solid var(--line)}
+.search{display:flex;gap:8px;padding:0 18px;margin:0 0 14px}
+.search label{position:relative;flex:1;min-width:0}
+.search svg{position:absolute;top:11px;left:11px;color:var(--dim);width:17px;height:17px}
+input,select{border:1px solid var(--line);border-radius:8px;height:39px;background:#f7f9f8;font-size:13px}
+input{padding:0 7px 0 35px;width:100%}select{background:#fff;padding:0 7px}
+#overview{margin:0 18px;padding:0 13px;min-height:45px;justify-content:flex-start;border:1px solid var(--line);font-size:14px}
+#overview span{margin-left:auto;font:12px Consolas,monospace;letter-spacing:.06em}
+#overview[aria-pressed=true]{background:var(--mint);border-color:#b6d7c7;color:#155e49}
+#overview svg{width:18px}
+.label{display:flex;align-items:center;gap:7px;font-size:13px;margin:18px 19px 11px;font-weight:700}
+#count{font:12px "Consolas",monospace;color:var(--dim);background:#f0f3f1;padding:2px 6px;border-radius:5px}
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:10px;padding:2px 17px 19px;overflow:auto;scrollbar-width:thin;scrollbar-color:#cbd5d1 transparent}
+.tile{flex-direction:column;gap:2px;background:#f5f7f5;border:1px solid #e9eeea;padding:7px 4px 9px;font-size:13px;font-weight:500;position:relative;min-height:116px}
+.tile img{display:block;width:100%;height:clamp(81px,6.6vw,114px);object-fit:contain;filter:drop-shadow(1px 5px 3px #28483623)}
+.tile[aria-pressed=true]{background:#edf7ef;border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);color:#0b5941;font-weight:700}
+.tile[aria-pressed=true]:after{content:'✓';position:absolute;right:5px;top:5px;font-size:12px;width:18px;border-radius:90%;background:var(--green);color:white}
+#empty{grid-column:1/-1;padding:34px 0;text-align:center;color:var(--dim)}
+#empty button{margin:12px auto;color:var(--green);padding:6px 10px}
+main{min-width:0;min-height:0;position:relative;overflow:hidden;background:radial-gradient(ellipse at 48% 37%,#f5f8f2,#e4ede9 80%,#dce8e1)}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.title{position:absolute;left:3.7%;top:4.5%;pointer-events:none;max-width:55%}
+#tag{color:#32735e;font-size:12px;display:flex;align-items:center;gap:7px;font-weight:600;letter-spacing:.09em}
+#tag:before{content:"";width:15px;height:2px;background:#438467}
+h2{font-size:clamp(25px,2.25vw,44px);line-height:1.3;margin:7px 0 6px;letter-spacing:.035em}
+#description{font-size:13px;color:#516961;max-width:32em}
+.tools,.control,.viewbar{display:flex;align-items:center;gap:10px}
+.tools{position:absolute;right:3.2%;top:4%}
+.control,.white{padding:4px;border:1px solid #c6d5ce9c;border-radius:11px;background:#ffffffd9;box-shadow:0 3px 9px #10332408}
+.control{gap:3px}
+.tools button{font-size:13px;height:31px;padding:0 13px;border-radius:7px}
+.control [aria-pressed=true]{color:white;background:#205947}
+#hit{height:41px;gap:6px;border-radius:11px}
+#hit[aria-pressed=true]{background:#e4f5e8;color:#14644e;border-color:#569280}
+#hit svg{stroke-dasharray:3 2}
+.viewbar{position:absolute;right:3.2%;bottom:4%;padding:4px;gap:0}
+.viewbar button{width:38px;height:35px;border-radius:7px}
+.viewbar button:last-child{margin-left:8px}
+.viewbar:before{content:"";position:absolute;right:46px;height:17px;width:1px;background:#d8e0dd}
+.info{position:absolute;bottom:4%;left:3.7%;pointer-events:none}
+#metrics{display:flex;gap:14px;align-items:center;font-size:13px;color:#244b41;font-weight:600}
+#metrics b{width:1px;height:13px;background:#99afa6}
+.hint{display:flex;gap:7px;align-items:center;margin-top:8px;color:#627871;font-size:12px}
+.hint svg{width:15px;height:15px}
+#status{position:absolute;inset:0;display:grid;place-content:center;background:#e7efea;color:#2c6a54}
+#status[hidden],.tile[hidden]{display:none}
+@media(max-width:1000px){
+:root{--rail:258px}#list{padding:2px 12px 12px;gap:7px}.tile{font-size:12px}.search{padding:0 12px}#overview{margin:0 12px}#description{font-size:12px}.title{max-width:44%}.tools{gap:6px}.tools button{padding:0 8px}#metrics{font-size:12px;gap:9px}
+}
+@media(max-width:760px){
+body{grid-template-columns:100%;grid-template-rows:57px minmax(300px,1fr) 210px;overflow:auto}
+header{padding:0 12px;gap:9px}.logo{width:32px;height:32px}.logo svg{width:24px;height:24px}h1{font-size:16px}.campus,.label,.hint,#description{display:none}#save{font-size:12px;height:34px;padding:0 11px}
+main{grid-row:2}.title{top:14px;left:14px}#tag{font-size:10px}h2{font-size:20px;margin-top:2px}
+.tools{right:11px;top:12px;gap:5px}.tools button{height:25px;font-size:11px;padding:0 7px}#hit{height:35px;font-size:0;gap:0}.info{left:12px;bottom:12px}#metrics{font-size:11px;gap:5px;flex-wrap:wrap;max-width:60vw}#metrics b{display:none}#metrics span{white-space:nowrap}#metrics{column-gap:10px;row-gap:0}
+.viewbar{bottom:10px;right:11px}.viewbar button{width:29px;height:27px}.viewbar:before{right:37px}
+aside{border:0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;grid-template-rows:38px 1fr;gap:9px;padding:12px}
+#overview{font-size:12px;margin:0;min-height:36px;padding:0 8px;gap:5px}#overview span{display:none}.search{padding:0;grid-column:2;grid-row:1}.search input,.search select{height:38px;font-size:12px}
+#list{grid-column:1/-1;grid-template-columns:none;grid-auto-columns:114px;grid-auto-flow:column;overflow-x:auto;padding:2px 0 8px;gap:8px}.tile{min-height:117px}.tile img{height:79px}#empty{width:80vw;padding:10px 0}
+}
+</style></head>
+<body>
+<header>
+<div class="logo"><svg viewBox="0 0 32 32"><path d="m3 11 13-7 13 7-13 7zm0 0v11l13 7 13-7V11M16 18v11M9 8l13 7v6"/></svg></div>
+<h1>校园场景道具库</h1>
+<div class="campus"><svg viewBox="0 0 24 24"><path d="M12 22C4 14 4 11 4 9a8 8 0 1 1 16 0c0 2 0 5-8 13Z"/><circle cx="12" cy="9" r="3"/></svg>中南大学 · 潇湘校区</div>
+<button id="save" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 14v6h16v-6"/></svg>导出 GLB</button>
+</header>
+<aside>
+<div class="search">
+<label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="query" type="search" aria-label="搜索道具" placeholder="搜索道具"></label>
+<select id="category" aria-label="类别"><option value="">全部分类</option></select>
+</div>
+<button id="overview" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zm0 4 10 5 10-5M2 16l10 5 10-5"/></svg>组合样景<span>01</span></button>
+<div class="label">全部道具 <span id="count">16</span></div>
+<div id="list">
+<div id="empty" hidden>未找到匹配的道具<button id="clear">清除筛选</button></div>
+</div>
+</aside>
+<main>
+<canvas aria-label="场景与模型三维预览"></canvas>
+<div class="title"><div id="tag"></div><h2></h2><p id="description"></p></div>
+<div class="tools">
+<div class="control" role="group" aria-label="模型细节">
+<button id="near" aria-pressed="true">近景</button>
+<button id="far" aria-pressed="false">远景</button>
+</div>
+<button class="white" id="hit" aria-label="碰撞框" title="查看简化碰撞框" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5v11l-10 5-10-5zm0 0 10 6 10-6M12 13v10"/></svg>碰撞框</button>
+</div>
+<div class="info"><div id="metrics"></div>
+<div class="hint"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v5"/></svg>拖动旋转　滚轮缩放　右键平移</div></div>
+<div class="viewbar white">
+<button id="minus" aria-label="缩小" title="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button id="plus" aria-label="放大" title="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+<button id="reset" aria-label="重置视角" title="重置视角"><svg viewBox="0 0 24 24"><path d="M4 9V4m0 0h5M4 4l6 6m5-6h5v5m0-5-6 6M4 15v5h5m-5 0 6-6m5 6h5v-5m0 5-6-6"/></svg></button>
+</div>
+<div id="status">正在载入校园道具…</div>
+</main>
+<film-data />
+<film-view />
+</body></html>
