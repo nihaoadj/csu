@@ -37,7 +37,7 @@ export function makePlan(root,show){
  const door=map.querySelector('#stairDoor');
  const gate=map.querySelector('[data-wing="gate"]');
  return (x,z,yaw,f)=>{
-  door.setAttribute('d',f?'M116.6 86 H122':'M128 74 V79');
+  door.setAttribute('d',f?'M116.6 87.6 H122':'M128 74 V79');
   bridge.style.display=f?'none':'';
   gate.textContent=f?'回一楼':'南门';
   pin.setAttribute('transform','translate('+X(x)+' '+Z(z)+') rotate('+yaw*180/Math.PI+')');};

@@ -1,6 +1,6 @@
 import {hallC} from './stair-study/hall-c.js';
 import {cOrigin,cWings,stair,bridges} from './stair-study/c-plan.js';
-import {escape} from './stair-study/b-escape.js';
+import {escape,stairProfile} from './stair-study/b-escape.js';
 import {wings,start,junction,doors,returns,levels,wcDoors} from './stair-study/b-plan.js';
 import {T,scene,data,layer,enableLayers} from './core.js';
 import {westSites} from './west-sites.js';
@@ -55,7 +55,7 @@ function attachHall(groups,model){
  room.position.x+=model.userData.xOffset;
  room.position.z+=model.userData.zOffset;
  room.position.sub(building.position);
- room.userData.notes='一楼大厅、两侧梯间、展陈及外廊参照实拍建模，西南安全梯一层接核心区、楼上接西南廊，梯段尺寸为估测。五层两端回环按用户说明，2–5 楼沿用一楼布局，卫生间分隔、教室数量与尺寸均为示意。';
+ room.userData.notes='一楼大厅、两侧梯间、展陈及外廊参照实拍建模，西南安全梯一层接核心区、楼上接西南廊，五楼封顶，梯段尺寸为估测。五层两端回环按用户说明，2–5 楼沿用一楼布局，卫生间分隔、教室数量与尺寸均为示意。';
  building.add(room)
 }
 function checkHall(scene,offset){
@@ -129,13 +129,23 @@ function checkHall(scene,offset){
  const segments=[];
  const extra=room.getObjectByName('西南安全楼梯');
  if(!extra)throw Error('Missing southwest stair');
- const {core,side,up,down:outerRun,link,front,turn,steps,landing,half}=escape;
- let escapeRays=0,enclosureRays=0;
- function enclosure(u,z,h,dx,dz,expected){
+ const {core,side,left,right,near,far,back}=escape;
+ let escapeRays=0,enclosureRays=0,roofRays=0;
+ const roof=extra.getObjectByName('五层封顶');
+ if(!roof||roof.material.transparent)throw Error('Missing solid fifth floor roof');
+ for(const u of [9.79,10.4,11.28,12.89,14.49,15.98]){
+  for(const z of [6.86,7.58,8.48,9.68,11.08,11.88,12.64]){
+   ray.set(point(-u,first+4*rise+1.62,z),new T.Vector3(0,1,0));
+   const hit=ray.intersectObject(roof)[0];
+   if(!hit||Math.abs(hit.distance-1.84)>.01)throw Error('Roof gap at '+[u,z]);
+   roofRays++;
+  }
+ }
+ function enclosure(u,z,h,dx,dz,expected,glass=false){
   ray.set(point(-u,h,z),new T.Vector3(dx,0,dz));
   const hit=ray.intersectObject(building,true)[0];
-  if(!hit||Math.abs(hit.distance-expected)>.025||hit.object.material.transparent)
-   throw Error('Unexpected stair enclosure '+[u,z,h,dx,dz,expected,hit?.distance]);
+  if(!hit||Math.abs(hit.distance-expected)>.025||!!hit.object.material.transparent!==glass)
+   throw Error('Unexpected stair enclosure '+[u,z,h,dx,dz,expected,hit?.distance,hit?.object.name]);
   enclosureRays++;
  }
  function passage(x0,z0,x1,z1,h){
@@ -163,42 +173,38 @@ function checkHall(scene,offset){
  }
  for(const f of levels){
   const y=first+rise*f;
-  // Probe all four solid walls away from door openings. Look across
-  // the right-hand aisle at eye level to catch a stray partition.
-  for(const h of [1.63,3.32]){
-   enclosure(10.4,7.49,y+h,1,0,.63);
-   enclosure(10.4,7.49,y+h,0,-1,f?.67:.65);
-   enclosure(14.78,9.13,y+h,-1,0,1.22);
-   for(const u of [10.77,11.84,13.17,14.78])enclosure(u,12.11,y+h,0,1,.5);
-  }
-  ray.set(point(-14.78,y+1.64,9.32),new T.Vector3(1,0,0));
-  if(ray.intersectObject(building,true)[0]?.distance<1.2)throw Error('Right aisle partition '+f);
-  enclosureRays++;
-  if(f===0){
-   passage(-core,5.2,-core,landing,y);
-   passage(-core,landing,-core,front,y);
-   passage(-core,landing,-link,landing,y);
-   passage(-link,landing,-link,9.42,y);
-   passage(-link,9.42,-12.76,9.42,y);
-   floor(-13,y,9.42,.005,extra);
-  }else{
-   passage(-18.4,side,-link,side,y);
-   passage(-link,side,-link,landing,y);
-   passage(-link,landing,-up,landing,y);
-   floor(-link,y,side,.005,extra);
-  }
-  floor(f?-up:-core,y,landing,.005,extra);
-  if(f<4){
-   passage(-up,half,-outerRun,half,y+rise/2);
-   floor(-12,y+rise/2,half,.005,extra);
-   for(let j=0;j<steps;j++){
-    const d=front+(turn-front)*(j+.5)/steps;
-    for(const [a,h] of [[up,y+rise*(j+1)/(2*steps)],[outerRun,y+rise-rise*j/(2*steps)]]){
-     floor(-a,h,d,.006,extra);
-     ray.set(point(-a,h+.04,d),new T.Vector3(0,1,0));
-     if(ray.intersectObject(building,true)[0]?.distance<2.01)throw Error('Safety stair headroom '+[f,j,a]);
+  if(!f){
+   passage(-core,5.2,-core,near,y);
+   passage(-core,near,-right,near,y);
+   enclosure(10.4,near,y+1.62,1,0,.63);
+   enclosure(14.78,near,y+1.62,-1,0,1.192);
+   for(const run of stairProfile(rise)){
+    const {u,z0,z1,steps,top}=run;
+    for(let j=0;j<steps;j++){
+     const d=z0+(z1-z0)*(j+.5)/steps,h=y+run.y+(top-run.y)*(j+1)/steps;
+     floor(-u,h,d,.006,extra);
+     ray.set(point(-u,h+.04,d),new T.Vector3(0,1,0));
+     if(ray.intersectObject(building,true)[0]?.distance<2.01)throw Error('Safety stair headroom '+[u,d,h]);
     }
    }
+   for(const dh of [-1.525,rise/3,rise,2*rise,3*rise,4*rise]){
+    passage(-left,far,-right,far,y+dh);
+    floor(-12,y+dh,far,.005,extra);
+    enclosure(11.87,far,y+dh+1.61,0,1,back-far,true);
+    enclosure(11.87,far,y+dh+.55,0,1,back-.28-far,true);
+    enclosure(12.45,far,y+dh+1.61,0,1,back-.058-far);
+    enclosure(14.85,far,y+dh+1.61,0,1,back-.13-far);
+   }
+   for(const dh of [2*rise/3,1.5*rise,2.5*rise,3.5*rise]){
+    passage(-left,near,-right,near,y+dh);
+    floor(-12,y+dh,near,.005,extra);
+    enclosure(12.43,near,y+dh+1.61,0,-1,near-6.84);
+    enclosure(14.78,near,y+dh+1.61,-1,0,1.22);
+   }
+  }else{
+   passage(-18.4,side,-right,side,y);
+   floor(-right,y,side,.005,extra);
+   if(f===4)enclosure(11.87,far,y+3.09,0,1,back-.32-far);
   }
   if(f){
    for(const s of [-1,1]){
@@ -225,7 +231,7 @@ function checkHall(scene,offset){
   for(let i=0;i<length;i+=1.43)floor(a+i*dir.x,y,b+i*dir.z,.03);
   }
  }
- return {floorSamples:samples,treads,cabinets,doorRays:9,treadSightlines:2,corridorRays,escapeRays,enclosureRays,origin:room.getWorldPosition(new T.Vector3())}
+ return {floorSamples:samples,treads,cabinets,doorRays:9,treadSightlines:2,corridorRays,escapeRays,enclosureRays,roofRays,origin:room.getWorldPosition(new T.Vector3())}
 }
 const cName='03 综合教学楼 C 座';
 function attachC(groups,model){

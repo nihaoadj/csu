@@ -4,7 +4,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 here = Path(__file__).resolve().parent
 web = here.parents[2] / "public/assets/campus/xiaoxiang/overview"
-out = here.parent / "packs/xiaoxiang-campus-v0.10.0.zip"
+out = here.parent / "packs/xiaoxiang-campus-v0.10.2.zip"
 assets = [
     web / "index.html", web / "湖畔全景.jpg", web / "建筑大门图册.html",
     here.parents[1] / "scratch/overview/xiaoxiang.glb",

@@ -43,7 +43,7 @@ export function buildHallB(first,rise,roofY){
  };
  // No fill below the display bridge. Both light wells reach the lower court.
  box(0,ceiling,-4.65,20.24,roofY-ceiling,22.9,concrete);
- box(0,0,8.4775,20.6,first,3.355,concrete);
+ box(.35,0,8.4775,19.9,first,3.355,concrete);
  for(let i=0;i<5;i++){
   const y=first+rise*i;
   glass(-8.98,8.98,i===0?y+2.85:y,y+rise-.24,6.89);

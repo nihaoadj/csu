@@ -115,13 +115,13 @@ function tower(x,z,s,w,h,depth){
   // Keep a covered opening behind each south tower at the lobby level.
   block(x,roofY,m,w,h+.06-roofY,depth,'#bdbcb8');
   if(x>1092.8)block(x,.06,z-3.05,w,roofY-.06,6.1,'#bdbcb8');
-  block(x,.06,m,w,first-.28,depth,stoneGrey);
+  block(x,.06,m,w,x<1092.8?first-1.8:first-.28,depth,stoneGrey);
  }else block(x,.06,m,w,h,depth,'#bdbcb8');
  if(hallEnabled&&z===1434.5&&x===1080.35){
-  for(const [l,r] of [[.37,first],[roofY,h-.42]])facade(x-w*.375,x+w*.375,l,r,z+.05,'#7897a7',3,2,1);
+  for(const [l,r] of [[.37,first-1.525],[roofY,h-.42]])facade(x-w*.375,x+w*.375,l,r,z+.05,'#7897a7',3,2,1);
  }else facade(x-w*.375,x+w*.375,.37,h-.42,z+s*.05,'#7897a7',3,2,6);
  for(const t of [-1,1])block(x+t*w*.411,.12,z+s*.035,w*.105,h-.17,.42,stone);
- for(let i=0;i<12;i++)block(x,.28+i*(h-.44)/12,z+s*.089,w*.78,.06,.082,slate);
+ if(!(hallEnabled&&z===1434.5&&x===1080.35))for(let i=0;i<12;i++)block(x,.28+i*(h-.44)/12,z+s*.089,w*.78,.06,.082,slate);
  block(x,h,m,w+.23,.32,depth+.17,pier);
  block(x,h+.32,m,w-.51,.11,depth-.64,'#7f8686')
 }

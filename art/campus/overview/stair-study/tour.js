@@ -17,8 +17,10 @@ const bStops={
   atrium:['中庭',0,-1.1,.6,4,-.6,55,86],
   lifts:['电梯厅',0,0,-4.76,0,-11.5,0,76],
   safety:['安全通道',0,-11.5,4.23,-11.5,8.6,-3,82],
-  flight:['安全梯上行',0,-11.8,7.09,-13.02,12.2,2,79],
-  landing:['安全梯平台',0,-11.08,7.66,-14.9,7.69,0,80],
+  flight:['安全梯上行',0,-11.69,7.24,-14.26,11.8,-10,77],
+  landing:['安全梯平台',0,-11.62,11.99,-14.8,11.05,-11,81],
+  wallrun:['上行至转角',0,-11.32,12.05,-11.36,7.77,3,75],
+  returnrun:['折返至窗边',0,-14.02,7.42,-14.14,11.91,3,74],
   left:['左楼梯',0,-5.75,-5.1,-5.75,-14,5,64],
   right:['右楼梯',0,5.75,-5.1,5.75,-14,5,64],
   gallery:['回廊',0,7.72,4.85,7.12,-7.19,0,70],
@@ -152,7 +154,7 @@ export function createHallTour({cam,canvas,keys,moving,enter,exit,campus}){
   const place=isC?cPlace(x,z):inEscape(x,z)?'西南安全梯':end?end.name+(Math.abs(x)>end.end+3.4?'卫生间':'环廊'):
    w?w.label+(z<w.wall?' · 教室':''):Math.abs(x)>9.02?'临院转角':z>7.3?'南门外':
    y<first-.1?'下行平台':Math.abs(y-h)>.1?'上行梯段':floorIndex?'中庭回廊':'一楼';
-  const label=place+'　·　'+(isC?(floorIndex?'楼层布局为推定':place.includes('教室')||place.includes('南侧')||place.includes('半圆')?'布局为示意':'实拍参考 · 尺寸为估测'):inEscape(x,z)?(floorIndex?'通往西南廊':'通往核心区'):floorIndex?'按一楼布局推定':end?'卫生间布局为示意':'平面与尺寸为估测');
+  const label=place+'　·　'+(isC?(floorIndex?'楼层布局为推定':place.includes('教室')||place.includes('南侧')||place.includes('半圆')?'布局为示意':'实拍参考 · 尺寸为估测'):inEscape(x,z)?(floorIndex===4&&Math.abs(y-h)<.1?'五楼顶层 · 下楼或前往西南廊':floorIndex?'通往西南廊':'通往核心区'):floorIndex?'按一楼布局推定':end?'卫生间布局为示意':'平面与尺寸为估测');
   if(canvas.dataset.hall!==place||root.querySelector('.hall-title span').textContent!==label){
     canvas.dataset.hall=place;
     root.querySelector('.hall-title span').textContent=label;
@@ -177,10 +179,18 @@ export function createHallTour({cam,canvas,keys,moving,enter,exit,campus}){
   enter();active=true;drag=null;current=id;zoom=0;
   document.body.classList.add('hall');lights.visible=!isC;hallC.lights.visible=isC;
   const floor=isC&&id==='bridge'?1:['outside','gate','gateEast','cases','drink','guide'].includes(id)?0:requested;
-  const [,,u,d,tx,tz,p]=floor&&id==='safety'?['',0,-19.93,10.16,-16.02,11.04,0]:
+  const [,,u,d,tx,tz,p]=!isC&&floor===4&&id==='wallrun'?['',0,-11.26,11.95,-13.66,7.42,12]:
+   floor&&id==='safety'?['',0,-19.93,11.07,-16.02,11.91,0]:
    floor&&id==='atrium'?['',0,7.72,.6,-4,-.6,24]:stops[id];x=u;z=d;
-  y=height(x,z,first+floor*rise);
-  if(y===null||Math.abs(y-(id==='outside'?0:first+floor*rise))>.02)throw Error('Invalid '+(isC?'C':'B')+' hall camera '+id+' '+[x,z,y,floor]);
+  // Stair views have a fixed orientation and may start between storeys.
+  let targetY=first+floor*rise;
+  if(!isC){
+   if(id==='flight')targetY=first;
+   if(id==='landing'||id==='wallrun')targetY=Math.max(first+rise/3,targetY);
+   if(id==='returnrun')targetY=first+rise*(floor>1?floor-.5:2/3);
+  }
+  y=height(x,z,targetY);
+  if(y===null||Math.abs(y-(id==='outside'?0:targetY))>.02)throw Error('Invalid '+(isC?'C':'B')+' hall camera '+id+' '+[x,z,y,floor]);
   yaw=Math.atan2(tx-x,z-tz);pitch=degToRad(p);aim();canvas.dataset.view=id;
   for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.hall===(id==='se'?'arcade':id)));
   const target=nav.querySelector('[aria-pressed=true]');

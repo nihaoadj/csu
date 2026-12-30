@@ -59,19 +59,19 @@ async function main(){
     }
     outAndBack(circuit);
    }
-   // Enter only from the core, climb all four pairs of flights, exit and
-   // re-enter through the west wall on each floor, then descend in reverse.
-   const escapePath=[[0,5.2,f],[-11.5,5.2,f],[-11.5,7.65,f]];
+   // Core door, lower window, first three runs, then pairs up to 5F.
+   const start=[[0,5.2,f],[-11.5,5.2,f],[-11.5,7.63,f]];
+   outAndBack([...start,[-11.5,11.88,f-1.525]]);
+   const escapePath=[...start,[-14.49,7.63,f],[-14.49,11.88,f+r/3]];
    for(let i=1;i<=4;i++){
-    const h=f+i*r;
-    escapePath.push([-11.5,8.24,h-r],[-10.94,8.24,h-r],[-10.94,12.16,h-r/2],[-13,12.16,h-r/2],[-13,7.65,h],
-     [-14.78,7.65,h],[-14.78,11.1,h],[-18.2,11.1,h],[-18.2,15.53,h],[-24.44,15.53,h],
-     [-18.2,15.53,h],[-18.2,11.1,h],[-14.78,11.1,h],[-14.78,7.65,h],[-11.5,7.65,h]);
+    const h=f+i*r,prev=i===1?f+r/3:h-r,mid=i===1?f+2*r/3:h-r/2;
+    escapePath.push([-11.28,11.88,prev],[-11.28,7.58,mid],[-14.49,7.58,mid],[-14.49,11.88,h],
+     [-18.2,11.91,h],[-18.2,15.53,h],[-24.44,15.53,h],[-18.2,15.53,h],[-18.2,11.91,h],[-14.49,11.88,h]);
     if(hallTest.walkHeight(-11.5,6.76,h,f,r)!==null)throw Error('Wrong core entrance '+i);
    }
    outAndBack(escapePath);
-   outAndBack([[0,5.2,f],[-11.5,5.2,f],[-11.5,7.65,f],[-14.78,7.65,f],[-14.78,9.42,f],[-12.76,9.42,f]]);
-   for(const [u,d,h] of [[-16.08,11.1,f],[-10.94,8.8,f+4*r],[-13,8.43,f],[-13,11.21,f],[-12,10,f+r],[-12.79,6.76,f]]){
+   for(const [u,d,h] of [[-16.08,11.91,f],[-11.28,10.95,f+4*r],[-13,8.43,f],[-14.49,10.9,f-1.525],
+    [-12.88,10,f+r/6],[-12.79,6.76,f],[-14.38,12.53,f+r],[-15.45,11.17,f+r],[-16.08,11.91,f+r/3]]){
     if(hallTest.walkHeight(u,d,h,f,r)!==null)throw Error('Unsafe stair opening '+[u,d,h]);
    }
    let [x,z,y]=points[0],n=0;
@@ -115,8 +115,9 @@ async function main(){
    }
   }
   await p.keyboard.press('b');await ready();
-  for(const [id,name] of [['flight','西南安全梯上行'],['landing-4','4F安全梯平台']]){
+  for(const [id,name] of [['flight','西南安全梯上行'],['landing-4','4F安全梯平台'],['wallrun-3','安全梯白墙折返'],['returnrun-4','安全梯窗前上行'],['wallrun-5','5F安全梯封顶'],['returnrun-5','5F安全梯上行']]){
    await p.evaluate(id=>location.hash='hall-'+id,id);await shot(name);
+   if(id==='wallrun-5')assert.equal(await p.getAttribute('#scene','data-floor'),'5');
   }
   await p.keyboard.press('b');await ready();
   await p.click('#hallMap [data-wing="ne"]');await ready();

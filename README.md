@@ -29,7 +29,7 @@ npm run verify
 
 ## 项目入口
 
-- [潇湘校区三维漫游 v0.10.0](art/campus/overview/README.md)统一了校园鸟瞰与 B、C 座五层室内。解压[最新校区离线包（含 GLB）](art/campus/packs/xiaoxiang-campus-v0.10.0.zip)，打开 index.html，按 B 或 C 进入教学楼，二楼可步行过桥。另有[场景道具包](art/campus/packs/xiaoxiang-props-v1.zip)。
+- [潇湘校区三维漫游 v0.10.2](art/campus/overview/README.md)统一了校园鸟瞰与 B、C 座五层室内。解压[最新校区离线包（含 GLB）](art/campus/packs/xiaoxiang-campus-v0.10.2.zip)，打开 index.html，按 B 或 C 进入教学楼，二楼可步行过桥。另有[场景道具包](art/campus/packs/xiaoxiang-props-v1.zip)。
 - [校园场景道具库](art/campus/props/README.md) 提供 16 件静态道具的近远景模型、离线预览和导出方法。
 - [文档规范与索引](docs/README.md)说明每类更新写在哪里。[开发记录](docs/devlog/README.md)提供模板和实际示例。
 - [初版规划](docs/plans/2026-12-29-1304-feat-csu-xiaoxiang-sandbox-plan.md) 提供玩法、键位、八个开发单元、依赖顺序与验收目标。
