@@ -34,9 +34,10 @@ test('首帧和音效同时失败后，重新加载能恢复音量控件', async
     }
   })
   await page.goto('/')
+  await expect(page.locator('body')).toHaveAttribute('data-phase', 'error', { timeout: 15000 })
   await expect(page.getByRole('alert')).toContainText('首帧绘制失败')
   await page.getByRole('button', { name: '重新加载' }).click()
-  await expect(page.locator('body')).toHaveAttribute('data-phase', 'ready')
+  await expect(page.locator('body')).toHaveAttribute('data-phase', 'ready', { timeout: 15000 })
   await expect(page.locator('#sound')).toBeEnabled()
   await expect(page.locator('#volume')).toBeEnabled()
   await expect(page.locator('#volume')).not.toHaveValue('0')

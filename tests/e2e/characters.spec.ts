@@ -28,6 +28,7 @@ test('角色预览可旋转，取消不保存，确认后刷新保留角色和�
   await page.locator('#equip').click()
   await expect(page.locator('body')).toHaveAttribute('data-phase','ready')
   await page.reload()
+  await expect(page.locator('body')).toHaveAttribute('data-phase','ready',{timeout:15000})
   await expect(page.locator('#enter')).toBeVisible()
   await page.keyboard.press('c')
   await expect(title).toHaveText('先锋')
