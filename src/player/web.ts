@@ -55,7 +55,7 @@ export class WebSwing {
     this.links=this.tension=this.time=0
   }
 
-  attach(point:Vector3,position:Vector3,v:Vector3) {
+  attach(point:Vector3,position:Vector3,v:Vector3,airborne=false) {
     this.time=0
     this.links++
     this.length=position.distanceTo(point)
@@ -66,7 +66,7 @@ export class WebSwing {
     const toward=this.toward.subVectors(point,position)
     toward.y=0
     toward.normalize()
-    if(!this.active) {
+    if(!this.active && !airborne) {
       v.addScaledVector(toward,12)
       v.y=MathUtils.clamp(this.length*.33,10,18)
     } else {

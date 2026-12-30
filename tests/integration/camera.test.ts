@@ -100,3 +100,22 @@ it('持续前进时胶囊被完整墙面挡住', () => {
   expect(player.position.z).toBeGreaterThan(start.z - 1.6)
   world.free()
 })
+
+it('第三人称俯冲镜头能拍到下方且与第一人称命中同一点',()=>{
+  const {world,box}=buildWorld([])
+  try {
+    const target=box([0,24,-32],[6,6,.5])
+    world.step()
+    const camera=new PerspectiveCamera(58,16/9,.045,450)
+    const rig=new CameraRig(camera)
+    const from=new Vector3(0,24,0)
+    const third=rig.update(world,from,direction,1,'hero',-20)
+    expect(camera.position.y).toBeGreaterThan(26)
+    expect(camera.getWorldDirection(new Vector3()).y).toBeLessThan(-.3)
+    expect(third.collider?.handle).toBe(target.handle)
+    rig.toggle()
+    const first=rig.update(world,from,direction,1/60,'hero',-20)
+    expect(first.point.distanceTo(third.point)).toBeLessThan(.001)
+    expect(camera.getWorldDirection(new Vector3()).distanceTo(direction)).toBeLessThan(.001)
+  } finally {world.free()}
+})

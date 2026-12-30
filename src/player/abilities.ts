@@ -7,12 +7,12 @@ import {eachPart} from '../weapons/special'
 import type {Part} from '../world/campus'
 import {trace,type Aim} from './aim'
 import {Snap,snapRadius} from './snap'
+import {SkySwing} from './sky-swing'
 import {WebSwing,findWeb} from './web'
-import type {Player} from './controller'
+import {flightCeiling,type Player} from './controller'
 import {isSpecialist,type Character} from './characters'
 
 const recovery={iron:.46,spider:1.2,thanos:2.8}
-const ceiling=95
 
 export class Abilities {
   flying=false
@@ -24,6 +24,7 @@ export class Abilities {
   missed=0
   private liftOff=0
   private web=new WebSwing()
+  private sky=new SkySwing()
   private snap?:Snap
   private nextSearch=0
   private chaining=false
@@ -32,12 +33,15 @@ export class Abilities {
   private wish=new Vector3()
 
   constructor(public id:Character) {}
-  get attached() { return this.id==='spider' && !!this.anchor }
+  get skyPhase() { return this.sky.phase }
+  get webPoint() { return this.id==='spider'?this.sky.point??this.anchor?.point:undefined }
+  get attached() { return !!this.webPoint }
+  get verticalSpeed() { return this.velocity.y }
   get ready() { return isSpecialist(this.id)?1-this.cooldown/recovery[this.id]:1 }
-  get moving() { return this.flying||this.web.active }
-  get tension() { return this.web.tension }
+  get moving() { return this.flying||this.web.active||this.sky.active }
+  get tension() { return this.sky.point?1:this.web.tension }
   get speed() { return this.velocity.length() }
-  get links() { return this.web.links }
+  get links() { return this.sky.active?this.sky.links:this.web.links }
   get snapRadius() { return snapRadius(this.charge) }
 
   cancelSnap() { this.snap=undefined }
@@ -46,19 +50,31 @@ export class Abilities {
     this.anchor=undefined
     this.flying=this.chaining=false
     this.web.clear()
+    this.sky.clear()
     if(reset) this.cancelSnap()
     this.velocity.setScalar(0)
     this.liftOff=this.charge=this.flash=this.missed=0
     if(reset) this.delay={iron:0,spider:0,thanos:0}
   }
 
-  release() {
-    this.chaining=false
-    if(this.attached) this.anchor=undefined
+  startSky(physics:Physics,player:Player) {
+    if(this.id!=='spider') return
+    this.release('surface')
+    this.missed=0
+    this.sky.start(physics,player,this.velocity,this.moving)
+    this.web.clear()
+  }
+
+  release(mode:'surface'|'sky'|'both'='both') {
+    if(mode!=='surface') this.sky.release()
+    if(mode!=='sky') {
+      this.chaining=false
+      if(this.id==='spider') this.anchor=undefined
+    }
   }
 
   kickOff() {
-    if(!this.attached) return false
+    if(!this.attached || this.sky.phase==='launch') return false
     this.release()
     const v=this.velocity
     v.x*=1.13
@@ -112,12 +128,13 @@ export class Abilities {
       this.velocity.setScalar(0)
       return
     }
-    if(this.id==='spider') {
+    const valid=aim?.collider && physics.byHandle.has(aim.collider.handle) &&
+      (this.id!=='spider' || (aim.point.y>position.y+1 && aim.point.distanceTo(position)>=4))
+    if(this.id==='spider' && (valid || !this.sky.active)) {
       this.chaining=true
       this.nextSearch=.15
     }
-    if(!aim?.collider || !physics.byHandle.has(aim.collider.handle) ||
-      (this.id==='spider' && (aim.point.y<=position.y+1 || aim.point.distanceTo(position)<4))) {
+    if(!valid) {
       this.missed=1
       return
     }
@@ -125,7 +142,8 @@ export class Abilities {
     this.anchor=aim
     this.charge=0
     if(this.id==='spider') {
-      this.web.attach(aim.point,position,this.velocity)
+      this.web.attach(aim.point,position,this.velocity,this.sky.active)
+      this.sky.clear()
     }
   }
 
@@ -133,6 +151,7 @@ export class Abilities {
   // never pushes outwards. Only the taut radial component is constrained.
   motion(dt:number,player:Player,right:number,forward:number,lift:number) {
     if(!this.moving) return
+    if(this.sky.active) return this.sky.step(dt,player,this.velocity,right,forward)
     const {velocity:v,wish,anchor}=this
     const {yaw,position}=player
     const s=Math.sin(yaw),c=Math.cos(yaw)
@@ -150,7 +169,7 @@ export class Abilities {
       }
       this.web.swing(dt,position,v,wish,anchor)
     }
-    v.y=Math.min(v.y,Math.max(0,(ceiling-position.y)/dt))
+    v.y=Math.min(v.y,Math.max(0,(flightCeiling-position.y)/dt))
     return v
   }
 

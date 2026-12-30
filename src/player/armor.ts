@@ -356,7 +356,7 @@ export function armor() {
       return root.visible ? gun.localToWorld(tip) : camera.localToWorld(held.localToWorld(tip))
     },
     pose(yaw: number, pitch: number, stride: number, aspect: number, kick: number, charge=0, time=0, greeting=false,air=false,raised=false,flash=0,
-      swingPitch?:number,swingRoll=0,jump=0) {
+      swingPitch?:number,swingRoll=0,jump=0,skyRise?:number) {
       const character=appearance.id
       for (const {jaw,side} of jaws) jaw.position.x=side*charge*.045
       root.rotation.y = yaw
@@ -368,7 +368,8 @@ export function armor() {
       torso.position.y = Math.abs(step)*.023
       torso.rotation.z = step*.023
       torso.position.z = kick*.06
-      arms.visible = !greeting
+      arms.visible = !greeting && skyRise===undefined
+      held.visible = skyRise===undefined
       scout.rotation.y=greeting ? Math.PI+.35 : 0
       for(const part of relaxed) part.visible=greeting
       arms.position.set(.275,1.34+torso.position.y,-.1+torso.position.z)
@@ -377,7 +378,7 @@ export function armor() {
       gloves.rotation.y=-.26
       if(isSpecialist(character)) {
         const pilot=pilots[character]
-        pilot.pose(time,step,pitch,kick,!greeting,air,raised,flash,swingPitch,swingRoll,jump)
+        pilot.pose(time,step,pitch,kick,!greeting,air,raised,flash,swingPitch,swingRoll,jump,skyRise)
         pilot.root.rotation.y=greeting ? Math.PI+.35 : 0
         arms.position.set(character==='thanos'?.32:.25,1.435+Math.sin(pitch)*.51,-.51*Math.cos(pitch)+kick*.045)
       } else if(character!=='scout') {

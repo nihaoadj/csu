@@ -5,6 +5,7 @@ import { PLAYER } from '../physics/world'
 const spawn = new Vector3(-29.6, .91, 58.1)
 const yaw = -.323
 const pitch = .146
+export const flightCeiling = 95
 const jumpSpeed = 7.8
 const graceSeconds = .095
 const bufferSeconds = .12

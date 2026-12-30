@@ -59,7 +59,7 @@ export function specialist(id:Specialist) {
   const alternate=titan?root.getObjectByName('alternate'):undefined
   const paw=iron?crimson:spider?gloveRed:skin
   function pose(time:number,step:number,pitch:number,kick:number,armed:boolean,air=false,raised=false,flash=0,
-    swingPitch?:number,swingRoll=0,jump=0) {
+    swingPitch?:number,swingRoll=0,jump=0,skyRise?:number) {
     // The hand is raised toward the target while the opposite hand keeps
     // its grip on the selected gun. The shoulders pivot about the clavicles.
     const floating=air && iron
@@ -67,22 +67,28 @@ export function specialist(id:Specialist) {
     // The web arm follows its anchor independently of the weapon. Tuck the
     // knees under load, then stretch the trailing leg and free arm on release.
     const tethered=suspended && swingPitch!==undefined
-    const elevation=tethered?T.MathUtils.clamp(swingPitch,-.42,1.54):0
+    const free=skyRise!==undefined
+    const elevation=tethered?T.MathUtils.clamp(swingPitch,-.42,free?2.61:1.54):0
     const bank=tethered?T.MathUtils.clamp(swingRoll,-.52,.52):0
     const tuck=T.MathUtils.smoothstep(elevation,.12,1.51)
     const walk=air?0:step
+    // Change silhouette from a streamlined dive to a tucked upswing.
+    // The web hand counter-rotates at the shoulder as the pivot goes behind.
+    const lean=free?(tethered?.64*skyRise:-.69+.45*skyRise):0
     body.position.z=kick*3
     body.position.y=92+Math.sin(time*2.7)*.33+Math.abs(walk)*1.55
     body.rotation.x=floating?-.26:tethered?-.1+.24*tuck:suspended?-.18:-jump*.15
-    body.rotation.y=armed?walk*.06:-.04
+    if(free) body.rotation.x=lean
+    body.rotation.y=free?(tethered?-.28:.18):armed?walk*.06:-.04
     body.rotation.z=-.51*bank
     head.rotation.x=(tethered?pitch*.4+elevation*.23:pitch*.58)-body.rotation.x
-    head.rotation.y=armed?0:.055
+    if(free) head.rotation.x=T.MathUtils.clamp(pitch*.38-body.rotation.x,-.67,.74)
+    head.rotation.y=free?-body.rotation.y:armed?0:.055
     head.rotation.z=.32*bank
     const bare=!armed && alternate?.visible
     for(const {side,arm,elbow,hand,hip,knee,foot,gesture} of limbs) {
       const off=side<0
-      const aim=armed && (!off || raised)
+      const aim=armed && ((!off && !free) || (off && raised))
       const web=tethered && off
       const snap=titan && off && raised
       const flex=bare && off
@@ -90,7 +96,9 @@ export function specialist(id:Specialist) {
       const bend=web?.29-.17*tuck:snap||flex?2.12:aim?off?.14:.46:titan?.225:iron?.187:.169
       const reach=web?elevation:pitch
       const spread=web?-.16+.47*bank:suspended&&!aim?-.97:side*(flex||snap?.5:aim?.053:titan?.468:iron?.181:.161)
-      arm.rotation.set(aim?Math.PI/2+reach-body.rotation.x-bend*.7:armRest(),
+      if(free && !aim) {
+        arm.rotation.set(tethered?-.56:-.93+.2*skyRise,0,side*(tethered?.93:1.27+.27*skyRise))
+      } else arm.rotation.set(aim?Math.PI/2+reach-body.rotation.x-bend*.7:armRest(),
         0,spread-(off?0:.47*bank))
       function armRest() {
         if(floating) return -.27
@@ -116,6 +124,11 @@ export function specialist(id:Specialist) {
         hip.rotation.x=off?.91+.62*tuck:-.21+.67*tuck
         hip.rotation.z=side*(off?.43:.23)+.7*bank
         knee.rotation.x=off?-1.22-.68*tuck:-.53-.69*tuck
+      }
+      if(free) {
+        hip.rotation.x=lean+(off?1.13+.65*skyRise:-.12+.53*tuck)
+        hip.rotation.z=side*(off?.62:.32)+bank
+        knee.rotation.x=off?-1.55-.5*skyRise:-.35-.65*tuck
       }
       foot.rotation.set(air?-.22:.035,-side*(titan?.08:iron?.235:.198),air?0:-(hip.rotation.z+knee.rotation.z)*hip.scale.x,'XZY')
     }

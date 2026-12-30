@@ -82,23 +82,28 @@ async function createGame(session: Session) {
     suit.root.position.copy(eye)
     suit.root.position.y -= .9
     eye.y += .72
+    const sky=skill.skyPhase!=='idle'
+    const stowed=sky && !loadout.active && loadout.kick<.035
     const hit = rig.update(world,eye,player.direction,dt,
-      session.greeting?'welcome':isSpecialist(suit.character.id)?'hero':suit.character.id==='scout'?'armor':'mascot')
+      session.greeting?'welcome':isSpecialist(suit.character.id)?'hero':suit.character.id==='scout'?'armor':'mascot',
+      stowed && !preferences.reduced ? skill.verticalSpeed : undefined)
     suit.root.visible = rig.showBody
     const wide=rig.showBody && !preferences.reduced && skill.id==='spider' && skill.moving
-    const fov=wide?T.MathUtils.damp(camera.fov,58+skill.speed*.29,5,dt):58
+    const fov=wide?T.MathUtils.damp(camera.fov,58+Math.min(14,skill.speed*(sky?.38:.29)),5,dt):58
     if(Math.abs(camera.fov-fov)>.01 || (!wide && camera.fov!==58)) {
       camera.fov=fov
       camera.updateProjectionMatrix()
     }
-    const pivot=skill.attached?skill.anchor?.point:undefined
+    const pivot=skill.webPoint
     const dx=pivot?pivot.x-eye.x:0,dz=pivot?pivot.z-eye.z:0
-    const elevation=pivot?Math.atan2(pivot.y-eye.y,Math.hypot(dx,dz)):undefined
+    const depth=sky?-dx*Math.sin(player.yaw)-dz*Math.cos(player.yaw):Math.hypot(dx,dz)
+    const elevation=pivot?Math.atan2(pivot.y-eye.y,depth):undefined
     const bank=(dx*Math.cos(player.yaw)-dz*Math.sin(player.yaw))*.029
     const jump=player.jumping?1-T.MathUtils.smoothstep(Math.abs(player.verticalSpeed),1,8):0
     suit.pose(player.yaw, player.pitch, player.moving ? player.stride : 0, camera.aspect,
       preferences.reduced ? 0 : loadout.kick,loadout.charge,preferences.reduced?0:elapsed,session.greeting,
-      skill.moving,!!skill.anchor||skill.flash>0,skill.flash/.29,elevation,bank,jump)
+      skill.moving,!!pivot||!!skill.anchor||skill.flash>0,skill.flash/.29,elevation,bank,jump,
+      stowed?T.MathUtils.clamp(skill.verticalSpeed/20,-1,1):undefined)
     return hit
   }
 
@@ -233,6 +238,7 @@ async function createGame(session: Session) {
     const wasJumping=player.jumping
     const wasAirborne=skill.moving
     const links=skill.links
+    const descending=skill.skyPhase==='swing' && skill.verticalSpeed<0
     snap.update(dt)
     fx.update(dt)
     effects.update(dt)
@@ -255,8 +261,15 @@ async function createGame(session: Session) {
         if(skill.kickOff()) audio?.play(session.audio,preferences.volume,'leap')
         else if(!skill.flying) player.jump()
         continue
+      } else if(command==='sky' || command==='dropSky') {
+        if(command==='dropSky') skill.release('sky')
+        else if(skill.id==='spider') {
+          skill.startSky(physics,player)
+          if(skill.skyPhase==='launch') audio?.play(session.audio,preferences.volume,'web')
+        }
+        continue
       } else if(command==='ability' || command==='strike' || command==='unhook') {
-        if(command==='unhook') skill.release()
+        if(command==='unhook') skill.release('surface')
         else useSkill(command==='strike')
         continue
       } else if (command === 'view') {
@@ -287,6 +300,9 @@ async function createGame(session: Session) {
     const velocity=skill.motion(dt,player,controls.right,controls.forward,controls.lift)
     player.step(dt,controls.right,controls.forward,velocity)
     if(skill.links>links) audio?.play(session.audio,preferences.volume,'web')
+    if(descending && skill.skyPhase==='swing' && skill.verticalSpeed>=0) {
+      audio?.play(session.audio,preferences.volume,'swoop')
+    }
     if(!wasJumping && player.jumping) audio?.play(session.audio,preferences.volume,'leap')
     if((wasJumping || wasAirborne) && !skill.moving && player.grounded) audio?.play(session.audio,preferences.volume,'land')
     world.timestep = dt

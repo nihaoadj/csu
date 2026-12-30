@@ -11,6 +11,8 @@ const framingDistance = 58
 export class CameraRig {
   third = true
   private reach = 1
+  private dip = 0
+  private view = new Vector3()
   readonly muzzle = new Vector3()
   private right = new Vector3()
   private ray = new Vector3()
@@ -22,19 +24,26 @@ export class CameraRig {
   reset() {
     this.third = true
     this.reach = 1
+    this.dip = 0
   }
 
-  update(world: RAPIER.World, eye: Vector3, dir: Vector3, dt: number, framing:'armor'|'mascot'|'welcome'|'hero'='armor') {
+  update(world: RAPIER.World, eye: Vector3, dir: Vector3, dt: number, framing:'armor'|'mascot'|'welcome'|'hero'='armor',swingSpeedY?:number) {
     const { camera, right, ray, offset, muzzle } = this
     right.set(-dir.z, 0, dir.x).normalize()
+    // Orbit the third-person lens down toward the roofs on a dive. Keep the
+    // actual aim ray independent so switching views never steers the player.
+    const slope=swingSpeedY===undefined?0:.36-MathUtils.clamp(swingSpeedY*.006,-.11,.14)
+    this.dip=this.third?MathUtils.damp(this.dip,slope,5,dt):0
+    const tilt=this.dip*(1-MathUtils.smoothstep(Math.abs(dir.y),.22,.75))
+    const view=this.view.copy(dir).applyAxisAngle(right,-tilt)
     camera.position.copy(eye)
     if (this.third) {
       const welcome=framing==='welcome'
-      const distance=framing==='hero'?4.49:welcome?4.6:framing==='mascot'?3.52:2.10
-      const side = Math.min(welcome?1.7:framing==='mascot'?1.31:framing==='hero'?1.16:.92, distance*.27 * camera.aspect)
+      const distance=framing==='hero'?4.49+tilt*1.7:welcome?4.6:framing==='mascot'?3.52:2.10
+      const side = Math.min(welcome?1.7:framing==='mascot'?1.31:framing==='hero'?1.16-tilt*1.27:.92, distance*.27 * camera.aspect)
       // Lift along the screen's up axis when looking down, clear of the helmet.
       const lift = .205 + Math.max(0, -dir.y) * 1.1
-      offset.crossVectors(right,dir).multiplyScalar(lift).addScaledVector(dir,-distance).addScaledVector(right,side)
+      offset.crossVectors(right,view).multiplyScalar(lift).addScaledVector(view,-distance).addScaledVector(right,side)
       if(welcome) offset.y=-.13
       offset.y = Math.max(-1.32, offset.y)
       const wall = world.castShape(eye, upright, offset, lens, .01, 1, true, undefined, PLAYER)
@@ -42,7 +51,7 @@ export class CameraRig {
       this.reach = Math.min(available, MathUtils.damp(this.reach, available, 12, dt))
       camera.position.addScaledVector(offset, this.reach)
     }
-    ray.copy(eye).addScaledVector(dir, framingDistance)
+    ray.copy(eye).addScaledVector(view, framingDistance)
     if(framing==='welcome') ray.y=eye.y+(camera.aspect<1?-.075:.034)*framingDistance
     camera.lookAt(ray)
     camera.updateMatrixWorld()

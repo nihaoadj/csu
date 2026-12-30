@@ -72,7 +72,7 @@ class ImpactAudio {
     this.loop = undefined
   }
 
-  play(ctx: AudioContext | undefined, volume: number, hit: Impact | 'web' | 'leap' | 'land' | 'reset' | 'throw' | 'collapse' | {reward:ScoreCue,multiplier:number}) {
+  play(ctx: AudioContext | undefined, volume: number, hit: Impact | 'web' | 'swoop' | 'leap' | 'land' | 'reset' | 'throw' | 'collapse' | {reward:ScoreCue,multiplier:number}) {
     if (!ctx || !volume || ctx.state !== 'running') return
     if (!this.bus) {
       this.bus = ctx.createGain()
@@ -86,12 +86,12 @@ class ImpactAudio {
     const { bus, noise } = this
     bus.gain.value = volume
     const now = ctx.currentTime
-    const burst = (hz: number, gain: number, delay: number, length: number, end?: number) => {
+    const burst = (hz: number, gain: number, delay: number, length: number, end?: number, attack=.004) => {
       if (this.playing.size >= 48) return
       const start = now + delay
       const envelope = ctx.createGain()
       envelope.gain.setValueAtTime(0,start)
-      envelope.gain.linearRampToValueAtTime(gain,start+.004)
+      envelope.gain.linearRampToValueAtTime(gain,start+attack)
       envelope.gain.exponentialRampToValueAtTime(.0001,start+length)
       envelope.connect(bus)
       let source: AudioScheduledSourceNode
@@ -125,6 +125,10 @@ class ImpactAudio {
       burst(4000,.36,0,.08)
       burst(1370,.11,.012,.15,215)
       return burst(620,.19,.028,.21)
+    }
+    if(hit==='swoop') {
+      burst(880,.16,0,.52,undefined,.11)
+      return burst(320,.45,.045,.77,undefined,.15)
     }
     if(hit==='leap') return burst(1050,.18,0,.19)
     if(hit==='land') {

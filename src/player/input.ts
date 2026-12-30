@@ -4,7 +4,7 @@ import { weapons, type Weapon } from '../weapons/pulse'
 
 export class Controls {
   private keys = new Set<string>()
-  private events: ('jump' | 'ability' | 'strike' | 'unhook' | 'view' | 'reset' | 'fire' | 'release' | 'cancel' | Weapon | { x: number; y: number })[] = []
+  private events: ('jump' | 'sky' | 'dropSky' | 'ability' | 'strike' | 'unhook' | 'view' | 'reset' | 'fire' | 'release' | 'cancel' | Weapon | { x: number; y: number })[] = []
   private drag?: { x: number; y: number }
   private listeners = new AbortController()
 
@@ -35,6 +35,7 @@ export class Controls {
       if(e.code==='Space') e.preventDefault()
       if(e.repeat) return
       if(e.code==='Space') this.events.push('jump')
+      if(e.code==='KeyQ') this.events.push('sky')
       if(e.code==='KeyF') this.events.push('ability')
       if(e.code==='KeyE') this.events.push('strike')
       this.keys.add(e.code)
@@ -54,7 +55,9 @@ export class Controls {
       if (e.button === 2) this.drag = undefined
     }, { signal })
     window.addEventListener('keyup', e => {
-      if(this.keys.delete(e.code) && e.code==='KeyF') this.events.push('unhook')
+      if(!this.keys.delete(e.code)) return
+      if(e.code==='KeyQ') this.events.push('dropSky')
+      if(e.code==='KeyF') this.events.push('unhook')
     }, { signal })
   }
 

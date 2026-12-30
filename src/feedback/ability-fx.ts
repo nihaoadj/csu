@@ -4,6 +4,7 @@ import type {Abilities} from '../player/abilities'
 const tau=Math.PI*2
 const sections=120, fibres=3, faces=5
 const ring=faces*fibres
+const skyNormal=new T.Vector3(0,-1,0)
 const forward=new T.Vector3(0,0,1)
 
 // Three interwoven filaments. Keep the cross sections and triangle indices
@@ -72,6 +73,8 @@ function webAnchor() {
 
 export class AbilityFX {
   private silk=braidedSilk()
+  private castTime=0
+  private lastKnot=-1
   private target=webAnchor()
   private axis=new T.Vector3()
   private down=new T.Vector3()
@@ -84,13 +87,28 @@ export class AbilityFX {
 
   draw(skill:Abilities,origin:T.Vector3,time:number) {
     const {mesh,positions,profile}=this.silk
-    const {anchor,attached}=skill
-    mesh.visible=this.target.visible=attached
-    if(!attached || !anchor) return
-    const {point,normal}=anchor
+    const point=skill.webPoint
+    mesh.visible=this.target.visible=!!point
+    if(!point) {
+      this.lastKnot=-1
+      return
+    }
+    // Unspool from the wrist. This only controls the visible triangles,
+    // leaving the simulation and the exact catch time independent of FPS.
+    const sky=!skill.anchor
+    const knot=sky?skill.links:-1
+    if(knot!==this.lastKnot) {
+      this.lastKnot=knot
+      this.castTime=time
+    }
+    const travel=sky && time?Math.min(1,.08+(time-this.castTime)/.085):1
+    mesh.geometry.setDrawRange(0,Math.ceil(sections*travel)*ring*6)
+    this.target.visible=travel===1
+    const normal=skill.anchor?.normal??skyNormal
+    this.target.scale.setScalar(sky?2.6:1)
     this.target.position.copy(point).addScaledVector(normal,.035)
     this.target.quaternion.setFromUnitVectors(forward,normal)
-    const span=this.axis.subVectors(this.target.position,origin).addScaledVector(normal,.18).length()
+    const span=this.axis.subVectors(this.target.position,origin).addScaledVector(normal,.18*this.target.scale.x).length()
     mesh.position.copy(origin)
     mesh.quaternion.setFromUnitVectors(forward,this.axis.normalize())
     // Project gravity into the plane normal to the line so a vertical web
@@ -100,7 +118,7 @@ export class AbilityFX {
     const sag=Math.min(1.8,span*.09)*slack
     for(let i=0;i<=sections;i++) {
       const t=i/sections,bow=4*t*(1-t)
-      const flutter=time?sag*.1*bow*Math.sin(12*tau*t-17*time):0
+      const flutter=time?bow*(sag*.1+.17*(1-travel))*Math.sin((travel<1?3:12)*tau*t-17*time):0
       const x=down.x*sag*bow-down.y*flutter
       const y=down.y*sag*bow+down.x*flutter
       // Keep far sections legible against the sky without a thick wrist.
