@@ -1,6 +1,8 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import type { Appearance } from './characters'
+import {isSpecialist,type Appearance} from './characters'
+import {finishCharacters} from './heroes/finish'
+import {specialist,costume} from './specialists'
 import { mascot, setExpression } from './mascots'
 import type { Vec3 } from '../world/campus'
 import { colors, type Weapon } from '../weapons/pulse'
@@ -222,8 +224,11 @@ export function armor() {
   const root = new T.Group()
   const torso = new T.Group()
   const scout = new T.Group()
-  const avatars = { ink:mascot('ink'),ember:mascot('ember'),luna:mascot('luna') }
-  const models={ink:avatars.ink.root,ember:avatars.ember.root,luna:avatars.luna.root,scout}
+  const pilots={iron:specialist('iron'),spider:specialist('spider'),thanos:specialist('thanos')}
+  const avatars = { ...pilots,ink:mascot('ink'),ember:mascot('ember'),luna:mascot('luna') }
+  const models={ink:avatars.ink.root,ember:avatars.ember.root,luna:avatars.luna.root,scout,
+    iron:pilots.iron.root,spider:pilots.spider.root,thanos:pilots.thanos.root}
+  const disposeFinish=finishCharacters(Object.values(pilots).map(p=>p.root))
   root.add(...Object.values(models))
   scout.add(torso)
   const head = helmet(torso)
@@ -304,23 +309,34 @@ export function armor() {
   mitten.rotation.y=-.35
   const support=attach(arms,new T.SphereGeometry(1,24,18),avatars.ink.paw,[0,-.132,-.293])
   support.scale.set(.115,.127,.172)
+  const gloves=new T.Group()
+  eyeCamera.add(gloves)
+  for(const pilot of Object.values(pilots)) {
+    gloves.add(pilot.glove)
+  }
   let appearance:Appearance={id:'ink',expression:'happy'}
   function choose(next:Appearance) {
     appearance=next
     const {id,expression}=next
     setExpression(models.ink,expression)
+    if(isSpecialist(id)) {
+      costume(models[id],id,next.styles)
+      costume(pilots[id].glove,id,next.styles)
+    }
     for(const model of Object.values(models)) model.visible=model===models[id]
     sleeves.visible=grip.visible=id==='scout'
-    support.visible=mitten.visible=id!=='scout'
+    support.visible=id!=='scout' && !isSpecialist(id)
+    mitten.visible=id!=='scout'
     if(id!=='scout') {
       support.material=mitten.material=avatars[id].paw
-      models[id].scale.setScalar(id==='luna'?1.11:1.2)
+      for(const [index,pilot] of Object.values(pilots).entries()) gloves.children[index]!.visible=pilot===avatars[id]
+      models[id].scale.setScalar(isSpecialist(id)?1:id==='luna'?1.11:1.2)
     }
   }
   choose(appearance)
   let heavy=false
   return {
-    root, first, eyeCamera, models, choose,
+    root, first, eyeCamera, models, choose,disposeFinish,
     get character() { return appearance },
     select(weapon: Weapon) {
       heavy=weapon==='rail' || weapon==='arc' || weapon==='nova'
@@ -329,17 +345,24 @@ export function armor() {
         held.children[i]!.visible = model.visible = model === tools[weapon]
       }
     },
+    skillPoint(camera:T.PerspectiveCamera) {
+      const {id}=appearance
+      if(!isSpecialist(id)) return root.position.clone()
+      return root.visible ? pilots[id].emitter.getWorldPosition(new T.Vector3())
+        : camera.localToWorld(pilots[id].firstEmitter.getWorldPosition(new T.Vector3()))
+    },
     emissionPoint(camera: T.PerspectiveCamera) {
       const tip = new T.Vector3(0,.01,-.835)
       return root.visible ? gun.localToWorld(tip) : camera.localToWorld(held.localToWorld(tip))
     },
-    pose(yaw: number, pitch: number, stride: number, aspect: number, kick: number, charge=0, time=0, greeting=false) {
+    pose(yaw: number, pitch: number, stride: number, aspect: number, kick: number, charge=0, time=0, greeting=false,air=false,raised=false,flash=0,
+      swingPitch?:number,swingRoll=0,jump=0) {
       const character=appearance.id
       for (const {jaw,side} of jaws) jaw.position.x=side*charge*.045
       root.rotation.y = yaw
       head.rotation.x = pitch * .62
       arms.rotation.x = pitch + kick*.1
-      const step = Math.sin(stride)
+      const step = T.MathUtils.lerp(Math.sin(stride),.93,jump)
       legs[0]!.rotation.x = step*.48
       legs[1]!.rotation.x = -step*.48
       torso.position.y = Math.abs(step)*.023
@@ -349,7 +372,15 @@ export function armor() {
       scout.rotation.y=greeting ? Math.PI+.35 : 0
       for(const part of relaxed) part.visible=greeting
       arms.position.set(.275,1.34+torso.position.y,-.1+torso.position.z)
-      if(character!=='scout') {
+      gloves.visible=raised && isSpecialist(character)
+      gloves.position.set(-Math.min(.225,.18*aspect),character==='thanos'?-.173:-.156,character==='thanos'?-.64:-.53)
+      gloves.rotation.y=-.26
+      if(isSpecialist(character)) {
+        const pilot=pilots[character]
+        pilot.pose(time,step,pitch,kick,!greeting,air,raised,flash,swingPitch,swingRoll,jump)
+        pilot.root.rotation.y=greeting ? Math.PI+.35 : 0
+        arms.position.set(character==='thanos'?.32:.25,1.435+Math.sin(pitch)*.51,-.51*Math.cos(pitch)+kick*.045)
+      } else if(character!=='scout') {
         const avatar=avatars[character]
         avatar.pose(time,step,pitch,kick,!greeting)
         avatar.root.rotation.y=greeting ? Math.PI+.35 : 0

@@ -40,7 +40,7 @@ export class Loadout {
     }
   }
 
-  private detach = (part:Part,hit:Impact) => {
+  detach = (part:Part,hit:Impact) => {
     this.detached.set(part.id,hit)
     this.round.parts.detach(part)
   }

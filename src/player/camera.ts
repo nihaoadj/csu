@@ -24,14 +24,14 @@ export class CameraRig {
     this.reach = 1
   }
 
-  update(world: RAPIER.World, eye: Vector3, dir: Vector3, dt: number, framing:'armor'|'mascot'|'welcome'='armor') {
+  update(world: RAPIER.World, eye: Vector3, dir: Vector3, dt: number, framing:'armor'|'mascot'|'welcome'|'hero'='armor') {
     const { camera, right, ray, offset, muzzle } = this
     right.set(-dir.z, 0, dir.x).normalize()
     camera.position.copy(eye)
     if (this.third) {
       const welcome=framing==='welcome'
-      const distance=welcome?4.6:framing==='mascot'?3.52:2.10
-      const side = Math.min(welcome?1.7:framing==='mascot'?1.31:.92, distance*.27 * camera.aspect)
+      const distance=framing==='hero'?4.49:welcome?4.6:framing==='mascot'?3.52:2.10
+      const side = Math.min(welcome?1.7:framing==='mascot'?1.31:framing==='hero'?1.16:.92, distance*.27 * camera.aspect)
       // Lift along the screen's up axis when looking down, clear of the helmet.
       const lift = .205 + Math.max(0, -dir.y) * 1.1
       offset.crossVectors(right,dir).multiplyScalar(lift).addScaledVector(dir,-distance).addScaledVector(right,side)

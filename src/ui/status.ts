@@ -58,6 +58,13 @@ export function status(total: number) {
         : held ? '已聚拢 ' + held + ' 块 · 松开抛散' : '范围内无可吸附物'
       if (hint !== action.textContent) action.textContent = hint
     },
+    snap(stage:number) {
+      if(stage===1) beforeShot=displayed
+      notice.textContent=stage===1?'响指 · 聚变':stage===2?'空间坍缩':'无限冲击'
+      hud.style.setProperty('--material',stage===3?'#ffcf65':'#eac5ff')
+      time=.8
+      reticle.classList.add('hit')
+    },
     wave(radius:number) {
       notice.textContent = radius===16 ? '终极冲击' : '核心爆发'
       time=.8

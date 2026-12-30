@@ -164,10 +164,11 @@ export class SpecialFX {
   private sparks:Ejecta
   private core = new T.Mesh(new T.IcosahedronGeometry(1,2),new T.MeshBasicMaterial({color:0x260b27}))
   private shell=corona()
+  private imploding=false
   private radius=0
   private elapsed=0
   private bands = [hoop(),hoop(),hoop()]
-  private rings = Array.from({length:10},()=>({mesh:hoop(),age:1,size:1}))
+  private rings = Array.from({length:10},()=>({mesh:hoop(),age:1,size:1,inward:false}))
   private cursor=0
   private age=1
   private shake=0
@@ -179,11 +180,12 @@ export class SpecialFX {
     this.clear()
   }
 
-  private ring(point:T.Vector3,normal:T.Vector3,radius:number,color:number) {
+  private ring(point:T.Vector3,normal:T.Vector3,radius:number,color:number,inward=false) {
     const entry=this.rings[this.cursor]!
     this.cursor=(this.cursor+1)%this.rings.length
     entry.age=0
     entry.size=radius
+    entry.inward=inward
     entry.mesh.position.copy(point).addScaledVector(normal,.16)
     entry.mesh.quaternion.setFromUnitVectors(axis,normal)
     entry.mesh.material.color.setHex(color)
@@ -211,12 +213,13 @@ export class SpecialFX {
     const color=colors[weapon]
     if (part && (weapon!=='nova' || hit.wave)) this.sparks.emit(hit)
     if (hit.wave) {
+      this.imploding=!!hit.implosion
       this.radius=hit.wave
       this.elapsed=0
       this.shell.visible=true
       this.shell.position.copy(point)
-      this.ring(point,normal,hit.wave*1.28,color)
-      this.ring(point,new T.Vector3(0,1,.18).normalize(),hit.wave*1.42,0xff591c)
+      this.ring(point,normal,hit.wave*1.28,color,hit.implosion)
+      this.ring(point,new T.Vector3(0,1,.18).normalize(),hit.wave*1.42,0xff591c,hit.implosion)
       this.shake=.27+hit.wave*.031
     } else {
       this.beam.begin(color)
@@ -275,7 +278,7 @@ export class SpecialFX {
       this.elapsed+=dt
       const t=Math.min(1,this.elapsed/.45)
       this.shell.visible=t<1
-      this.shell.scale.setScalar(this.radius*(.18+Math.sqrt(t)))
+      this.shell.scale.setScalar(this.radius*(this.imploding?1-t*t:.18+Math.sqrt(t)))
       this.shell.material.uniforms.fade!.value=1-t
     }
     this.age+=dt
@@ -292,10 +295,14 @@ export class SpecialFX {
     for (const ring of this.rings) {
       if (!ring.mesh.visible) continue
       const progress=Math.min(1,(ring.age+=dt)/.52)
-      ring.mesh.scale.setScalar(ring.size*(.1+.9*Math.sqrt(progress)))
+      ring.mesh.scale.setScalar(ring.size*(ring.inward?1-progress:.1+.9*Math.sqrt(progress)))
       ring.mesh.material.opacity=1-progress
       ring.mesh.visible=progress<1
     }
+  }
+
+  aftershock(stage:number) {
+    this.shake=Math.max(this.shake,stage===3?.94:.49)
   }
 
   recoil(camera:T.PerspectiveCamera) {

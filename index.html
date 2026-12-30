@@ -6,6 +6,7 @@
   <title>裂境 · 潇湘校区</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./src/ui/game.css">
+  <link rel="stylesheet" href="./src/ui/score.css">
   <link rel="stylesheet" href="./src/ui/map.css">
   <link rel="stylesheet" href="./src/ui/characters.css">
 </head>
@@ -39,14 +40,27 @@
           <circle cx="30" cy="30" r="27" stroke="#ff386f" pathLength="1" stroke-dasharray="1" transform="rotate(-90 30 30)"/>
         </svg>
       </span>
+      <div id="gain" hidden><strong></strong><span></span></div>
       <div id="impact-note"><span id="notice" role="status"></span><strong id="chain"></strong></div>
     </div>
-    <div id="view-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="view">第三人称</span></div>
+    <div id="view-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span id="view">第三人称</span><span id="traversal" hidden></span></div>
     <div id="drag-hint" hidden>按住右键拖动瞄准</div>
+    <div id="award" hidden>
+      <svg id="award-sparks" viewBox="0 0 440 110" aria-hidden="true">
+        <path id="shards" fill="currentColor" d="M66 58 5 64l59-12zM92 32 54 12l43 16zM80 84l-33 17 39-12zM19 24l31 12-4 3zM148 14l-6-12 12 12z"/>
+        <use href="#shards" transform="translate(440 0) scale(-1 1)"/>
+      </svg>
+      <div id="award-title"><span></span></div>
+      <div id="award-detail"></div>
+    </div>
     <div id="damage">
       <div id="combo" hidden>
-        <strong id="multiplier"></strong><span id="streak"></span><em id="delta"></em><i id="meter"></i>
+        <div class="combo-head"><strong id="multiplier"></strong><span id="streak"></span></div>
+        <div class="combo-info"><span>本次连击</span><em id="delta"></em></div>
+        <div id="next-goal"></div>
+        <i id="meter"></i>
       </div>
+      <div id="record-flag" hidden>新纪录</div>
       <div class="points"><small>本局得分</small><b id="score">0</b></div>
       <div class="pieces">
       <svg viewBox="0 0 36 36" aria-hidden="true"><path d="m4 12 13-7 6 3-4 6 7-1-8 5zm0 3 12 6v12L4 26zm15 6 5-3-1 5 7-7v10l-11 7zM26 3l-3 8 7-4 1-6zm3 9 5-4 1 4-5 2z"/></svg>
@@ -54,6 +68,11 @@
       </div>
     </div>
     <div id="rack" aria-hidden="true"></div>
+    <div id="skills" hidden>
+      <div><strong></strong><kbd>E</kbd><span></span><b></b></div>
+      <div><kbd>F</kbd><small></small></div>
+      <i></i>
+    </div>
     <div id="weapon" data-tool="pulse">
       <div id="action" hidden></div>
       <div class="gun">
@@ -103,7 +122,12 @@
       <section class="results" aria-label="本局成绩">
         <div>本局得分<b id="result">0</b></div><div>最长连击<b id="longest">0</b></div><div>历史最高<b id="best">0</b></div>
       </section>
-      <small class="rules">枝叶 5 · 玻璃 10 · 金属 20 · 树干 25 · 墙体 30<br>2.5 秒内连续破坏，每 10 件提升一档，最高 5 倍</small>
+      <section class="breakdown" aria-label="得分明细">
+        <span>材料分<b id="base-score">0</b></span><span>倍率加成<b id="boost-score">0</b></span>
+        <span>连击奖励<b id="tier-score">0</b></span><span>速拆奖励<b id="rush-score">0</b></span>
+        <span>单次连击最高分<b id="best-chain">0</b></span>
+      </section>
+      <small class="rules">枝叶 5 · 玻璃 10 · 金属 20 · 树干 25 · 墙体 30<br>2.5 秒内接力，5 连击起领奖，500 连击达 10 倍<br>0.75 秒内每拆 15 件，额外奖励 300 分</small>
       <label>音效音量 <input id="volume" type="range" min="0" max="100" value="65"></label>
       <label>减少动态效果 <input id="reduce" type="checkbox"></label>
       <label>拖动瞄准（不锁定鼠标）<input id="drag" type="checkbox"></label>
@@ -118,6 +142,7 @@
   </div>
   <footer>
     <span><kbd>W A S D</kbd>移动</span>
+    <span><kbd>空格</kbd>跳跃</span>
     <span><kbd>左键</kbd>发射</span>
     <span><kbd>1–6</kbd>切换武器</span>
     <span><kbd>V</kbd>切换视角</span>
@@ -136,12 +161,14 @@
           <button id="turn-left" aria-label="向左旋转">‹</button>
           拖动旋转
           <button id="turn-right" aria-label="向右旋转">›</button>
+          <button id="inspect-hero" aria-pressed="false" hidden>查看细节</button>
         </div>
       </div>
       <div class="lineup">
         <div aria-live="polite">
           <h3><span id="hero-name"></span><small id="hero-tag"></small></h3>
           <p id="hero-story"></p>
+          <div id="costumes" role="group" aria-label="选择战衣" hidden></div>
           <div id="expressions" role="group" aria-label="蛋小黑的表情"></div>
         </div>
         <div id="roster"></div>

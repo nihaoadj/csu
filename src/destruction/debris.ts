@@ -98,6 +98,7 @@ export class Debris {
       if (hit.end) velocity.addScaledVector(normal,(i%2 ? -16 : 4)*(1+(hit.power ?? 0)*.6))
       if (hit.weapon==='arc') velocity.y += 4
       velocity.y += 2 + Math.random()*4
+      if(hit.implosion) velocity.subVectors(point,start).multiplyScalar(3.6).clampLength(4,35)
       const tumble = plate ? rotation : new T.Quaternion().setFromEuler(new T.Euler(rand(),rand(),rand()*Math.PI*2))
       const spin = plate ? 7 : 19
       const angular = { x: rand()*spin, y: rand()*spin, z: rand()*spin }

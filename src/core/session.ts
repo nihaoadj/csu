@@ -8,7 +8,7 @@ import { canvas, dragHint, enter, pauseButton, preferences, reset, setVolume, se
 export interface Game {
   readonly character: Appearance
   choose(appearance: Appearance): void
-  portrait(appearance: Appearance, angle: number, canvas: HTMLCanvasElement): void
+  portrait(appearance: Appearance, angle: number, canvas: HTMLCanvasElement, close?: boolean): void
   position: {x:number,z:number}
   travel(stop:Stop): void
   aerial(): string

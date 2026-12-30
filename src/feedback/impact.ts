@@ -181,7 +181,23 @@ export class ImpactFX {
     this.nextSecondary=(this.nextSecondary+1)%this.secondary.length
   }
 
-  emit(start: T.Vector3, hit: Impact, reduced: boolean) {
+  private boltWidth=1
+  private handShot=false
+  private end=new T.Vector3()
+  get palmActive() { return this.handShot && this.group.visible && this.bolts[0]!.visible }
+
+  // During flight only the origin follows the glove. Keep the physics hit
+  // fixed even if the player turns or changes view before the flash fades.
+  placeBolt(start:T.Vector3) {
+    this.muzzle.position.copy(start)
+    for(const bolt of this.bolts) {
+      bolt.position.lerpVectors(start,this.end,.5)
+      bolt.lookAt(this.end)
+      bolt.scale.z = start.distanceTo(this.end)
+    }
+  }
+
+  emit(start: T.Vector3, hit: Impact, reduced: boolean, hand=false) {
     this.repaired.visible = false
     this.reduced = reduced
     this.age = 0
@@ -190,11 +206,14 @@ export class ImpactFX {
     const { part, point, normal } = hit
     const material = part?.material
     this.center.copy(point).addScaledVector(normal,.09)
+    this.boltWidth=(hit.strength??1)>1?2.8:1
     const pulse = !hit.weapon || hit.weapon === 'pulse'
     const shot = pulse || hit.weapon==='rail' || hit.weapon==='arc' || hit.weapon==='nova'
     this.muzzle.visible = shot && !hit.wave
     for(const bolt of this.bolts) bolt.visible = pulse
-    this.muzzle.position.copy(start)
+    this.handShot=hand && pulse
+    this.end.copy(point)
+    this.placeBolt(start)
     this.flash.position.copy(this.center)
     const color=colors[hit.weapon ?? 'pulse']
     this.muzzle.material.color.setHex(color)
@@ -202,11 +221,6 @@ export class ImpactFX {
     this.flash.material.color.setHex(material==='stone'?0xffd6ac:color)
     this.light.color.setHex(color)
     this.light.position.copy(this.center).addScaledVector(normal,1.15)
-    for(const bolt of this.bolts) {
-      bolt.position.lerpVectors(start,point,.5)
-      bolt.lookAt(point)
-      bolt.scale.z = start.distanceTo(point)
-    }
     for(const ring of this.rings) {
       ring.visible = !!part
       ring.position.copy(this.center)
@@ -254,7 +268,7 @@ export class ImpactFX {
     this.muzzle.material.opacity = pulse*pulse
     this.bolts.forEach((bolt,i) => {
       bolt.visible &&= pulse > 0
-      bolt.scale.x = bolt.scale.y = (.012+.05*i) * (pulse+.15)
+      bolt.scale.x = bolt.scale.y = (.012+.05*i) * (pulse+.15) * this.boltWidth
       bolt.material.opacity = pulse*(i === 0 ? 1 : .42)
     })
     this.flash.scale.setScalar((1.55 + t * 14)*size)

@@ -8,7 +8,7 @@ type Detach = (part: Part, hit: Impact) => void
 const up = new Vector3(0,1,0)
 const identity = new Quaternion()
 
-function each(physics: Physics, point: Vector3, shape: RAPIER.Shape,
+export function eachPart(physics: Physics, point: Vector3, shape: RAPIER.Shape,
   visit: (part: Part, collider: RAPIER.Collider) => void, rotation = identity) {
   // Rapier traversal order changes as debris moves. Keep tie breaks and
   // material combo multipliers stable across resets.
@@ -33,7 +33,7 @@ export function rail(physics: Physics, hit: Impact, muzzle: Vector3, charge: num
   hit.end = hit.point.clone().addScaledVector(axis,length)
   const center = hit.point.clone().lerp(hit.end,.5)
   detach(hit.part,hit)
-  each(physics,center,new RAPIER.Cylinder(length/2,radius),part=>detach(part,hit),
+  eachPart(physics,center,new RAPIER.Cylinder(length/2,radius),part=>detach(part,hit),
     new Quaternion().setFromUnitVectors(up,axis))
 }
 
@@ -46,7 +46,7 @@ export function arc(physics: Physics, hit: Impact, detach: Detach) {
   const nodes = [hit.point]
   const links: [Vector3,Vector3][] = []
   hit.links=links
-  each(physics,hit.point,new RAPIER.Ball(14),(part,collider)=>{
+  eachPart(physics,hit.point,new RAPIER.Ball(14),(part,collider)=>{
     if (part===hit.part) return
     const projection = collider.projectPoint(hit.point,true)
     if (projection) candidates.push({part,point:new Vector3().copy(projection.point)})
@@ -74,7 +74,7 @@ export function arc(physics: Physics, hit: Impact, detach: Detach) {
   const field = new RAPIER.Ball(3.1)
   for (const point of nodes) {
     const local = {...hit,point}
-    each(physics,point,field,part=>detach(part,local))
+    eachPart(physics,point,field,part=>detach(part,local))
   }
 }
 
@@ -102,7 +102,7 @@ export class Nova {
     const wave=waves[this.index]
     if (!wave || this.age<wave[0]) return
     const hit:Impact={...seed,wave:wave[1],strength:1.15+this.index*.28,part:undefined}
-    each(physics,hit.point,new RAPIER.Ball(wave[1]),part=>{
+    eachPart(physics,hit.point,new RAPIER.Ball(wave[1]),part=>{
       hit.part ??= part
       detach(part,hit)
     })

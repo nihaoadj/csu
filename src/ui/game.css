@@ -99,6 +99,7 @@ body:not([data-phase=ready],[data-phase=playing]) :is(footer,#hud,.tools),
 #reticle.blocked { color: #ff7035 }
 #reticle.blocked::after { content: "遮挡"; position: absolute; top: 18px; left: -20px; width: 40px; font-weight: bold; font-size: 12px; text-align: center; background: var(--ink) }
 #view-label { position: absolute; display: flex; gap: 7px; align-items: center; top: calc(var(--edge) + 78px); left: var(--edge); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-shadow: 0 1px 2px #122136; padding: 5px 10px; background: #10223999; border-radius: 3px }
+#traversal { color:#b4faff; border-left:1px solid #b4faff88; padding-left:8px; font-variant-numeric:tabular-nums }
 #view-label svg { stroke-width: 1.9; stroke: currentColor; fill: none; width: 17px }
 @media (max-width:960px) { #view-label { top: calc(var(--edge) + 59px) } }
 
@@ -150,11 +151,6 @@ body:not([data-phase=ready],[data-phase=playing]) :is(footer,#hud,.tools),
 .points { display:flex; align-items:center; gap:16px; justify-content:space-between }
 .points small { font-size:12px; color:#ffb24f }
 #score { color:white; font:italic 900 28px/1.12 "Segoe UI",sans-serif; font-variant-numeric:tabular-nums }
-#combo:not([hidden]) { display:flex; align-items:center; position:absolute; bottom:calc(100% + 6px); left:-3px; gap:10px; min-width:100%; padding:5px 13px 8px; background:linear-gradient(110deg,#ffb738,#ff8624); color:#112238; white-space:nowrap; clip-path:var(--cut) }
-#multiplier { font:italic 900 27px/1 "Segoe UI",sans-serif }
-#streak { font-weight:800; font-size:14px }
-#delta { margin-left:auto; font-size:17px; font-weight:900 }
-#meter { position:absolute; bottom:0; left:0; width:100%; background:white; height:3px; transform-origin:left }
 .results { display:flex; justify-content:space-around; font-size:12px; color:#c2d5e8; padding:12px 0; background:#ffffff0d }
 .results b { display:block; font-size:19px; color:white }
 #best { color:var(--orange) }

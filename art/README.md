@@ -8,6 +8,10 @@
 - `weapons/` 和 `vehicles/` 分别保存手持武器、载具模型，导出到运行目录下的同名子目录。
 - `audio/` 保留音效工程和原始录音，发布版音效放在 `public/assets/audio/`。特效图集放在 `public/assets/fx/`。
 
+## 角色造型
+
+2026-12-30，Codex 依据用户提供的正侧背视图和近照生成[角色网格和材质](../src/player/heroes/)。本地 `art/characters/projected/` 的 28 张 WebP 和对应模型仅用于本地试玩和对照。原图、衍生图及含这些贴图的 GLB 均未核实公开分发许可。各套造型的参考、重建范围、文件名和回读结果见[角色模型交接](../docs/devlog/2026-12-30-heroes-and-scoring.md#角色模型交接)。
+
 ## 校园资产
 
 - 采用米制，运行时 Y 向上。当前图书馆与教学区使用[鸟瞰 v0.3.2](campus/overview/README.md) 的 GLB。[地标切分](../src/world/landmarks.ts)按图层、材质类别和空间格子分配编号，渲染、碰撞和复原共用编号。每次重新导出核对图层名、原点和坡道、桥头衔接。

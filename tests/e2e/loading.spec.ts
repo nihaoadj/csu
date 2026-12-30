@@ -61,6 +61,8 @@ for (const asset of ['xiaoxiang.glb', 'bench.glb', 'impacts.json']) {
     })
     await page.goto('/', { waitUntil: 'domcontentloaded' })
     if (asset === 'impacts.json') {
+      // The audio fallback is applied only after the first campus frame.
+      await expect(page.locator('body')).toHaveAttribute('data-phase','ready',{timeout:15000})
       await expect(page.locator('#volume')).toBeDisabled()
     } else {
       await expect(page.getByRole('alert')).toContainText(asset)

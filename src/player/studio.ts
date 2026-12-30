@@ -1,5 +1,6 @@
 import * as T from 'three'
-import { roster, type Appearance, type Character } from './characters'
+import {costume} from './specialists'
+import { isSpecialist, roster, type Appearance, type Character } from './characters'
 import { setExpression } from './mascots'
 
 export function portraitStudio(renderer:T.WebGLRenderer, models:Record<Character,T.Group>) {
@@ -12,26 +13,39 @@ export function portraitStudio(renderer:T.WebGLRenderer, models:Record<Character
   const rim=new T.DirectionalLight(0xbceaff,3.4)
   rim.position.set(2,3,-3)
   const pivot=new T.Group()
-  scene.add(pivot,key,rim,new T.HemisphereLight(0xf1f8ff,0xffe4e1,1.76))
+  const fill=new T.HemisphereLight(0xf1f8ff,0xffe4e1,1.76)
+  scene.add(pivot,key,rim,fill)
   // Snapshot the neutral poses before gameplay. Geometry and materials stay owned by the suit.
   const portraits=roster.map(id=>{
     const model=models[id].clone()
+    model.visible=true
     model.scale.setScalar(1)
-    const bounds=new T.Box3().setFromObject(model)
-    const scale=1.66/(bounds.max.y-bounds.min.y)
+    const bounds=new T.Box3()
+    model.updateMatrixWorld(true)
+    model.traverseVisible(obj=>{
+      if(obj instanceof T.Mesh) bounds.union(new T.Box3().setFromObject(obj,true))
+    })
+    const scale=1.8/(bounds.max.y-bounds.min.y)
     model.scale.setScalar(scale)
     model.position.y=-(bounds.min.y+bounds.max.y)*scale/2
     pivot.add(model)
     return {id,model}
   })
-  const size=480
+  const size=640
   const target=new T.WebGLRenderTarget(size,size,{samples:2})
   target.texture.colorSpace=T.SRGBColorSpace
   let pixels:Uint8Array | undefined
   let frame:ImageData | undefined
-  function draw({id,expression}:Appearance,angle:number,canvas:HTMLCanvasElement) {
+  function draw({id,expression,styles}:Appearance,angle:number,canvas:HTMLCanvasElement,close=false) {
+    const suit=isSpecialist(id)
+    key.intensity=suit?1.68:2.05
+    fill.intensity=suit?1.36:1.76
+    camera.zoom=close?2.24:1
+    camera.updateProjectionMatrix()
+    pivot.position.y=close?-.49:0
     for(const item of portraits) {
       item.model.visible=item.id===id
+      if(item.model.visible) costume(item.model,id,styles)
       if(item.model.visible && id==='ink') setExpression(item.model,expression)
     }
     pivot.rotation.y=Math.PI+angle

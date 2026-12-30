@@ -1,3 +1,4 @@
+import type { ScoreCue } from '../core/score'
 import type { Impact } from '../weapons/pulse'
 import type { Substance } from '../world/campus'
 
@@ -71,7 +72,7 @@ class ImpactAudio {
     this.loop = undefined
   }
 
-  play(ctx: AudioContext | undefined, volume: number, hit: Impact | 'reset' | 'throw' | 'collapse') {
+  play(ctx: AudioContext | undefined, volume: number, hit: Impact | 'web' | 'leap' | 'land' | 'reset' | 'throw' | 'collapse' | {reward:ScoreCue,multiplier:number}) {
     if (!ctx || !volume || ctx.state !== 'running') return
     if (!this.bus) {
       this.bus = ctx.createGain()
@@ -120,6 +121,16 @@ class ImpactAudio {
       source.stop(start+length)
     }
 
+    if(hit==='web') {
+      burst(4000,.36,0,.08)
+      burst(1370,.11,.012,.15,215)
+      return burst(620,.19,.028,.21)
+    }
+    if(hit==='leap') return burst(1050,.18,0,.19)
+    if(hit==='land') {
+      burst(440,.22,0,.14)
+      return burst(116,.13,0,.1,45)
+    }
     if (hit === 'reset') return burst(420,.24,0,.16,1170)
     if (hit === 'collapse') {
       burst(116,.48,0,.46,31)
@@ -129,6 +140,20 @@ class ImpactAudio {
     if (hit === 'throw') {
       burst(176,.74,0,.39,33)
       return burst(550,.38,0,.32)
+    }
+    if ('reward' in hit) {
+      // Short upward sweeps cut through the low impact noise. Keep the
+      // ordinary ticks quiet so the rank changes remain distinct.
+      const pitch=720+hit.multiplier*74
+      if(hit.reward==='hit') return burst(pitch,.102,.012,.087,pitch*1.44)
+      if(hit.reward==='bank') return burst(1190,.154,0,.24,615)
+      const record=hit.reward==='record'
+      const gain=hit.reward==='rush'?.126:.22
+      burst(265,.27,0,.23,67)
+      burst(pitch*.55,gain,.023,.16,pitch*1.16)
+      burst(pitch*1.27,gain*.64,.105,record?.51:.28,pitch*1.73)
+      if(record) burst(2650,.11,.18,.32,3790)
+      return
     }
     if (hit.weapon === 'rail') {
       const power=hit.power ?? 0
@@ -145,7 +170,17 @@ class ImpactAudio {
       const jumps=hit.links?.length ?? 0
       for(let i=0;i<jumps;i+=2) burst(1900+Math.random()*3000,.24,.024*i,.082)
     }
-    if (hit.weapon === 'nova') {
+    if (hit.implosion) {
+      // Dry finger snap, accelerating suction, then two low pressure fronts.
+      // Schedule with the other short effects so pause/reset stops every tail.
+      const force=Math.min(1,(hit.wave ?? 0)/24)
+      burst(3200,.65,0,.044)
+      burst(785,.69,.003,.088,159)
+      burst(160,.43,.019,.29,1210)
+      burst(185,.36+force*.32,.18,.33,53)
+      burst(620,.42,.44,.31)
+      burst(106,.62+force*.29,.44,.72,29)
+    } else if (hit.weapon === 'nova') {
       if (hit.wave) {
         burst(150-hit.wave*3,.9,0,.53,28)
         burst(240,.58,.012,.48)

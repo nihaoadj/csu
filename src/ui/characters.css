@@ -1,29 +1,29 @@
 #characters { background:#112238db; border:1px solid #ffffff38; border-radius:5px; height:42px; padding:0 12px; font-weight:700 }
 #characters kbd { color:#ffb449; margin-right:4px }
 #change-character { width:100%; background:#223e55; border:1px solid #548098; padding:9px; border-radius:3px }
-#hangar { width:min(810px,94vw); max-width:none; max-height:94dvh; padding:0; color:white; border:1px solid #57748b; background:#0f2135; box-shadow:0 28px 90px #06152394; border-radius:12px }
+#hangar { width:min(984px,94vw); max-width:none; max-height:94dvh; padding:0; color:white; border:1px solid #57748b; background:#0f2135; box-shadow:0 28px 90px #06152394; border-radius:12px }
 #hangar::backdrop { background:#071b32a8; backdrop-filter:blur(6px) }
 .hangar-bar { display:flex; height:58px; align-items:center; justify-content:space-between; border-bottom:1px solid #ffffff21 }
 .hangar-bar h2 { margin:0 20px; font-size:19px; font-weight:800; letter-spacing:.08em; border-left:4px solid var(--orange); padding-left:12px }
 #close-hangar { height:100%; width:56px; background:transparent; font-size:28px }
-.hangar-body { display:grid; grid-template-columns:53% 47% }
+.hangar-body { display:grid; grid-template-columns:51% 49% }
 .stage { position:relative; display:grid; align-content:center; justify-items:center; overflow:hidden; color:#143553; background:radial-gradient(ellipse at 50% 55%,white 6%,#eaf9ff 48%,color-mix(in srgb,var(--hero) 52%,white)) }
 .stage::before { content:""; position:absolute; inset:0; background:radial-gradient(#0a416629 1px, transparent 1.4px) 50% / 14px 14px; mask-image:linear-gradient(145deg,black,transparent 44%,transparent 65%,black) }
-#turntable { position:relative; width:86%; aspect-ratio:1 }
+#turntable { position:relative; width:95%; aspect-ratio:1 }
 #turntable::before { content:""; position:absolute; width:91%; height:17%; left:4.5%; bottom:0; border:2px solid white; border-radius:50%; background:radial-gradient(closest-side,#12385459 4%, #7abddc33 57%, #fff9 98%); box-shadow:0 6px 0 #c2e1ef, 0 10px 0 white,0 22px 19px -8px #447b9b40 }
 #turntable canvas { position:absolute; width:100%; height:100%; cursor:grab; touch-action:none }
 #turntable canvas:active { cursor:grabbing }
-.rotate { z-index:1; display:flex; align-items:center; gap:14px; font-size:13px; font-weight:600; margin-top:21px }
+.rotate { z-index:1; display:flex; align-items:center; gap:14px; font-size:13px; font-weight:600; margin:18px 0 12px }
 .rotate button { width:34px; height:30px; font:24px/1 sans-serif; background:#ffffffa6; border:1px solid white; border-radius:20px }
-.lineup { padding:26px; display:grid; align-content:center; gap:20px }
+.lineup { padding:22px; display:grid; align-content:center; gap:15px }
 .lineup h3 { margin:0; font-size:30px; letter-spacing:.07em }
 #hero-tag { display:inline-block; vertical-align:middle; font-size:13px; color:var(--hero); margin-left:12px; letter-spacing:.04em }
 #hero-story { color:#c5d9ea; margin:6px 0 0; font-size:14px; min-height:2.8em }
-#roster { display:grid; grid-template-columns:1fr 1fr; gap:10px }
-#roster button { position:relative; display:grid; justify-items:center; gap:2px; font-weight:bold; padding:6px 0 8px; border-radius:8px; border:2px solid #39536a; background:radial-gradient(ellipse at 50% 34%,#54819c,#203d56 72%) }
+#roster { display:grid; grid-template-columns:repeat(4,1fr); gap:8px }
+#roster button { position:relative; display:grid; justify-items:center; gap:2px; font-weight:bold; min-width:0; padding:6px 0 8px; border-radius:8px; border:2px solid #39536a; background:radial-gradient(ellipse at 50% 34%,#54819c,#203d56 72%) }
 #roster button:hover { border-color:white }
 #roster button[aria-pressed=true] { border-color:var(--orange); background:radial-gradient(ellipse at 50% 34%,#ffda99,#864522 85%) }
-#roster img { height:90px }
+#roster img { height:min(76px,9vw) }
 #roster .equipped::after { position:absolute; top:5px; right:5px; content:"在用"; padding:1px 5px; background:#0d2238ed; color:#fff; font-size:11px; border-radius:4px }
 #equip { height:48px; font-size:17px; white-space:nowrap }
 @media(max-width:680px) {
@@ -67,11 +67,50 @@
 }
 
 #characters img { height:36px; vertical-align:middle; margin:-3px 3px -3px -8px }
-#expressions:not([hidden]) { display:flex; gap:6px; margin-top:6px; min-height:39px; align-items:center }
-#expressions button { flex:1; border:1px solid #3e637f; border-radius:5px; font-size:14px; background:#193650; color:#cee7f7; padding:6px }
-#expressions [aria-pressed=true] { color:var(--hero); background:#173e54; border-color:currentColor }
+:is(#expressions,#costumes):not([hidden]) { display:flex; gap:6px; margin-top:6px; min-height:39px; align-items:center }
+:is(#expressions,#costumes) button { flex:1; border:1px solid #3e637f; border-radius:5px; font-size:14px; background:#193650; color:#cee7f7; padding:6px }
+:is(#expressions,#costumes) [aria-pressed=true] { color:var(--hero); background:#173e54; border-color:currentColor }
 @media(max-height:560px) {
-  #expressions:not([hidden]) { min-height:0; margin:0 }
-  #expressions button { padding:2px; font-size:12px }
+  :is(#expressions,#costumes):not([hidden]) { min-height:0; margin:0 }
+  :is(#expressions,#costumes) button { padding:2px; font-size:12px }
 }
 @media(max-width:640px) { #characters img { display:none } }
+
+#skills { position:absolute; right:var(--edge); bottom:calc(var(--edge) + 102px); color:white; font-size:14px;
+  background:linear-gradient(110deg,#0c2032eb,#112137f7); padding:9px 14px 12px; min-width:231px;
+  border-right:3px solid var(--tone); clip-path:var(--cut) }
+#skills div { display:flex; align-items:center; gap:7px }
+#skills div+div { margin-top:6px }
+#skills strong { font-size:16px; margin-right:6px; letter-spacing:.08em }
+#skills b { margin-left:auto; color:var(--tone); font-size:12px; font-variant-numeric:tabular-nums }
+#skills kbd { color:#0c2032; font:bold 12px/17px sans-serif; text-align:center; width:17px; border-radius:3px; background:var(--tone) }
+#skills i { position:absolute; inset:auto 0 0; height:3px; background:var(--tone); transform-origin:left }
+#skills small { color:#e2f1fe; font-size:12px }
+body:not([data-phase=playing]) #skills { display:none }
+@media(max-width:1140px) {
+  #skills { bottom:130px; transform:scale(.8); transform-origin:bottom right }
+  #roster img { max-width:100% }
+}
+@media(max-width:520px),(max-height:480px) {
+  #skills { bottom:116px; transform:scale(.66) }
+}
+
+#hangar[data-special] .stage {
+  color:#d7e6f6;
+  background:radial-gradient(ellipse at 50% 41%,#445268,#1a283b 67%,#101926)
+}
+#hangar[data-special] .stage::before {
+  background:repeating-linear-gradient(0deg,transparent 0 37px,#a4bce110 38px),
+    repeating-linear-gradient(90deg,transparent 0 37px,#a4bce110 38px)
+}
+#hangar[data-special] #turntable::before {
+  left:17%; width:66%; bottom:1.8%; height:9%; border:1px solid #93c5ee6b;
+  background:radial-gradient(closest-side,#071425ed 12%,#1e385458 70%,#9dbed429 98%);
+  box-shadow:0 5px 0 #132238,0 6px 0 #a2d5ff52
+}
+#turntable.close-view::before { display:none }
+#turntable.close-view { mask-image:linear-gradient(black 91%,transparent) }
+#hangar[data-special] .rotate button { background:#16273a; border-color:#54708a }
+#hangar[data-special] .rotate button:hover { border-color:var(--hero); color:var(--hero) }
+#inspect-hero { width:auto; font:inherit; padding:0 12px }
+@media(max-width:720px) { .rotate { gap:6px } }

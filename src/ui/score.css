@@ -1,0 +1,107 @@
+#hud { --heat:#75f1ff; --end:#28bdd7 }
+#hud[data-heat=warm] { --heat:#ffe572; --end:#ff9727 }
+#hud[data-heat=hot] { --heat:#ffb947; --end:#ff6449 }
+#hud[data-heat=max] { --heat:#ff9ac2; --end:#ff4b83 }
+
+#combo {
+  position:absolute; bottom:calc(100% + 6px); left:-3px; width:max(100%,212px);
+  background:linear-gradient(112deg,#0e2138f7,#12203ae8);
+  color:white; clip-path:var(--cut); transform-origin:left bottom; padding:0 0 13px;
+}
+.combo-head {
+  display:flex; align-items:center; gap:12px; padding:4px 14px 6px;
+  background:linear-gradient(110deg,var(--heat),var(--end)); color:#0c1c32;
+  clip-path:polygon(0 0,100% 0,94% 100%,0 100%);
+}
+#multiplier { font:italic 1000 34px/1 "Segoe UI",sans-serif; letter-spacing:-.04em }
+#streak { font-weight:900; font-size:16px; white-space:nowrap; font-variant-numeric:tabular-nums }
+.combo-info { display:flex; align-items:center; gap:6px; justify-content:space-between; padding:5px 14px 0 }
+#delta { color:var(--heat); font:italic 900 19px/1.4 "Segoe UI",sans-serif; font-variant-numeric:tabular-nums }
+#next-goal { color:#c6d7e7; margin:0 14px; font-size:12px; white-space:nowrap }
+#meter { position:absolute; bottom:0; left:0; width:100%; background:var(--heat); height:5px; transform-origin:left }
+#combo.urgent #meter { background:#ff6647; box-shadow:0 0 8px #ff6248 }
+#record-flag {
+  color:#112132; background:#ffdc63; position:absolute; left:100%; bottom:0;
+  font:bold 13px/1.15 "Microsoft YaHei",sans-serif; padding:6px;
+  writing-mode:vertical-rl; letter-spacing:.18em; white-space:nowrap; clip-path:var(--cut)
+}
+#score { transform-origin:right center }
+
+/* A single number sits outside the reticle ring even when several fixed
+   steps land before one paint. Material feedback remains below the cross. */
+#gain {
+  position:absolute; left:48px; bottom:5px; width:max-content; transform-origin:left bottom;
+  white-space:nowrap; color:white; text-shadow:0 2px 1px #071c34,0 0 6px #081829;
+  font:italic 900 clamp(24px,2.2vw,41px)/1.1 "Segoe UI",sans-serif;
+}
+#gain strong { font-weight:1000; letter-spacing:-.035em }
+#gain[data-size="1"] { font-size:clamp(28px,2.65vw,46px); color:var(--heat) }
+#gain[data-size="2"] { font-size:clamp(31px,3.3vw,56px); color:var(--heat); -webkit-text-stroke:1px white }
+#gain span:not(:empty) {
+  display:block; width:max-content; margin-top:4px; font:800 13px/1.1 "Microsoft YaHei",sans-serif;
+  color:white; -webkit-text-stroke:0; padding:4px 12px 5px 8px; background:#081a2edb;
+  border-left:3px solid var(--heat); clip-path:var(--cut)
+}
+#award {
+  position:absolute; left:50%; top:max(66px,10dvh); translate:-50% 0; text-align:center;
+  white-space:nowrap; filter:drop-shadow(0 3px 3px #07142580)
+}
+#award-sparks {
+  position:absolute; z-index:-1; pointer-events:none; opacity:0; color:var(--heat);
+  left:50%; top:50%; translate:-50% -50%; width:168%; max-width:95vw;
+}
+#chain:not(:empty)::after { content:" 件"; font-size:12px; font-style:normal }
+#award-title {
+  display:flex; align-items:center; justify-content:center; gap:9px; transform:skewX(-10deg);
+  color:white; font-weight:1000; font-size:clamp(28px,2.65vw,46px); letter-spacing:.06em;
+  text-shadow:0 3px #12243a,0 0 8px #081b35; -webkit-text-stroke:1px white;
+}
+#award-title::before,#award-title::after {
+  content:""; width:53px; height:.64em; background:linear-gradient(90deg,var(--end),var(--heat));
+  clip-path:polygon(0 0,19% 0,34% 50%,19% 100%,0 100%,15% 50%,0 0,
+    30% 0,49% 0,64% 50%,49% 100%,30% 100%,45% 50%,30% 0,
+    60% 0,85% 0,100% 50%,85% 100%,60% 100%,75% 50%,60% 0);
+}
+#award-title::after { transform:scaleX(-1) }
+#award-detail {
+  width:max-content; min-width:200px; margin:3px auto; padding:4px 23px;
+  font-size:15px; color:#0d1e34; font-weight:900; font-variant-numeric:tabular-nums;
+  background:linear-gradient(105deg,var(--heat),var(--end));
+  clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);
+}
+#award.bank #award-title { font-size:clamp(25px,2vw,38px) }
+#award.bank #award-detail { background:#0e2037ed; color:var(--heat) }
+
+.breakdown { display:grid; grid-template-columns:1fr 1fr; gap:4px 16px; margin-top:10px; font-size:12px; color:#bed1e4 }
+.breakdown span { display:flex; align-items:center; justify-content:space-between; gap:5px }
+.breakdown b { font-variant-numeric:tabular-nums; color:white }
+.breakdown span:last-child { grid-column:1/-1; border-top:1px solid #ffffff25; padding-top:6px }
+.breakdown span:last-child b { color:var(--orange) }
+[data-phase=settings] .breakdown { display:none }
+@media(max-height:740px) {
+  .options h1 { font-size:23px; margin-bottom:10px }
+  .options label { margin:10px 0 }
+}
+@media(max-width:780px),(max-height:580px) {
+  #award { top:20%; scale:.83; transform-origin:top }
+  #gain { left:36px }
+  #gain[data-size] { font-size:24px; -webkit-text-stroke:0 }
+  #combo { width:max(100%,188px) }
+  .combo-head { padding:3px 10px }
+  #multiplier { font-size:25px }
+  #streak { font-size:14px }
+  #delta { font-size:15px }
+  .combo-info,#next-goal { margin:0; padding:1px 9px }
+}
+@media(max-width:540px) {
+  #award { top:23% }
+  #award-title::before,#award-title::after { width:29px }
+  #gain { left:32px }
+  #award-sparks { display:none }
+  #gain[data-size] { font-size:21px }
+  #gain span:not(:empty) { font-size:11px }
+}
+@media(max-height:450px) {
+  #award { left:68%; top:19%; scale:.64 }
+  #next-goal { display:none }
+}

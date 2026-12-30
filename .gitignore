@@ -31,3 +31,4 @@ blob-report/
 art/scratch/
 *.blend[0-9]*
 *.blend@
+/art/characters/projected/

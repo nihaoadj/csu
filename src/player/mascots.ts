@@ -1,9 +1,9 @@
 import * as T from 'three'
-import {expressions, type Character, type Expression} from './characters'
+import {expressions, type Character, type Specialist, type Expression} from './characters'
 import type {Vec3} from '../world/campus'
 import {texture} from '../world/surfaces'
 
-type Mascot=Exclude<Character,'scout'>
+type Mascot=Exclude<Character,'scout'|Specialist>
 const sphere=new T.SphereGeometry(1,40,28)
 const paint=(color:number,roughness=.54)=>new T.MeshStandardMaterial({color,roughness})
 const ink=paint(0x181b22,.49)

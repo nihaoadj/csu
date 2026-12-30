@@ -23,6 +23,7 @@ export interface Impact {
   end?: Vector3
   links?: [Vector3,Vector3][]
   wave?: number
+  implosion?: boolean
 }
 
 export function impactFor(weapon: Weapon, round: Round, physics: Physics, aim: Aim, muzzle: Vector3): Impact {
