@@ -1,5 +1,6 @@
 import {T,layer,data,block,bar,wing,glass,quad,tri,stone,white,steel,surface,map} from './core.js';
 import {bridge} from './skywalk.js';
+import {doorReflection,fittings,reader} from './entrance-detail.js';
 import {hallsBC} from './teaching-bc.js';
 const trim='#efece2',edge='#b9b9b3',dark='#284656',frame='#224758';
 function cap(x,y,z,w,d){
@@ -151,17 +152,27 @@ function hallA(){
   // The two central bays contain a recessed glazed entrance with a narrow canopy.
   const w=2*pitch;
   block(cx,0,1334.3,w,3.77,4.75,dark);
-  quad([cx-2.42,.48,1331.9],[cx+2.42,.48,1331.9],
-       [cx+2.42,3.05,1331.9],[cx-2.42,3.05,1331.9],'#a1b4b9',glass[3],.5,1);
+  const doorPt=(a,y,d)=>[cx+a,y,1331.9-d]
+  const doorBox=(a,y,d,width,h,l,c)=>block(...doorPt(a,y,d),width,h,l,c)
+  doorReflection(doorPt,-4.68,9.36,.48,3.05,.015)
+  for(const a of [-3.81,-1.11,1.11,3.81]){
+   const width=Math.abs(a)>3?1.72:2.15
+   fittings(doorBox,a,.48,.015,width,2.57)
+   doorBox(a,.48,.072,.059,2.57,.056,edge)
+   for(const s of [-1,1])doorBox(a+s*.14,1.274,.158,.05,.818,.068,white)
+   doorBox(a,3.477,1.79,1.06,.094,.244,steel)
+   doorBox(a,3.456,1.79,.98,.022,.174,'#fff2dc')
+  }
+  reader(doorBox,2.67,.48,.692)
+  for(let j=0;j<3;j++)doorBox(0,.48-j*.14,.663+j*.69,11.05+j*.28,.009,.047,steel)
   quad([cx-pitch,4.15,1331.82],[cx+pitch,4.15,1331.82],
        [cx+pitch,11.98,1331.82],[cx-pitch,11.98,1331.82],white,glass[1],.5,2);
   block(cx,4.14,1331.35,.45,7.84,.74,trim);
   block(cx,7.51,1331.42,w,.53,.71,trim);
   block(cx,10.76,1331.42,w,.31,.71,trim);
-  for(let j=-4;j<=4;j++)block(cx+j*1.01,.42,1331.88,.09,3.31,.17,edge);
+  for(const a of [-4.68,-2.95,-2.21,0,2.21,2.95,4.68])doorBox(a,.42,.02,.09,3.31,.17,edge);
   for(const side of [-1,1]){
     block(cx+side*2.67,.42,1331.64,.53,3.35,.81,stone);
-    for(const x of [.1,2.12,4.14])block(cx+side*x,1.25,1331.78,.06,.74,.15,white);
     bar([cx+4.36*side,4.6,1331.68],[cx+4.36*side,3.82,1329.77],.08,steel);
     block(cx+side*15.38,.03,1329.5,18.9,.36,1.64,edge);
     block(cx+side*15.38,.39,1329.5,18.6,.48,1.46,'#627f38')

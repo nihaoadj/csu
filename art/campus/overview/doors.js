@@ -1,10 +1,11 @@
 import {T,block,bar,tri,quad,surface,map,dusk,layer,white,stone,steel} from './core.js';
+import {fittings,reader} from './entrance-detail.js';
 import {local,portals} from './portals.js';
 
 // Textured reflection and an illuminated upper pane. The opaque gradient
 // represents a closed glass door and also survives export to a static GLB.
 function finishGlass(){
- const ctx=surface(256,512);
+ const ctx=surface(256,512,2);
  const g=ctx.createLinearGradient(0,0,0,512);
  ['#263944','#6b8b98','#a5bcca','#3c555e','#1f3441'].forEach((c,i)=>g.addColorStop([0,.3,.51,.58,1][i],c));
  ctx.fillStyle=g;ctx.fillRect(0,0,256,512);
@@ -21,7 +22,7 @@ function finishGlass(){
  return mat
 }
 const pane=finishGlass(),silver='#ced5d2',base='#263e49',granite='#b9b9ad',bronze='#936440';
-const panel=surface(1024,2048);
+const panel=surface(1024,2048,2);
 const names=new T.MeshBasicMaterial({map:map(panel,false),vertexColors:true,side:T.DoubleSide,transparent:true,depthWrite:false});
 let row=0;
 function plaque(text,point,w,h){
@@ -58,6 +59,7 @@ function build(p){
  }
  for(let i=0;i<n;i++){
   const a=(i-(n-1)/2)*module;
+  fittings(box,a,y,d+(utility?.074:.024),module,door,false);
   box(a,y,d+.039,module-.05,.125,.09,silver);
   for(const s of [-1,1]){
    const u=a+s*module*.25;
@@ -78,6 +80,7 @@ function build(p){
   glass(a,y+door+.1,d+.018,module-.106,H-door-.15,'#b7cbd2');
   box(a-module/2,y,d+.073,.106,H,.15,steel)
  }
+ reader(box,module*n/2,y,d+.174);
  box(module*n/2,y,d+.073,.106,H,.15,steel);
  box(0,y+door,d+.085,w,.11,.16,dark);
  box(0,top-.045,d+.103,w+.24,.113,.24,dark);
@@ -88,6 +91,11 @@ function build(p){
   const span=w+(compact?.87:arena?2.12:1.64);
   box(0,top+.06,depth/2,span,.18,depth+.13,trim);
   box(0,top+.24,depth/2,span+.08,.08,depth+.25,dark);
+  if(depth>1)for(let i=0;i<n;i++){
+   const u=(i-(n-1)/2)*module;
+   box(u,top+.006,depth*.73,.75,.059,.19,steel);
+   box(u,top-.012,depth*.73,.67,.021,.115,'#fff2d8')
+  }
   for(let i=0;i<=n;i++)box((i-n/2)*module,top-.007,depth*.53,.09,.075,depth*.88,steel);
   for(const s of [-1,1]){
    const u=s*(w/2+.39);
@@ -131,7 +139,11 @@ function build(p){
   }
   const steps=Math.max(0,Math.round(y/.15)-1);
   p.landing={half:width/2,start:front,end:front+.44*steps+.2};
-  for(let i=0;i<steps;i++)box(0,0,front+.22+i*.44,width+.08*i,y*(1-(i+1)/(steps+1)),.445,'#d3d0c2');
+  for(let i=0;i<steps;i++){
+   const h=y*(1-(i+1)/(steps+1)),w=width+.08*i;
+   box(0,0,front+.22+i*.44,w,h,.445,'#d3d0c2');
+   box(0,h,front+.39+i*.44,w-.04,.006,.042,'#858c89')
+  }
   if(steps>0)for(const s of [-1,1]){
    const x=s*(width/2-.17);
    const end=front+.44*steps;

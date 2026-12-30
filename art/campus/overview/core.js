@@ -26,7 +26,15 @@ base.onBeforeCompile=s=>{
   vec2 grid=1.-smoothstep(vec2(.001),footprint+.008,abs(fract(p+.5)-.5));
   vec2 idx=floor(p);
   float d=fract(52.982*fract(dot(idx,vec2(.06711,.00584))))-.5;
-  diffuseColor.rgb*=1.+amount*fade*(d*.049-.143*max(grid.x,grid.y));
+  // Aggregate and the bright bevel sit on opposite sides of each joint.
+  float size=max(footprint.x,footprint.y);
+  vec2 lip=1.-smoothstep(vec2(.001),footprint+.005,abs(fract(p+.488)-.5));
+  vec3 gran=fract(floor(p.xyx*vec3(162.,141.,67.))*vec3(.1031,.1099,.0973));
+  gran+=dot(gran,gran.yzx+33.33);
+  float grit=(fract((gran.x+gran.y)*gran.z)-.5)*(1.-smoothstep(.002,.008,size));
+  float grain=fract(52.982*fract(dot(floor(p*43.),vec2(.06711,.00584))))-.5;
+  diffuseColor.rgb*=1.+amount*fade*(d*.063-.216*max(grid.x,grid.y)+.08*max(lip.x,lip.y)
+     +.15*grit+.074*grain*(1.-smoothstep(.009,.028,size)));
  `)
 };
 function tint(color){if(typeof color!='string')return color;if(!cache.has(color))cache.set(color,new T.Color(color));return cache.get(color)}
@@ -83,7 +91,7 @@ export function rect(x,z,w,d,r=0){
 }
 export const mesh=(g,m,x,y,z)=>{let obj=new T.Mesh(g,m);obj.position.set(x,y,z);scene.add(obj);return obj};
 function facade(style){
- const c=surface(512,128,2);
+ const c=surface(512,128,4);
  const fill=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
  fill(0,0,512,128,'#f7f6f2');
  for(let j=0;j<4;j++){
@@ -93,19 +101,32 @@ function facade(style){
  let grad=c.createLinearGradient(0,top,0,end);
  grad.addColorStop(0,'#203641');grad.addColorStop(.17,'#446575');grad.addColorStop(1,['#839ca4','#67848c','#9bacb4','#7195a1'][j]);
  c.fillStyle=grad;c.fillRect(x+inset,top,wid,end-top);
- for(let i=1;i<(style===2?2:3);i++)fill(x+inset+i*wid/(style===2?2:3)-1,top,2,end-top,'#c1cac8');
- // Reflected sky, sun shades and a shadow under the head of each window.
- for(let k=0;k<3;k++){
-  const a=x+inset+wid*k/3;
-  fill(a,top+1,wid/3-1,end-top-2,['#16293913','#c3e9ff0c','#25394e08'][(k+j)%3]);
+ // Draw transoms and sash profiles at separate depths in the texture.
+ const cols=style===2?2:3,bay=wid/cols;
+ for(let k=0;k<cols;k++){
+  const a=x+inset+bay*k,b=a+bay;
+  fill(a,top+1,bay,end-top-2,['#16293920','#c3e9ff16','#25394e0d'][(k+j)%3]);
+  const sheen=c.createLinearGradient(a,top,b,end);
+  for(const [t,col] of [[0,'#bbd7e200'],[.48,'#b8deed25'],[.5,'#b6def233'],[.67,'#e1f4ff10'],[1,'#182a3928']])sheen.addColorStop(t,col);
+  fill(a,top,bay,end-top,sheen);
   if((k+j*3+style)%5===0){
-   const shade=12+(j*9+k*7)%34;
-   fill(a,top+2,wid/3-1,shade,'#cad2c346');
-   for(let y=top+5;y<top+shade;y+=4)fill(a,y,wid/3-1,1,'#f1ebd746')
+   const shade=16+(j*9+k*7)%42;
+   fill(a,top+2,bay,shade,'#cad2c341');
+   for(let y=top+4;y<top+shade;y+=1.75){
+    fill(a,y,bay,.75,'#f1ebd75c');fill(a,y+.75,bay,.5,'#20323b50')
+   }
+   for(const u of [.15,.85])fill(a+bay*u,top+2,.35,shade,'#e9e9d659')
+  }
+  fill(a,top,2,end-top,'#24384666');fill(b-1,top,1,end-top,'#d1e6ec55');
+  if(k){
+   fill(a-1.2,top,2.4,end-top,'#314852');fill(a-.83,top,1.6,end-top,'#a6b4b5');
+   fill(a-.76,top,.47,end-top,'#e6ece6');
   }
  }
- fill(x+inset,top,wid,5,'#0d202946');
- fill(x+inset,top+21,wid,2,'#bbc6c6');fill(x+inset,end-2,wid,3,'#303e46');
+ fill(x+inset,top,wid,4.5,'#0d202946');
+ fill(x+inset,top+20.5,wid,3.75,'#18303c99');fill(x+inset,top+21,wid,2,'#9baeb0');
+ fill(x+inset,top+21,wid,.5,'#d8e3e4');fill(x+inset,end-2,wid,3,'#303e46');
+ fill(x+inset-1,end+1,wid+2,.8,'#fdfcf0');
  fill(x+inset,end+3,wid,4,'#d1cfc6');fill(x,126,128,2,'#9b9e99');
  if(style===3){fill(x,0,128,4,'#294552');fill(x,0,4,128,'#293d45');fill(x+inset,top+61,wid,4,'#42606a')}
  }
@@ -137,7 +158,7 @@ for(const material of glass){
 }
 export const steel='#415966',white='#fcf8ef',stone='#dddaca',roof='#b1b8b5',pane='#3f6679';
 export function sign(str,x,y,z,w,h,rotation=0,color='#383c3c'){
- const W=Math.round(128*w/h),c=surface(W,128,2);c.fillStyle=color;c.font='bold 96px Microsoft YaHei';c.textAlign='center';c.textBaseline='middle';c.fillText([...str].join(' '),W/2,66,W*.95);
+ const W=Math.round(128*w/h),c=surface(W,128,Math.max(1,Math.min(4,Math.floor(4096/W))));c.fillStyle=color;c.font='bold 96px Microsoft YaHei';c.textAlign='center';c.textBaseline='middle';c.fillText([...str].join(' '),W/2,66,W*.95);
  let obj=mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:map(c,false),transparent:true,depthWrite:false}),x,y,z);obj.rotation.y=rotation;return obj
 }
 export function footprint(ps,h,floors,style=0,col=white,y=0,top=roof){

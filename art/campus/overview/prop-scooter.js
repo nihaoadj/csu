@@ -23,19 +23,28 @@ function shell(rings,n){
 export function scooter({far,put,box,rod,curve,loop},style){
  const paint=colours[style],trunk=[0,2,6].includes(style),basket=[1,4,5].includes(style)
  const seat=[0,1,5,7].includes(style)?0x694237:rubber
- const body=(color,rings)=>put(color,shell(rings,far?8:20),[0,0,0])
+ const body=(color,rings)=>put(color,shell(rings,far?8:32),[0,0,0])
  for(const z of [-.555,.555]){
   const hub=[0,.236,z],axis=[0,Math.PI/2,0]
   loop(rubber,hub,.191,.045,axis)
   rod(steel,[-.029,.236,z],[.029,.236,z],.153,.153,far?8:20)
   if(far)continue
   loop(chrome,hub,.154,.009,axis)
+  // Two offset rows of chevron tread on the near tyre.
+  for(let j=0;j<44;j++){
+   const a=j*Math.PI/22
+   for(const s of both)box(0x33343a,[.016*s,.236+.232*Math.cos(a),z+.232*Math.sin(a)],[.033,.007,.009],0,[a,.41*s,0])
+  }
   for(const s of both){
    rod(ink,[.028*s,.236,z],[.035*s,.236,z],.142,.142,18)
    rod(steel,[.034*s,.236,z],[.06*s,.236,z],z<0?.108:.067,z<0?.108:.067,18)
    for(let i=0;i<6;i++){
     const a=i*Math.PI/3
     rod(steel,[s*.036,.236,z],[s*.036,.236+.145*Math.cos(a),z+.145*Math.sin(a)],.014,.009,5)
+   }
+   if(z>0){
+    loop(0x9ba5a4,[.049*s,.236,z],.105,.012,axis)
+    box(0xaf4833,[s*.053,.272,z-.096],[.025,.091,.041],.008,[.3,0,0])
    }
    rod(black,[.059*s,.236,z],[.082*s,.236,z],.036,.027,8)
   }
@@ -115,6 +124,9 @@ export function scooter({far,put,box,rod,curve,loop},style){
   for(let j=0;j<3;j++)box(ink,[s*.206,.556,-.252-j*.048],[.012,.018,.033],.003)
   rod(chrome,[s*.188,.528,-.421],[s*.168,.58,-.685],.01)
   rod(black,[s*.209,1.022,.339],[s*.338,1.022,.339],.022,.024)
+  for(let k=0;k<7;k++)rod(0x3b4349,[s*(.236+k*.013),1.022,.339],[s*(.241+k*.013),1.022,.339],.025,.025,10)
+  rod(chrome,[s*.331,1.022,.339],[s*.341,1.022,.339],.025,.022,12)
+  curve(black,[[s*.184,1.02,.341],[s*.221,.955,.382],[s*.194,.886,.417],[s*.066,.799,.4]],.005)
   rod(steel,[s*.196,1.017,.362],[s*.299,1.009,.398],.009)
   rod(amber,[s*.119,1.012,.47],[s*.119,1.012,.503],.025)
   rod(amber,[s*.144,.596,-.716],[s*.144,.596,-.749],.021)
@@ -126,6 +138,10 @@ export function scooter({far,put,box,rod,curve,loop},style){
   rod(chrome,[s*.072,.249,-.555],[s*.116,.56,-.448],.02)
   for(let j=0;j<6;j++)rod(ink,[s*(.08+j*.005),.318+j*.033,-.532+j*.011],[s*(.083+j*.005),.335+j*.033,-.526+j*.011],.028,.03,8)
   curve(steel,[[s*.157,.699,-.65],[s*.184,.699,-.418],[s*.181,.699,-.205],[s*.13,.699,-.063]],.005)
+ }
+ if(trunk){
+  box(chrome,[0,.874,-.966],[.081,.055,.012],.005)
+  box(black,[0,.88,-.975],[.039,.014,.008])
  }
  for(let i=-3;i<=3;i++)box(0x464b50,[.04*i,.297,.125],[.016,.008,.356])
  box(ink,[0,1.074,.308],[.159,.056,.099],.018,[-.37,0,0])

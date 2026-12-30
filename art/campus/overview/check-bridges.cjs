@@ -1,18 +1,21 @@
 // Run from any directory with Node 24. Geometry check only; no browser or physics engine.
 const fs=require('node:fs'),path=require('node:path');
-const root=path.resolve(__dirname,'../../..');
-const model=path.resolve(process.argv[2]||path.join(root,'public/assets/campus/xiaoxiang/overview/xiaoxiang.glb'));
+const root=path.resolve(__dirname,'../../scratch/overview');
+const model=path.resolve(process.argv[2]||path.join(root,'xiaoxiang.glb'));
 const y=7.35, margin=1.5;
 const spans=[
  ['A-B','西',1035.45,1378.24,1392.5],['A-B','东',1164.5,1374.12,1392.5],
- ['B-C','西',1074.6,1436.98,1482.6],['B-C','东',1111,1436.06,1482.11],
+ ['B-C','西',1074.6,1439.05,1482.6],['B-C','东',1111,1436.98,1482.11],
  ['C-D','西',1076.3,1497.2,1517.5],['C-D','东',1109.7,1497.2,1517.5]
 ];
 const roads=JSON.parse(fs.readFileSync(path.join(__dirname,'terrain.json'),'utf8')).roads
  .filter(([id])=>[382863577,382863584,382863596,382863597].includes(id));
 const fmt=n=>Number(n.toFixed(3));
 async function run(){
- const T=await import('three'),{GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+ const {pathToFileURL}=require('node:url');
+ const nm=fs.existsSync(path.join(__dirname,'node_modules/three'))?path.join(__dirname,'node_modules'):path.resolve(__dirname,'../../../node_modules');
+ const load=p=>import(pathToFileURL(path.join(nm,'three',p)).href);
+ const T=await load('build/three.module.js'),{GLTFLoader}=await load('examples/jsm/loaders/GLTFLoader.js');
  // Texture decoding is unnecessary for checking triangles, including transparent panes.
  const loader=new GLTFLoader().register(()=>({name:'GeometryOnly',loadTexture:()=>Promise.resolve(new T.Texture())}));
  const src=fs.readFileSync(model);

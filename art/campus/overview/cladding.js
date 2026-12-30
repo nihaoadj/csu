@@ -1,9 +1,10 @@
 import {dusk,T,block,bar,quad,surface,map,stone,steel,white,rect} from './core.js';
+import {doorReflection,fittings,reader} from './entrance-detail.js';
 import {bicycle} from './bicycle.js';
 
 // Use metre-based facade panels. A tile contains two rows, four columns.
 function skin(){
- const g=surface(512,256);
+ const g=surface(512,256,2);
  g.fillStyle='#f3efe6';g.fillRect(0,0,512,256);
  for(let i=0;i<8;i++){
   const x=(i%4)*128,y=Math.floor(i/4)*128;
@@ -15,7 +16,7 @@ function skin(){
 }
 const facing=skin();
 const glass=(()=>{
- const g=surface(256,512);
+ const g=surface(256,512,2);
  const gradient=g.createLinearGradient(0,0,0,512);
  ['#293c49','#547389','#3e5362','#1a2e36'].forEach((c,i)=>gradient.addColorStop(i/3,c));
  g.fillStyle=gradient;g.fillRect(0,0,256,512);
@@ -68,7 +69,15 @@ export function informationDetails(paving){
  pane(1306.5,1759.185,15.52,15.1,.18,north,8,4);
  for(const x of [1302.2,1306.5,1310.8]){
   block(x,.89,1758.87,3.66,3.11,.32,'#31464f');
-  pane(x,1758.692,3.54,3.05,.93,north,2);
+  const point=(a,y,d)=>[x+a,y,1758.692-d];
+  const box=(a,y,d,w,h,l,c)=>block(...point(a,y,d),w,h,l,c)
+  doorReflection(point,-1.77,3.54,.93,3.39,.004,(x-1302.2)/8.6)
+  pane(x,1758.692,3.54,.56,3.42,north,2);
+  box(0,3.375,.05,3.58,.085,.109,steel)
+  fittings(box,0,.89,.004,3.55,2.52,false)
+  reader(box,1.81,.89,.144)
+  for(const s of [-1,1])for(const y of [1.82,2.49])box(s*.116,y,.081,.044,.046,.16,steel)
+  box(0,2.314,.077,3.64,.025,.097,'#c9a369')
   for(const d of [-1.81,0,1.81])block(x+d,.91,1758.627,.085,3.13,.09,'#bdc7c7');
   block(x,2.18,1758.613,3.64,.12,.108,'#b5c2c7');
   for(const d of [-.116,.116])block(x+d,1.77,1758.544,.048,.82,.084,white)

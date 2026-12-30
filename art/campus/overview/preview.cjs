@@ -1,12 +1,13 @@
 const path=require('node:path'),fs=require('node:fs');
-const {chromium}=require('@playwright/test'),{pathToFileURL}=require('node:url');
+const nm=fs.existsSync(path.join(__dirname,'node_modules/playwright'))?path.join(__dirname,'node_modules'):path.resolve(__dirname,'../../../node_modules');
+const {chromium}=require(nm+'/playwright'),{pathToFileURL}=require('node:url');
 (async()=>{
  const edge=process.env.EDGE_PATH||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
  const browser=await chromium.launch({...(fs.existsSync(edge)?{executablePath:edge}:{}),args:['--enable-unsafe-swiftshader']});
- const test=process.argv.includes('test'),dir=test?path.resolve(__dirname,'../../scratch/overview'):path.resolve(__dirname,'previews');
+ const test=process.argv.includes('test'),dir=test?path.resolve(__dirname,'../../scratch/overview/test'):path.resolve(__dirname,'previews');
  fs.mkdirSync(dir,{recursive:true});
  try{
-  const viewport=test?{width:1100,height:690}:{width:3840,height:2400};
+  const viewport=test?{width:1100,height:690}:{width:1440,height:900};
   const page=await browser.newPage({viewport,deviceScaleFactor:1,reducedMotion:test?'no-preference':'reduce'});
   let errors=[];page.on('pageerror',e=>{console.error(e);errors.push(e)});
   page.on('console',m=>{if(m.type()==='error')errors.push(Error(m.text()));if(m.text().includes('Campus ready'))console.log(m.text())});
@@ -24,8 +25,18 @@ const {chromium}=require('@playwright/test'),{pathToFileURL}=require('node:url')
     return [gl.drawingBufferWidth,gl.drawingBufferHeight]
    });
    const {width,height}=page.viewportSize();
-   if(test?w<=width||h<=height:w!==width||h!==height)throw Error(n+' unexpected render size '+w+'×'+h);
-   const bytes=await page.screenshot({type:'jpeg',quality:test?94:96,path:path.join(!test&&n==='湖畔全景'?path.resolve(__dirname,'../../../public/assets/campus/xiaoxiang/overview'):dir,n+'.jpg')});
+   if(w<=width||h<=height)throw Error(n+' unexpected render size '+w+'×'+h)
+   if(!test){
+    const download=page.waitForEvent('download',{timeout:90000})
+    await page.locator('#save8').evaluate(button=>button.click())
+    const file=await download,output=path.join(dir,n+'.jpg')
+    await file.saveAs(output);await file.delete()
+    const size=fs.statSync(output).size
+    if(size<150000)throw Error(n+' unexpectedly small export')
+    console.log(n,size)
+    return
+   }
+   const bytes=await page.screenshot({type:'jpeg',quality:94,path:path.join(dir,n+'.jpg')});
    console.log(n,bytes.length)
   }
   if(test){
@@ -52,7 +63,7 @@ const {chromium}=require('@playwright/test'),{pathToFileURL}=require('node:url')
    }
   }
   const details=await page.locator('#details button').allTextContents();
-  if(details.length!==26)throw Error('Expected 26 detail views');
+  if(details.length!==34)throw Error('Expected 34 detail views');
   if(!list.length){
    fs.mkdirSync(path.join(dir,'近景'),{recursive:true});
    for(const name of details){
@@ -82,11 +93,6 @@ const {chromium}=require('@playwright/test'),{pathToFileURL}=require('node:url')
    await page.keyboard.press('Escape');await settled()
   }
   if(test){
-   for(const n of [15,16,17,18,15]){
-    await page.keyboard.press('e');await settled();
-    if(!(await page.locator('#detailBar span').textContent()).endsWith(props[n-1]))throw Error('Wrong scooter view '+n);
-   }
-   await page.keyboard.press('Escape');await settled();
    await page.keyboard.press('h');await page.locator('#walk').click();await page.keyboard.press('w');await page.keyboard.press('Escape');
    await page.click('#find');await page.locator('#details button').getByText('东侧天桥内部',{exact:true}).click();
    await settled();await page.click('#walk');

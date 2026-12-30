@@ -1,16 +1,32 @@
-# 潇湘校区三维鸟瞰 v0.6.1
+# 潇湘校区三维鸟瞰 v0.10.0
 
-[下载校区离线包](../packs/xiaoxiang-campus-v0.6.1.zip) · [下载场景道具包](../packs/xiaoxiang-props-v1.zip) · [单独获取 GLB](../../../public/assets/campus/xiaoxiang/overview/xiaoxiang.glb) · [逐项核对表](coverage.md)
+[下载校区离线包](../packs/xiaoxiang-campus-v0.10.0.zip) · [下载场景道具包](../packs/xiaoxiang-props-v1.zip) · [逐项核对表](coverage.md)
 
 解压校区包，在支持 WebGL 2 的浏览器中打开 `index.html`。也可以在项目根目录运行 `npm run dev`，访问开发服务器上的 `/assets/campus/xiaoxiang/overview/`。该模型独立用于核对校区布局，游戏入口和物理世界不会自动加载它。
 
 ![潇湘校区全景，地理要素 © OpenStreetMap contributors](previews/全校鸟瞰.jpg)
 
+## 一张地图游览 B、C 座
+
+打开校区包中的 `index.html`，从全校鸟瞰出发，按 **B** 或 **C** 进入教学楼，点右上角的换楼按钮也能切换。拖动环顾，WASD 行走，Shift 加速，M 切换平面图，PageUp、PageDown 换层，9 进入教室，Esc 回校园。移动端可以用楼层、机位与前进后退按钮。
+
+| 入口 | 可走路线 | 模型预览 |
+| --- | --- | --- |
+| B 座 · `#hall-1` | 从南门经展柜到中庭，两座主梯和西南安全梯通往五层。四翼在东西两端回环，沿途设卫生间。按 T 查看安全梯，一楼入口在核心区，楼上开向西南廊。 | [大厅](previews/室内/B一楼大厅.jpg) · [安全梯](previews/室内/B西南安全梯上行.jpg) · [西南廊](previews/室内/B4F西南廊.jpg) · [东端回环](previews/室内/B5F东端回环.jpg) |
+| C 座 · `#hall-c-1` | 北侧双入口接中央连廊，东西长廊通向教室。按 T 看东楼梯。两侧楼梯均通五层，南侧可绕到半圆外廊。 | [门厅](previews/室内/C北门厅.jpg) · [楼梯](previews/室内/C东楼梯.jpg) · [教室](previews/室内/C教室.jpg) |
+| 天桥 · `#hall-c-bridge` | C 座点「往 B 座」到二楼东桥口，按 W 过桥。西桥也接入二楼，过桥时楼座与平面图自动切换。 | [东桥口](previews/室内/C往B座.jpg) |
+
+首层公共区域参考现场视频。B 座回环和封闭安全梯按现场说明建模，一楼进门左侧上行。上层、教室分隔、桌椅、卫生间和楼梯尺寸均有推定。电梯为静态陈设。模型仅供漫游，不用于测绘或疏散。未打包实拍资料。
+
+![C 座中央连廊](previews/室内/C北门厅.jpg)
+
+完整校园模型在离线包的 `xiaoxiang.glb` 中，网页可独立运行。游戏分支使用的 `public/assets/campus/xiaoxiang/overview/xiaoxiang.glb` 维持既有图层接口。游戏的地标加载器要求直接子节点为网格，接入本版需先适配室内层级并重验碰撞。
+
 ## 查看模型
 
 按 **E** 循环看图书馆、教学楼和信息楼的电动车停放区及车辆特写。按 **P** 看校园道具，**G** 看建筑大门，**V** 看近景。按 **2** 返回全校鸟瞰。手机上可点“定位”切换机位。支持鼠标拖动、滚轮和双指缩放。H 可隐藏界面，地面漫游使用 WASD、Shift 和 Esc。
 
-[电动车与道具对照](../../../public/assets/campus/xiaoxiang/overview/电动车与道具对照.html)比较 v0.6.0 与本版，[精细化前后对照](../../../public/assets/campus/xiaoxiang/overview/精细化前后对照.html)比较 v0.3.2 与本版。每页均有 8 组同机位渲染。离线包包含网页、静态 GLB、大门图册、两页对照、湖畔全景及署名资料。完整的 65 张 3840 × 2400 渲染图按下表分别提供。
+[电动车与道具对照](../../../public/assets/campus/xiaoxiang/overview/电动车与道具对照.html)记录车辆更新，[精细化前后对照](../../../public/assets/campus/xiaoxiang/overview/精细化前后对照.html)记录室外细化。这两页保留历史机位，最新版请从 index.html 打开。
 
 | 快捷键 | 机位 | 快捷键 | 机位 |
 | --- | --- | --- | --- |
@@ -21,7 +37,7 @@
 | 5 | [综合教学楼](previews/综合教学楼.jpg) | − | [西侧科研区](previews/西侧科研区.jpg) |
 | 6 | [南侧院楼](previews/南侧院楼.jpg) | = | [室外球场](previews/室外球场.jpg) |
 
-[湖畔黄昏](previews/湖畔黄昏.jpg)与湖畔全景共用 1 号机位。GLB 有 121 个组，373 个独立网格共用 755,576 个三角面。相同车辆和设施共享网格数据，可展开“道具 · 电动两轮车”选择单辆车。每个单位约为一米，X 朝东、Y 朝上、Z 朝南。网页地面原点为东经 112.925°、北纬 28.166°，导出时 X 和 Z 各减 1000 米。接入其他场景时需核对原点、比例、朝向，另行设置碰撞和交互编号。
+[湖畔黄昏](previews/湖畔黄昏.jpg)与湖畔全景共用 1 号机位。完整 GLB 有 133 组，按实例展开共 3,024 个网格节点、9,529,118 个三角面。相同车辆和设施共享网格数据，可展开“道具 · 电动两轮车”选择单辆车。每个单位约为一米，X 朝东、Y 朝上、Z 朝南。网页地面原点为东经 112.925°、北纬 28.166°，导出时 X 和 Z 各减 1000 米。接入其他场景时需核对原点、比例、朝向，另行设置碰撞和交互编号。
 
 ## 校园道具
 
@@ -60,7 +76,7 @@
 - 到 [建筑与艺术学院](../../../public/assets/campus/xiaoxiang/overview/index.html#gate-16) 看格栅和雨棚，到 [工程训练中心 A 栋](../../../public/assets/campus/xiaoxiang/overview/index.html#gate-21) 看人行门和卷帘门。
 - 到 [体育馆](../../../public/assets/campus/xiaoxiang/overview/index.html#gate-23) 看成排玻璃门，到 [金贵楼](../../../public/assets/campus/xiaoxiang/overview/index.html#gate-29-dusk) 看柱廊后方的入口。
 
-大门按室外模型制作，保留原有 6 处入口，另建或补细 35 处。个别楼有多个入口机位。缺少正面实拍的建筑按道路、墙线和台阶推定门向、样式与铭牌。门扇为静态，漫游可沿外部台阶升降，未加入开门动画、室内或人物碰撞。
+大门按室外模型制作，保留原有 6 处入口，另建或补细 35 处。个别楼有多个入口机位。缺少正面实拍的建筑按道路、墙线和台阶推定门向、样式与铭牌。B、C 座提供室内步行，其余建筑为外景。
 
 ## 近景导览
 
@@ -92,13 +108,15 @@
 | 25 | [主体育场西看台](previews/近景/主体育场西看台.jpg) | [西看台黄昏](previews/近景/主体育场西看台黄昏.jpg) |
 | 26 | [体育场弧形看台](previews/近景/体育场弧形看台.jpg) | |
 
-要直接打开特定机位，可在三维网页路径末尾加 `#spot-1` 至 `#spot-12` 或 `#detail-1` 至 `#detail-26`。在编号后加 `-dusk` 可进入黄昏。
+[27 玉带路南侧弧形桥](previews/近景/玉带路南侧弧形桥.jpg) · [28 玉带路下穿通道](previews/近景/玉带路下穿通道.jpg) · [29 体育场南停车场](previews/近景/体育场南停车场.jpg) · [30 风华园湖边亭](previews/近景/风华园湖边亭.jpg) · [31 北三门](previews/近景/北三门.jpg) · [32 问渠晨读长廊](previews/近景/问渠晨读长廊.jpg) · [33 问渠长廊全景](previews/近景/问渠长廊全景.jpg) · [34 湖畔至北三门](previews/近景/湖畔至北三门.jpg)
 
-在“定位”中选择“东侧天桥内部”，再点“漫游”，用 W 或 S 沿桥行走，拖动鼠标环顾。这个起点的活动范围限于东桥两侧护栏和两端门廊之间。从桥下漫游时不会自动跳上桥。按 Esc 先返回近景，再按一次回到片区。普通地面漫游没有建筑碰撞，模型不含室内。
+要直接打开特定机位，可在三维网页路径末尾加 `#spot-1` 至 `#spot-12` 或 `#detail-1` 至 `#detail-34`。在编号后加 `-dusk` 可进入黄昏。
+
+在“定位”中选择“东侧天桥内部”，再点“漫游”，用 W 或 S 沿桥行走，拖动鼠标环顾。这个起点的活动范围限于东桥两侧护栏和两端门廊之间。从桥下漫游时不会自动跳上桥。按 Esc 先返回近景，再按一次回到片区。从 C 座二楼出发可连续穿过天桥走进 B 座。
 
 ## 构建与复测
 
-使用 Node.js 24，在仓库根目录执行以下命令。构建和导出会覆盖 `public/assets/campus/xiaoxiang/overview/` 中的同名文件。测试模式将截图写入已忽略的 `art/scratch/overview/`，省略 test 则更新预览图。
+使用 Node.js 24，在仓库根目录执行以下命令。构建更新网页，GLB 和测试截图写入已忽略的 `art/scratch/overview/`。打包使用 Python 3 标准库。
 
 ```sh
 npm ci
@@ -107,7 +125,10 @@ node art/campus/overview/export.cjs
 node art/campus/overview/check-bridges.cjs
 node art/campus/overview/album.cjs
 node art/campus/overview/preview.cjs test
-node art/campus/overview/preview.cjs
+node art/campus/overview/check-west.cjs
+node art/campus/overview/stair-study/check-campus.cjs
+node art/campus/overview/stair-study/check-c.cjs
+python art/campus/overview/package.py
 ```
 
 两页版本对照为固定机位的历史快照，运行上述命令不会替换。
@@ -124,4 +145,4 @@ node art/campus/overview/preview.cjs
 
 东门门柱和校史馆外墙参考 01-01 至 01-06，图书馆两侧及讲堂参考 02-01、02-03、02-04、02-07、02-13 和 02-14。教学楼参考 03-01、03-03 至 03-06。求真桥与笃行桥分别参考 02-02、02-11、02-12 和 02-07、02-08，红亭与双拱桥参考 02-17 至 02-20。求真桥按八孔、笃行桥按五跨建模。跨数、红亭位置、坡高、背立面、门牌字样和种植位置均含推定，窗光和树影用于表现黄昏氛围。
 
-[104 张照片的来源索引](references.csv)记录对应机位、原始网页、许可和原件校验值。金贵楼和地信楼门廊参考 06-01、06-02，信息楼参考 04-01 至 04-03，体育区参考 05 组。本版离线包不附实拍或卫星影像。历史授权照片、署名及许可保留于 [v0.3.2 素材包](../packs/xiaoxiang-campus-v0.3.2.zip)。楼高、立面和绿化含估算，4 条施工记录仅保留地面轮廓。
+[104 张照片的来源索引](references.csv)记录对应机位、原始网页、许可和原件校验值。金贵楼和地信楼门廊参考 06-01、06-02，信息楼参考 04-01 至 04-03，体育区参考 05 组。本版离线包不附实拍或卫星影像。历史照片与许可可查阅 Git 历史中的 v0.3.2 素材包。楼高、立面和绿化含估算，4 条施工记录仅保留地面轮廓。

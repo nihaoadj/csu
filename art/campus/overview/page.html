@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover">
-<title>中南大学 · 潇湘校区｜三维鸟瞰 v0.6.1</title>
+<title>中南大学 · 潇湘校区｜三维鸟瞰 v0.10.0</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23102d39'/%3E%3Cpath fill='%23ffe39c' d='M4 12 16 5 28 12v2H4zm3 4h3v8H7zm8 0h3v8h-3zm7 0h3v8h-3zM5 25h22v2H5z'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#cbdedc;color:white;font-family:"Microsoft YaHei",sans-serif}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
@@ -68,6 +68,28 @@ body.detail:not(.walk) #hint,body.walk #detailBar:not([hidden]),body.walk #label
 #index .head{z-index:1}
 @media(max-width:440px){#detailBar span{font-size:12px;min-width:125px;max-width:calc(100vw - 139px);white-space:normal}#detailBar small{display:block;margin-right:0}}
 @media(max-width:480px){#index .pick{gap:5px}#index .pick button{font-size:13px;padding:7px 9px}}
+#quality{width:410px;max-height:86vh;padding:22px 24px}
+#quality h2{font-size:20px}
+#quality .heading{display:flex;align-items:center;justify-content:space-between}
+#quality .heading button{background:transparent;font-size:23px;color:#27494c;padding:0 8px}
+#quality p{color:#506563;font-size:13px;line-height:1.65;margin:9px 0 14px}
+#quality hr{border:0;border-top:1px solid #d3dfd8;margin:17px 0}
+#quality .row{display:flex;gap:6px}
+#quality .row button{flex:1;padding:9px 5px}
+#quality button[aria-pressed=false]{background:#e5ece6;color:#1c3e43}
+#quality button[aria-pressed=true]{background:#135b56;color:white}
+#quality .row button:hover{background:#2b6c67;color:white}
+#quality .row button{transition:none}
+#quality button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #0c4742}
+#quality button:disabled{opacity:.6;cursor:wait}
+#quality #save8{background:#ae562a}
+#quality small{display:block;font-size:12px;line-height:1.5;margin-top:2px}
+#quality #exportStatus{min-height:20px;margin:10px 0 0}
+#quality h3{font-size:15px;margin:0}
+@media(max-width:810px) and (min-width:691px){#tools button{padding:7px}#tools{font-size:12px}header span{font-size:9px}}
+@media(max-width:420px){#tools{max-width:calc(100vw - 24px);gap:1px}#tools button{padding:7px}#quality{padding:17px}}
+@media(max-width:360px){footer span{font-size:0}footer span:before{content:"楼高与立面为估算";font-size:9px}#tools button{padding:6px 5px}#tools{font-size:11px}}
+/*hall-css*/
 </style></head>
 <body>
 <canvas id="scene" tabindex="0" aria-label="潇湘校区三维场景"></canvas>
@@ -75,12 +97,23 @@ body.detail:not(.walk) #hint,body.walk #detailBar:not([hidden]),body.walk #label
 <div id="veil"></div>
 <div id="marks"></div>
 <header><span>CENTRAL SOUTH UNIVERSITY</span><h1>中南大学 · 潇湘校区</h1><em>潇湘校区参考范围</em></header>
-<div id="tools"><button id="find">定位</button><button id="labels" aria-pressed="true">地标</button><button id="sun">切换黄昏</button><button id="walk">漫游</button><button id="info" aria-label="使用说明">说明</button><button id="full" title="全屏" aria-label="切换全屏"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 6V1H6M12 1H17V6M17 12V17H12M6 17H1V12"/></svg></button></div>
+<div id="tools"><button id="find">定位</button><button id="labels" aria-pressed="true">地标</button><button id="sun">切换黄昏</button><button id="walk">漫游</button><button id="options" title="画质与高清导出 (Q)" aria-haspopup="dialog">画质</button><button id="info" aria-label="使用说明">说明</button><button id="full" title="全屏" aria-label="切换全屏"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 6V1H6M12 1H17V6M17 12V17H12M6 17H1V12"/></svg></button></div>
 <div class="rail"><button id="north" title="朝北" aria-label="朝北">N</button><button id="plus" title="放大">+</button><button id="minus" title="缩小">−</button><button id="reset" title="恢复初始机位" aria-label="恢复初始机位">⟲</button></div>
 <div id="hint"></div>
 <div id="detailBar" hidden><button aria-label="上一处近景" id="prevDetail">‹</button><span aria-live="polite"></span><button aria-label="下一处近景" id="nextDetail">›</button><button title="返回片区" aria-label="返回片区" id="leaveDetail">×</button></div><nav class="nav" aria-label="切换机位"></nav>
 <footer><span>潇湘校区独立模型　·　楼高与立面为估算</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
-<dialog id="guide"><h2>潇湘校区导览 · v0.6.1</h2><p>按 P 或点“定位 → 校园道具”，查看车棚、阅读桌、导览栏和球场器材。按 E 查看电动车，连按可切换停车区和车辆特写。第 9 至 14 处可看桌面、车篮、篮网、救生圈、冷饮和花箱。滚轮可拉近观察，也可以切换黄昏或漫游。道具位置及导视为示意。</p><p>在“定位 → 建筑大门”中选择楼栋，按 G 或用左右箭头依次看门。部分门位与铭牌按外观、道路和楼梯推定。门为静态外景。</p><p>左键拖动旋转，右键拖动平移，滚轮缩放。双击地面可移近，点击地标可近看，点“定位”查找地标或进入近景导览。按 V 依次看近景，按 Esc 退出近景，点底部机位返回片区。触屏可单指旋转、双指缩放和平移。</p><p>键盘 1–9、0、减号和等号依次选择 12 个视角，H 隐藏或显示界面。漫游模式下按 WASD 移动，按住 Shift 加速，拖动环顾，Esc 返回。选择“东侧天桥内部”再点“漫游”，即可在桥面上行走。普通地面漫游不含建筑碰撞检测。</p><p>建筑轮廓、水系和路网参考 OpenStreetMap（ODbL 1.0），教学区另参考杨瑛的设计图与校园照片。仅展示潇湘校区。植被、楼高和部分立面为示意。金贵楼旁四处施工标记仅保留平面轮廓。模型未包含室内，无法作为测绘依据。</p><button id="close">返回场景</button></dialog>
+<dialog id="quality" aria-labelledby="qualityTitle">
+<div class="heading"><h2 id="qualityTitle">画质与导出</h2><button id="closeQuality" aria-label="关闭画质设置">×</button></div>
+<p>拖动时优先保持流畅，停稳后按所选画质补绘。</p>
+<div class="row" id="presets"><button data-level="0">流畅</button><button data-level="1">精细</button><button data-level="2">超清</button></div>
+<p id="resolution"></p>
+<hr>
+<h3>保存当前视角</h3>
+<p>保留画面比例和日照，隐藏操作栏和地标。高清大图会分块渲染，耗时取决于设备性能。</p>
+<div class="row"><button id="save4">导出 4K<small></small></button><button id="save8">导出 8K<small></small></button></div>
+<p id="exportStatus" role="status"></p>
+</dialog>
+<dialog id="guide"><h2>潇湘校区导览 · v0.10.0</h2><p>在“定位 → 近景导览”选择第 27–34 处，查看南侧弧形桥、玉带路下穿通道、体育场南停车场、风华园湖边亭、北三门及问渠晨读长廊。选择“湖畔至北三门”后点“漫游”，沿玉带路可从球场走到清水路。桥面起伏、净高和门亭尺寸为估计值。</p><p>按 Q 或点“画质”调整静止画面的精度，或导出当前视角的 4K、8K 图片。画质较高时需要更多显存，移动端建议使用流畅模式。</p><p>按 P 或点“定位 → 校园道具”，查看车棚、阅读桌、导览栏和球场器材。按 E 查看电动车，连按可切换停车区和车辆特写。第 9 至 14 处可看桌面、车篮、篮网、救生圈、冷饮和花箱。滚轮可拉近观察，也可以切换黄昏或漫游。道具位置及导视为示意。</p><p>在“定位 → 建筑大门”中选择楼栋，按 G 或用左右箭头依次看门。部分门位与铭牌按外观、道路和楼梯推定。B 座南门与 C 座北门支持进入，其他建筑为外景。</p><p>左键拖动旋转，右键拖动平移，滚轮缩放。双击地面可移近，点击地标可近看，点“定位”查找地标或进入近景导览。按 V 依次看近景，按 Esc 退出近景，点底部机位返回片区。触屏可单指旋转、双指缩放和平移。</p><p>键盘 1–9、0、减号和等号依次选择 12 个视角，H 隐藏或显示界面。漫游模式下按 WASD 移动，按住 Shift 加速，拖动环顾，Esc 返回。选择“东侧天桥内部”再点“漫游”，即可在桥面上行走。普通地面漫游不含建筑碰撞检测。</p><p>建筑轮廓、水系和路网参考 OpenStreetMap（ODbL 1.0），教学区另参考杨瑛的设计图与校园照片。仅展示潇湘校区。植被、楼高和部分立面为示意。金贵楼旁四处施工标记仅保留平面轮廓。模型尺寸为估计值。</p><p>按 B 或 C 进入对应楼座。点楼层或按 PageUp、PageDown 换层，按 T 找楼梯，按 9 查看教室，按 M 切换平面图。二楼可经两座天桥往返。按 Esc 返回校园。上层与教室布局为示意。</p><button id="close">返回场景</button></dialog>
 <dialog id="index"><div class="head"><h2>校内定位</h2><button id="closeIndex" aria-label="关闭定位">关闭</button></div><section><div class="pick"><button id="viewsTab" aria-pressed="true">近景导览</button><button id="gatesTab" aria-pressed="false">建筑大门</button><button id="propsTab" aria-pressed="false">校园道具</button></div><div id="details"></div><div id="gates" hidden></div><div id="props" hidden></div></section><article></article></dialog>
 <div id="loading">正在搭建潇湘校区…</div>
 <script>/*bundle*/</script></body></html>

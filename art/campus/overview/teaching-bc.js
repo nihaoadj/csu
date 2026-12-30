@@ -1,5 +1,8 @@
+import {buildHallC} from './stair-study/hall-c.js';
 import {T,layer,block,bar,wing,glass,quad,tri,stone,white,steel,surface,map} from './core.js';
+import {doorReflection,fittings,reader,matting} from './entrance-detail.js';
 import {bridge,deckY,longBridges} from './skywalk.js';
+import {hallEnabled,buildHallB} from './stair-study/hall-b.js';
 
 const trim='#e9e6db',pier='#d1cec2',warm='#c6c0b4',slate='#425057',stoneGrey='#b6b5ae';
 const rise=4.3,first=deckY-rise,roofY=first+5*rise;
@@ -28,7 +31,7 @@ function grille(){
  return new T.MeshStandardMaterial({map:map(c),vertexColors:true,side:T.DoubleSide,alphaTest:.4,alphaToCoverage:true})
 }
 const screenMaterial=grille();
-function upperBand(a,b,z,s,y,n){
+function upperBand(a,b,z,s,y,n,through=false){
  const h=rise+.45,p=(x,t,d=0)=>[x,y+t*h,z+s*(t*1.06+d)];
  const sheet=(x,X,l,u,d,col)=>quad(p(x,l,d),p(X,l,d),p(X,u,d),p(x,u,d),col);
  sheet(a,b,0,1,0,pier);
@@ -38,20 +41,20 @@ function upperBand(a,b,z,s,y,n){
   sheet(x,X,.14,.85,.047,'#273740');
   for(const t of [.176,.223,.27,.718,.765,.812])sheet(x,X,t,t+.016,.066,'#809094')
  }
- for(const x of [a,b]){
+ if(!through)for(const x of [a,b]){
   quad(p(x,0),p(x,1),p(x,1,-5.6),p(x,0,-4.54),pier)
  }
 }
 // B and C face each other with open galleries. Classroom windows sit
 // behind the balconies, not in the plane of the bridge landings.
 function arcade(a,b,z,s,n){
- const back=z-s*3.54,span=(b-a)/n;
- facade(a,b,first,roofY,back,'#eeeae0',0,n*2,5);
+ const back=z-s*3.54,span=(b-a)/n,open=hallEnabled&&s===1;
+ if(!open)facade(a,b,first,roofY,back,'#eeeae0',0,n*2,5);
  sill(a,b,.05,back-s*.16,first,.3,'#8a9393');
  for(let f=0;f<5;f++){
   const y=first+rise*f;
   sill(a,b,y-.32,z-s*1.65,.32,3.95,f===0?stoneGrey:trim);
-  if(f<4)rail(a+.28,b-.28,y,z-s*.33);
+  if(f<4&&!open)rail(a+.28,b-.28,y,z-s*.33);
   if(f===3)sill(a,b,y+2.93,z,.46,.48,pier);
   if(f===4)sill(a,b,y-.42,z+.06*s,.47,.53,trim)
  }
@@ -68,24 +71,26 @@ function arcade(a,b,z,s,n){
    sill(x+.27,x+span-.27,first+2*rise+2.65,z+s*.18,.09,.17,slate)
   }
   // Long bands of open corridor with alternating recessed doorways.
-  for(let f=0;f<4;f++){
+  for(let f=0;!open&&f<4;f++){
    const mid=x+span*.22,y=first+f*rise;
    block(mid,y,back+s*.088,1.22,2.64,.155,'#d4d5cd');
    facade(mid-.44,mid+.44,y+.96,y+2.35,back+s*.19,'#8da6ae',3,1,1)
   }
  }
- upperBand(a-.27,b+.27,z,s,first+4*rise,3*n)
+ upperBand(a-.27,b+.27,z,s,first+4*rise,3*n,open)
 }
 
 function landing(x,z,s,back){
  // A deep portal, continuous floor and return walls. The existing core
  // is set back another bay. The central 3.74 m stays completely clear.
- const mid=(z+back)/2,d=Math.abs(z-back),floor=deckY;
+ const mid=(z+back)/2,d=Math.abs(z-back),floor=deckY,open=hallEnabled&&s===1&&(x===xW||x===xE);
+ if(open)return;
  block(x,floor-.39,mid,4.58,.39,d,'#d4ccba');
  block(x,11.39,mid,4.58,.31,d,trim);
  block(x,floor-.015,mid,2.66,.024,d-.036,'#e8cf89');
  for(const t of [-1,1]){
-  block(x+t*2.2,.025,mid,.31,roofY,d,pier);
+  const base=.025;
+  block(x+t*2.2,base,mid,.31,roofY+.025-base,d,pier);
   block(x+t*2.22,6.87,z+s*.11,.39,4.74,.36,trim);
   block(x+t*1.69,8.09,mid,.064,.069,d,steel)
  }
@@ -103,8 +108,18 @@ function landing(x,z,s,back){
 }
 function tower(x,z,s,w,h,depth){
  const m=z-s*depth/2;
- block(x,.06,m,w,h,depth,'#bdbcb8');
- facade(x-w*.375,x+w*.375,.37,h-.42,z+s*.05,'#7897a7',3,2,6);
+ if(hallEnabled && z===1500.12){
+  block(x,roofY,m,w,h+.06-roofY,depth,'#bdbcb8');
+  block(x,.06,m,w,first-.28,depth,stoneGrey);
+ }else if(hallEnabled && z===1434.5){
+  // Keep a covered opening behind each south tower at the lobby level.
+  block(x,roofY,m,w,h+.06-roofY,depth,'#bdbcb8');
+  if(x>1092.8)block(x,.06,z-3.05,w,roofY-.06,6.1,'#bdbcb8');
+  block(x,.06,m,w,first-.28,depth,stoneGrey);
+ }else block(x,.06,m,w,h,depth,'#bdbcb8');
+ if(hallEnabled&&z===1434.5&&x===1080.35){
+  for(const [l,r] of [[.37,first],[roofY,h-.42]])facade(x-w*.375,x+w*.375,l,r,z+.05,'#7897a7',3,2,1);
+ }else facade(x-w*.375,x+w*.375,.37,h-.42,z+s*.05,'#7897a7',3,2,6);
  for(const t of [-1,1])block(x+t*w*.411,.12,z+s*.035,w*.105,h-.17,.42,stone);
  for(let i=0;i<12;i++)block(x,.28+i*(h-.44)/12,z+s*.089,w*.78,.06,.082,slate);
  block(x,h,m,w+.23,.32,depth+.17,pier);
@@ -112,7 +127,11 @@ function tower(x,z,s,w,h,depth){
 }
 function steps(x,z,s,w){
  const n=18;
- for(let j=0;j<n;j++)block(x,0,z+s*(j+.5)*.35,w,first*(1-j/n),.356,'#ccc8bd');
+ for(let j=0;j<n;j++){
+  const h=first*(1-j/n);
+  block(x,0,z+s*(j+.5)*.35,w,h,.356,'#ccc8bd');
+  for(let k=0;k<2;k++)block(x,h,z+s*((j+1)*.35-.041-.047*k),w-.15,.006,.024,'#858984')
+ }
  for(const t of [-1,1]){
   const a=x+t*w*.48;
   bar([a,first+.97,z],[a,1.08,z+s*n*.35],.065,steel);
@@ -121,39 +140,71 @@ function steps(x,z,s,w){
 }
 // Main door panels sit on the deep landings between the towers.
 function doors(x,z,s){
+ const pt=(u,y,d)=>[x+u,y,z+s*d];
+ const box=(u,y,d,w,h,l,c)=>block(...pt(u,y,d),w,h,l,c);
+ doorReflection(pt,-5.34,10.68,first+.054,first+2.56,.177);
+ matting(box,first,1.02,10.57);
+ reader(box,5.458,first,.19);
  block(x,first,z,11.16,3.46,.3,slate);
  for(let i=-3;i<3;i++){
   const a=x+i*1.78;
-  facade(a+.05,a+1.73,first+.06,first+2.56,z+s*.17,'#b0cbd3',3,1,1);
+  const mid=a+.88-x;
+  fittings(box,mid,first,.177,1.78,2.56);
+  box(mid-.89,first,.199,.078,2.61,.093,slate);
+  box(mid,first+2.565,.189,1.78,.037,.073,trim);
+  box(mid,first+3.348,.724,.88,.085,.167,steel);
+  box(mid,first+3.335,.724,.803,.016,.111,'#fff0ca');
   block(a+.88,first,z+s*.21,.058,2.56,.1,stone);
   for(const j of [.74,1.02])block(a+j,first+.92,z+s*.3,.048,.74,.08,trim);
   block(a+.88,first+2.68,z+s*.178,1.68,.56,.04,'#6e8d97')
  }
+ box(5.33,first,.199,.078,2.61,.093,slate);
+ box(0,first+3.451,1.001,11.54,.072,.028,steel);
  block(x,first+3.43,z+s*.38,11.52,.18,1.22,stoneGrey)
 }
 function lobbyB(){
  // Recessed glazed centre flanked by two tall stair towers.
- block(1092.8,0,1420.45,24,roofY,15.92,pier);
- facade(1081.68,1103.93,first,roofY-.72,1428.49,'#91b4c3',3,8,5);
- for(let i=-3;i<=3;i++)block(1092.8+i*2.96,first,1428.62,.16,20.98,.34,steel);
- for(let i=0;i<6;i++)block(1092.8,first+i*4.2,1428.69,22.4,.22,.46,trim);
+ if(hallEnabled){
+  buildHallB(first,rise,roofY);
+  // The courtyard piers continue down to the lower paving.
+  for(const [side,count,width] of [[-1,8,49.36],[1,12,72.36]]){
+   for(let j=0;j<=count;j++){
+    const u=1092.8+side*(20.64+j*width/count);
+    block(u,.04,1415.51,.53,first-.32,.53,stoneGrey);
+    block(u,.04,1415.51,.62,.51,.62,slate);
+   }
+  }
+
+ }else{
+  block(1092.8,0,1420.45,24,roofY,15.92,pier);
+  facade(1081.68,1103.93,first,roofY-.72,1428.49,'#91b4c3',3,8,5);
+  for(let i=-3;i<=3;i++)block(1092.8+i*2.96,first,1428.62,.16,20.98,.34,steel);
+  for(let i=0;i<6;i++)block(1092.8,first+i*4.2,1428.69,22.4,.22,.46,trim);
+  block(1092.8,0,1429.78,20.6,first,3.95,pier);
+  doors(1092.8,1428.9,1);
+ }
  for(const x of [1080.35,1105.29])tower(x,1434.5,1,5.36,27.17,12.4);
- block(1092.8,0,1429.78,20.6,first,3.95,pier);
  block(1092.8,roofY-.33,1431.22,21.25,.68,6.23,trim);
  for(const t of [-1,1])for(const k of [0,1]){
   const x=1092.8+t*(8.98-k*2.69);
   block(x,0,1431.47,.45,roofY,.46,white)
  }
- doors(1092.8,1428.9,1);
  steps(1092.8,1431.74,1,16.58)
 }
 
+function teachingBar(x,z,w,d){
+ if(!hallEnabled)return wing(x,z,w,d,roofY,6,0);
+ // The interior supplies all five teaching floors. Keep the roof and basement.
+ block(x,roofY,z,w,.65,d,stoneGrey);
+ block(x,.05,z,w,first-.25,d,stoneGrey);
+}
 function hallB(){
  layer('03 综合教学楼 B 座');
  // Two north and two south teaching bars around open courts. Match the
  // setbacks in the architect's ground plan instead of filling the courts.
  for(const [a,b,z] of [[1017.2,1083.72,1392.5],[1099.3,1195.24,1392.5]]){
-  wing((a+b)/2,z+9.42,b-a,11.36,roofY,6,0);
+  const u=hallEnabled&&a>1050?1102.95:a, v=hallEnabled&&a<1050?1082.65:b;
+  teachingBar((u+v)/2,z+9.42,v-u,11.36);
   const x=a<1050?shortNorth[0]:shortNorth[1];
   landing(x,z,-1,z+3.74);
   for(const [l,r] of [[a,x-2.35],[x+2.35,b]]){
@@ -167,25 +218,47 @@ function hallB(){
  }
  for(const [a,b,z] of [[1016.12,1072.17,1439.05],[1113.44,1193.28,1436.98]]){
   const w=b-a;
-  wing((a+b)/2,z-9.88,w,12.51,roofY,6,0);
+  teachingBar((a+b)/2,z-9.88,w,12.51);
   arcade(a,b,z,1,Math.round(w/6.09));
-  for(const x of [a,b])block(x,.1,z-1.65,.36,roofY,3.51,warm);
+  for(const x of [a,b]){
+   if(hallEnabled&&(x===1113.44||x===1072.17))continue;
+   const base=.1;
+   block(x,base,z-1.65,.36,roofY+.1-base,3.51,warm);
+  }
   for(let j=0;j<3;j++)block((a+b)/2,roofY+1.09,z-7.2-j*2.72,w*.77,.45,1.22,'#99a4a1')
  }
  // End returns, crossing corridors around the individual planted courts.
  for(const [x,z,w,d] of [[1013.8,1416.8,14.1,28.76],[1193.6,1410.9,12.76,30.88],[1091.93,1410.82,22.27,14.8],[1075.33,1418.2,7.62,15.8],[1109.4,1418,8.3,14.15]]){
-  wing(x,z,w,d,roofY,6,1,'#e7e6df')
+  // Fit the north return behind the glass stairs and leave the side aisle clear.
+  if(hallEnabled&&x===1091.93) wing(x,1404.26,w,1.68,roofY,6,1,'#e7e6df');
+  else if(hallEnabled){
+   block(x,roofY,z,w,.65,d,stoneGrey);
+   if(x===1013.8||x===1193.6){
+    // The exterior is outside the return passage and the washrooms.
+    const u=x+(x<1090?-1:1)*(w/2-.1);
+    block(u,first,z,.2,roofY-first,d,pier);
+    block(x,first,z-d/2+.1,w,roofY-first,.2,pier);
+   }
+   block(x+(x<1090?-.5:.5),0,z,w-1,first-.21,d,stoneGrey);
+  }
+  else wing(x,z,w,d,roofY,6,1,'#e7e6df')
  }
- for(const [x,z] of [[1018,1436],[1191,1436.5]])tower(x,z,1,5.54,26.93,10.42);
+ for(const [x,z] of [[1018,1436],[1191,1436.5]])tower(x+(hallEnabled?(x<1090?-1.6:1.6):0),z,1,5.54,26.93,10.42);
  lobbyB();
  for(const [x,z] of [[xW,1436.98],[xE,1436.06]]){
   const back=z-4.27;
-  wing(x,(back+1423.5)/2,4.64,back-1423.5,roofY,6,2);
+  if(hallEnabled){
+   block(x,roofY,(back+1423.5)/2,4.64,.65,back-1423.5,stoneGrey);
+   block(x,0,(back+1423.5)/2,4.64,first-.21,back-1423.5,stoneGrey);
+  }else wing(x,(back+1423.5)/2,4.64,back-1423.5,roofY,6,2);
   landing(x,z,1,back)
  }
  for(const x of [1034,1051,1069,1126,1150,1177]){
   const z1=1407.52,z2=x<1100?1423:1420.93,z=(z1+z2)/2;
-  for(let i=0;i<5;i++)block(x,first-.3+i*rise,z,2.2,.3,z2-z1,pier);
+  for(let i=0;i<5;i++){
+   const from=hallEnabled?1415.66:z1;
+   block(x,first-.3+i*rise,(from+z2)/2,2.2,.3,z2-from,pier);
+  }
   block(x,roofY-.12,z,.67,.78,z2-z1,stone)
  }
  for(const x of [1045,1093,1155])block(x,roofY+1.06,1403,13.45,1.02,4.6,'#a0aaa9')
@@ -217,12 +290,12 @@ function southWindows(a,b,n){
 function rotunda(){
  // Layered open semicircular gallery between the glazed stair shafts.
  const x=1093.02,z=1496.68;
- block(x,0,1490.1,24,roofY,8.6,'#9da4a2');
+ if(!hallEnabled)block(x,0,1490.1,24,roofY,8.6,'#9da4a2');
  facade(x-8.6,x+8.6,.12,first,1494.48,'#8b9fa1',3,6,1);
  for(const t of [-.72,0,.72]){
   block(x+8.15*Math.sin(t),0,z+4.69*Math.cos(t),.49,first,.47,pier)
  }
- facade(x-10.55,x+10.55,first,roofY,1494.48,'#a1b8bd',3,6,5);
+ if(!hallEnabled)facade(x-10.55,x+10.55,first,roofY,1494.48,'#a1b8bd',3,6,5);
  for(const t of [-1,1]){
   const u=x+t*11.74;
   tower(u,1500.12,1,5.04,27.05,13.7);
@@ -252,6 +325,16 @@ function hallC(){
  layer('03 综合教学楼 C 座');
  for(const [a,b,z] of [[1001.48,1072.24,1482.6],[1113.36,1191.13,1482.11]]){
   const back=z+3.68;
+  if(hallEnabled){
+   teachingBar((a+b)/2,1491.4,b-a,11);
+   upperBand(a,b,1482.35,-1,first+4*rise,Math.round((b-a)/2.1),true);
+   for(let t=a;t<=b;t+=6.25)block(t,.05,1482.53,.45,first-.06,.59,pier);
+   for(const [l,r] of [[a, a<1050?1031.36-2.24:1154.4-2.24],[a<1050?1031.36+2.24:1154.4+2.24,b]])southWindows(l,r,Math.round((r-l)/3.92));
+   const u=a<1050?1031.36:1154.4;
+   block(u,.06,1497.72,4.52,26.59,2.38,stoneGrey);
+   facade(u-1.86,u+1.86,.37,26.17,1498.96,'#7897a7',3,2,6);
+   continue;
+  }
   wing((a+b)/2,(back+1496.98)/2,b-a,1496.98-back,roofY,6,1);
   arcade(a,b,z,-1,Math.round((b-a)/6.18));
   for(const u of [a,b])block(u,.03,z+1.83,.37,roofY,3.9,stoneGrey);
@@ -269,6 +352,11 @@ function hallC(){
   wing(x+s*6.88,1489.9,7.3,6.95,17.63,4,2)
  }
  rotunda();
+ if(hallEnabled){
+  buildHallC(first,rise);
+  for(const x of shortSouth)landing(x,1497.2,1,1493.59);
+  return;
+ }
  for(const {x,end} of longBridges)landing(x,end,-1,end+3.74);
  for(const x of shortSouth)landing(x,1497.2,1,1493.59);
  for(const {x,end} of longBridges){
@@ -291,5 +379,5 @@ function hallC(){
 }
 export function hallsBC(){
  hallB();hallC();
- for(const {x,start,end} of longBridges)bridge(x,start,end)
+ for(const {x,start,end} of longBridges)bridge(x,hallEnabled?(x===xW?1439.05:1436.98):start,end)
 }

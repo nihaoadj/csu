@@ -1,0 +1,11 @@
+中南大学 · 潇湘校区三维漫游 v0.10.0
+
+完整解压，在支持 WebGL 2 的浏览器中打开 index.html。无需联网。
+按 B、C 进入对应楼座，按 Esc 回到校园。WASD 移动，拖动环顾，Shift 加速，M 查看平面图，T 找楼梯，9 看教室，PageUp、PageDown 换层。C 座选择「往 B 座」后按 W 过桥。两座楼均可从一层走到五层。
+鸟瞰时按 V 看近景，G 看大门，P 看道具，E 看电动车，Q 调整画质或导出截图。建筑大门图册.html 可以按入口浏览。
+xiaoxiang.glb 为本版完整静态模型，交互与碰撞逻辑在网页中。模型单位为米，X 向东、Y 向上、Z 向南。室内为实拍参考和空间推定，楼层布局、门位与教室数量未实测，仅供漫游。
+
+地理数据 © OpenStreetMap contributors，https://www.openstreetmap.org/copyright
+随附的 terrain.json 按 ODbL 1.0 提供，https://opendatacommons.org/licenses/odbl/1-0/
+Three.js 使用 MIT 许可，见 Three-LICENSE.txt。
+模型来源与说明见 https://github.com/nihaoadj/csu/tree/art/campus-props/art/campus/overview

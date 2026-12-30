@@ -1,4 +1,5 @@
 import {data,eachSegment,layer,TAU,slab,block,bar,quad,tri} from './core.js';
+import {southBridge,southHeight} from './south-road.js';
 import {paving} from './land.js';
 
 const chalk='#f1eee5',concrete='#c4bdad',iron='#747d7d',tile='#3e4c56',red='#c53c27';
@@ -25,6 +26,7 @@ export function bridgeHeight(x,z){
   const a=(x-d.x)*d.c+(z-d.z)*d.s,b=(z-d.z)*d.c-(x-d.x)*d.s;
   if(a>=0&&a<=d.L&&Math.abs(b)<=d.width/2)return d.height(a)
  }
+ const y=southHeight(x,z);if(y>0)return y;
  const dx=x-pavilion[0],dz=z-pavilion[1];
  if(dx>2.95&&dx<4.22&&Math.abs(dz)<.96)return .16*Math.ceil((4.22-dx)/.32);
  return Math.hypot(dx,dz)<3.35 ? .79 : 0
@@ -294,10 +296,11 @@ export function bridgework(){
  lakeBridge(data.roads.find(([id])=>id===382807524)[3],false);
  layer('玉带湖红亭与双拱桥');
  island();
+ southBridge();
  layer('桥梁');
  for(const [id,t,br,p] of data.roads){
   if(id===382813681){zhizhi(p);continue}
-  if(!br||![382809373,382813619,382796826,382796827,1025796091,835206202,835206205].includes(id))continue;
+  if(!br||![382809373,382813619,382796826,382796827,835206202,835206205].includes(id))continue;
   const deck=t=='footway'?5:9;
   eachSegment(p,(x,z,X,Z,len,r)=>{
    let ct=Math.cos(r),st=Math.sin(r);

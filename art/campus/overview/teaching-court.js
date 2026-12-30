@@ -93,7 +93,9 @@ export function gardenTrees(trees){
  for(const [x,z,h] of [[1048,1367,9],[1056,1364,7],[1063,1368,9],[1072,1370,8],[1105,1365,7],[1114,1370,9],
   [1041,1416,7],[1061,1414,8],[1136,1415,8],[1162,1414,7],[1182,1414,6],[1020,1387,7],[1051,1388,7],
   [1122,1387,6],[1147,1387,7],[1178,1388,8]]){
-  trees.push([x,z,h,h*.4,true])
+  // In the walkable variant the north gallery projects into this court.
+  const insideB=typeof __B_HALL__!=='undefined'&&__B_HALL__&&z>=1414&&z<=1416;
+  trees.push(insideB?[x,1418.88,h,1.83,true]:[x,z,h,h*.4,true])
  }
  for(let i=0;i<=13;i++){
   const x=995+i*18,z=1458.5-.009*(x-1000);

@@ -1,5 +1,6 @@
 import {T,data,scene,dusk,bar,quad,block,inside,rect,eachSegment,layer,surface,map} from './core.js';
 
+import {replacedRoad} from './west-sites.js';
 import {onApproach} from './portals.js';
 // Paired OSM centre lines can represent a single paved road. Only place a
 // curb on the outside of the union. Leave driveways and path crossings open.
@@ -67,6 +68,7 @@ export function streets(width,avoid){
     const curb=w*.5+.122;
     const ok=t=>{
      const [a,b]=pt(t,curb);
+     if(replacedRoad(id,a,b))return false;
      if((id===382863584||id===382863577)&&a>978&&a<1228)return false;
      if(a>1296&&a<1318&&b>1440&&b<1452)return false;
      return clear(a,b,id,.62)&&!crossing(a,b)&&onLand(a,b)

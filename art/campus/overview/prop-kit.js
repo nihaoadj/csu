@@ -77,7 +77,7 @@ export function kit(id, far) {
     put(color,geo,mid.toArray(),new T.Quaternion().setFromUnitVectors(Y,dir.normalize()),surface)
   }
   function loop(color,c,r,t,rotation) {
-    put(color,new T.TorusGeometry(r,t,far?4:8,far?12:32),c,rotation)
+    put(color,new T.TorusGeometry(r,t,far?4:12,far?12:48),c,rotation)
   }
   function curve(color,points,r) {
     const path = new T.CatmullRomCurve3(points.map(toVector))
@@ -87,17 +87,17 @@ export function kit(id, far) {
     put(color,new T.IcosahedronGeometry(1,far?0:detail).scale(...size),c,[angle*.4,angle,angle*.17],'matte')
   }
   // Horizontal artwork shares the same drawing coordinates as upright panels.
-  function print(c,w,h,paint,angle=0,flat=false,res=1024) {
+  function print(c,w,h,paint,angle=0,flat=false,res=2048) {
     const canvas = document.createElement('canvas')
     canvas.width = far?Math.min(256,res):res
-    canvas.height = 2 ** Math.round(Math.log2(canvas.width*h/w))
+    canvas.height = Math.min(4096,2 ** Math.round(Math.log2(canvas.width*h/w)))
     const ctx = canvas.getContext('2d')
     ctx.scale(canvas.width/768,canvas.height/(768*h/w))
     ctx.textBaseline='middle'
     paint(ctx,768,768*h/w)
     const texture = new T.CanvasTexture(canvas)
     texture.colorSpace = T.SRGBColorSpace
-    texture.anisotropy = 4
+    texture.anisotropy = 8
     const mesh = new T.Mesh(new T.PlaneGeometry(w,h), new T.MeshStandardMaterial({ map:texture, roughness:.9 }))
     mesh.name = id + '-panel-' + root.children.length
     mesh.material.name = mesh.name

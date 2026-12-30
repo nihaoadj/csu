@@ -1,17 +1,24 @@
 import {T,scene,v,dusk,data,inside,finish,mesh} from './core.js';
 import {portals,portalView,landingHeight} from './portals.js';
+import {capture,dimensions} from './capture.js';
+import {nearbyFoliage} from './foliage.js';
 import {campusProps} from './props.js';
 import {propViews} from './prop-layout.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {westSites,belowRoad} from './west-sites.js';
 import {bridgeHeight,bridgework} from './waterside.js';
 import {landscape,water,greenery} from './land.js';
 import {buildings} from './architecture.js';
+import {exteriorDetails} from './exterior-detail.js';
 import {eveningLights} from './streets.js';
 import {stillRenderer} from './shade.js';
 import {sports} from './athletics.js';
 import {deckY,longBridges} from './skywalk.js';
+import {hallEnabled} from './stair-study/hall-b.js';
+import {createHallTour} from './stair-study/tour.js';
 const $=s=>document.querySelector(s), canvas=$('#scene'),load=$('#loading');
 async function start(){
+ let tour=null;
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false;
  const cam=new T.PerspectiveCamera(41,innerWidth/innerHeight,.7,14500);
@@ -29,7 +36,7 @@ async function start(){
  const sunVector=sun.position.clone().sub(sun.target.position);
  let shadowRadius=1450;
  function focusShadows(){
-  const o=walking?cam.position:controls.target,r=walking?32:controls.getDistance();
+  const o=walking||tour?.active?cam.position:controls.target,r=tour?.active?12:walking?32:controls.getDistance();
   const radius=r>385?1450:r>162?630:r>78?315:r>35?172:r>13?90:r>5?38:15;
   const cx=radius===1450?1020:o.x,cz=radius===1450?995:o.z;
   if(radius===shadowRadius&&Math.hypot(cx-sun.target.position.x,cz-sun.target.position.z)<radius*.25)return;
@@ -53,9 +60,9 @@ async function start(){
  float s=max(dot(d,normalize(vec3(-1.,.26,.34))),0.);c+=.35*pow(s,13.)+warm*(1.8*pow(s,740.)+.25*pow(s,24.));gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
  }`}),1000,0,950);
- landscape();sports();buildings();bridgework();finish();let count=greenery();const lake=water();
+landscape();sports();buildings();exteriorDetails();bridgework();westSites();finish();let count=greenery();const lake=water();
  finish();
- const updateProps=campusProps();
+ const foliage=nearbyFoliage(),updateProps=campusProps();
  const lightStreets=eveningLights();lightStreets();
  // A neutral display surface outside the cut line, excluded from the GLB.
  const backdrop=new T.MeshLambertMaterial({color:'#536f79'});
@@ -85,22 +92,25 @@ async function start(){
  const mask=$('#boundary'),pen=mask.getContext('2d');
  const outline=data.bound.map(([x,z])=>v(x,0,z)),projected=v(0,0,0);
  function boundary(){
-  const strength=walking?0:T.MathUtils.smoothstep(controls.getDistance(),1200,2190)*T.MathUtils.smoothstep(cam.position.y,680,1510);
+  const strength=walking||tour?.active?0:T.MathUtils.smoothstep(controls.getDistance(),1200,2190)*T.MathUtils.smoothstep(cam.position.y,680,1510);
   document.body.classList.toggle('overview',strength>.5);
   if(strength<.01){mask.hidden=true;return}
   mask.hidden=false;pen.clearRect(0,0,innerWidth,innerHeight);
-  pen.beginPath();
+  drawBoundary(pen,innerWidth,innerHeight,strength)
+ }
+ function drawBoundary(ctx,w,h,strength=1){
+  ctx.save();ctx.beginPath();
   for(const p of outline){
    const q=projected.copy(p).project(cam);
-   if(q.z>1||q.z<0){mask.hidden=true;return}
-   pen.lineTo((q.x+1)*innerWidth*.5,(1-q.y)*innerHeight*.5)
+   if(q.z>1||q.z<0){ctx.restore();return}
+   ctx.lineTo((q.x+1)*w*.5,(1-q.y)*h*.5)
   }
-  pen.closePath();
-  pen.lineJoin='round';pen.globalAlpha=strength;
-  pen.lineWidth=5.5;pen.strokeStyle='#14394280';pen.stroke();
-  pen.lineWidth=2.5;pen.strokeStyle='#ffe39c';pen.stroke();
-  pen.rect(-2,-2,innerWidth+4,innerHeight+4);
-  pen.fillStyle='#153a4755';pen.fill('evenodd')
+  ctx.closePath();ctx.lineJoin='round';ctx.globalAlpha=strength;
+  const size=Math.max(1,Math.min(w,h)/1120)
+  ctx.lineWidth=5.5*size;ctx.strokeStyle='#14394280';ctx.stroke();
+  ctx.lineWidth=2.5*size;ctx.strokeStyle='#ffe39c';ctx.stroke();
+  ctx.rect(-2,-2,w+4,h+4);
+  ctx.fillStyle='#153a4755';ctx.fill('evenodd');ctx.restore()
  }
  const spots=[
  ['湖畔全景',1190,7,1480,690,23,14],
@@ -137,14 +147,22 @@ async function start(){
   ['C 座南立面',4,1093,13,1498,61,26,24,[1049,1507,1.44,.157],78],
   ['A、B 座庭院',4,1082,8,1374,97,49,-60,[1050,1381,1.54,.18],141],
   ['D 座临湖草坡',4,1093,4,1599,60,19,-18,[1095.2,1647,-.025,.085],88],
-  ['图书馆入口',3,1346,3.6,1425,30,2,-106,[1326,1425,1.57,.122],38],
+  ['图书馆入口',3,1345.2,3.46,1425,19.8,3,-85,[1334,1425,1.57,.058],21.4],
   ['图书馆临湖侧翼',3,1393,11,1491,108,12,43,[1447,1541,-1.06,.12],167],
   ['C、D 座连廊',4,1077,6.9,1507,33,2,-90,[1054,1507,1.56,.13],45],
   ['图书馆北翼',3,1355,12,1394,106,19,-132,[1313,1351,2.33,.143],162],
   ['信息楼临湖面',9,1290,10,1745,108,9,-174,[1300,1728,3,.17],173],
   ['信息楼东路口',9,1338,8,1765,81,14,116,[1354,1755,-1.99,.17],96],
   ['主体育场西看台',6,300,15,1024,114,11,79,[354,1024,-1.57,.16],150],
-  ['体育场弧形看台',6,382,4,1048,96,23,-160,[375,1036,2.17,.03],116]
+  ['体育场弧形看台',6,382,4,1048,96,23,-160,[375,1036,2.17,.03],116],
+  ['玉带路南侧弧形桥',10,694,1.57,1642,135,7,-9,[622,1639.4,1.70,-.035],210],
+  ['玉带路下穿通道',6,435.7,2.05,1206,43,7,164,[442.5,1171,-2.874,.004],61],
+  ['体育场南停车场',6,381,1,1181,54,32,25,[384.1,1181,.46,-.167],86],
+  ['风华园湖边亭',6,451.25,1.5,715.94,15,14,72,[458,721.1,-.923,-.055],24],
+  ['北三门',6,385,3.45,566,43,12,160,[369.6,579.6,.58,.012],88],
+  ['问渠晨读长廊',6,400.6,1.6,621.7,17.7,8,5,[402,630.3,-.13,-.032],37],
+  ['问渠长廊全景',6,448,1.45,638,132,34,-24,[407.2,625.8,1.42,.014],226],
+  ['湖畔至北三门',6,369,1.5,650,194,40,-16,[360.85,750.7,-.303,.004],273]
  ];
  const regular=details.length;
  details.push(...portals.map(portalView));
@@ -175,8 +193,9 @@ async function start(){
   lists[groupOf(j)].append(b);return b
  });
  function selectView(i,j=-1){
+  tour?.leave();
   active=i;detail=j;
-  controls.minDistance=j>=propStart?.65:8;
+  controls.minDistance=j>=propStart?.65:j>=0?1.6:8;
   $('#labels').setAttribute('aria-pressed',String(j>=0?detailLabels:show));
   buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
   detailButtons.forEach((b,n)=>b.setAttribute('aria-current',String(n===j)));
@@ -228,6 +247,7 @@ async function start(){
  $('#closeIndex').onclick=()=>index.close();
  const marks=anchors.map(([txt,x,y,z,i])=>{const el=document.createElement('button');el.textContent=txt;el.onclick=()=>focusLandmark([txt,x,y,z,i]);$('#marks').append(el);return {el,p:v(x,y,z),i,txt}});
  function labels(){
+  if(tour?.active)return;
   const used=[];
   const dist=controls.getDistance();
   for(let {el,p,txt} of (!selected?marks:[...marks].sort((a,b)=>Number(b.txt===selected)-Number(a.txt===selected)))){
@@ -267,7 +287,7 @@ async function start(){
   if(onDeck){
    const {x:axis,start,end}=onDeck;
    cam.position.set(T.MathUtils.clamp(x,axis-1.28,axis+1.28),deckY+1.65,T.MathUtils.clamp(z,start-2.4,end+2.4))
-  }else if(inside(x,z,data.bound))cam.position.set(x,2.15+Math.max(bridgeHeight(x,z),landingHeight(x,z)),z)
+  }else if(inside(x,z,data.bound))cam.position.set(x,2.15+(belowRoad(x,z,cam.position.y)??Math.max(bridgeHeight(x,z),landingHeight(x,z))),z)
  }
  function walk(on,restore=true){
   onDeck=on&&details[detail]?.[0]==='东侧天桥内部'?longBridges[1]:null;
@@ -285,11 +305,19 @@ async function start(){
   yaw+=(+keys.has('ArrowRight')-keys.has('ArrowLeft'))*d*.12;
   const x=cam.position.x+a*Math.sin(yaw)+b*Math.cos(yaw),z=cam.position.z-a*Math.cos(yaw)+b*Math.sin(yaw);
   if(!(a||b||cam.rotation.y!==-yaw||cam.rotation.x!==pitch))return;
+  if(tour && !onDeck && tour.atDoor(x,z,cam.position.z)){
+   if(tour.atDoor(x,z,cam.position.z)==='C')tour.showC(x>1093?'gateEast':'gate');else tour.show('gate');
+   return
+  }
   placeWalker(x,z);
   cam.rotation.set(pitch,-yaw,0,'YXZ');moving()
  }
  window.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.code==='KeyQ'&&!e.repeat){$('#options').click();return}
+  if(tour?.active && e.code!=='KeyH'){tour.key(e);return}
+  if(tour && e.code==='KeyC'&&!e.repeat){tour.showC();return}
+  if(tour && e.code==='KeyB'&&!e.repeat){tour.show('1');return}
   keys.add(e.code);if(e.repeat)return;
   if(e.key==='Escape'){if(walking)walk(false);else if(detail>=0)go(active);return}
   if(e.code==='KeyV'&&!walking)nextDetail(1,0);
@@ -300,7 +328,7 @@ async function start(){
    openDetail(views[(views.indexOf(detail)+1)%views.length])
   }
   const i='1234567890-='.indexOf(e.key);if(i>=0&&!e.ctrlKey&&!e.metaKey&&!e.altKey)go(i);
-  if(e.code==='KeyH'){hide=!hide;document.querySelectorAll('#marks,header,#tools,.nav,.rail,#hint,#detailBar,#veil,footer').forEach(x=>x.classList.toggle('hidden',hide))}
+  if(e.code==='KeyH'){hide=!hide;document.querySelectorAll('#marks,header,#tools,.nav,.rail,#hint,#detailBar,#veil,footer,#hallMenu,#enterHall,#enterC').forEach(x=>x.classList.toggle('hidden',hide))}
  });
  window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();drag=null});
  canvas.addEventListener('pointerdown',e=>{anim=null;dirty=true;if(walking){drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}});
@@ -308,12 +336,17 @@ async function start(){
  canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
  canvas.addEventListener('wheel',()=>{anim=null;dirty=true},{passive:true});
  canvas.ondblclick=e=>{
-  if(walking)return;const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);
+  if(walking||tour?.active)return;const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);
   let pt=ray.ray.intersectPlane(new T.Plane(v(0,1,0),0),v(0,0,0));if(pt&&inside(pt.x,pt.z,data.bound))jump(pt,Math.max(35,controls.getDistance()*.48),controls.getPolarAngle(),controls.getAzimuthalAngle())
  };
  $('#plus').onclick=()=>{anim=null;controls.dollyIn(.74);dirty=true};$('#minus').onclick=()=>{anim=null;controls.dollyOut(.74);dirty=true};
  $('#north').onclick=()=>jump(controls.target.clone(),controls.getDistance(),controls.getPolarAngle(),0);
- $('#reset').onclick=()=>go(1);$('#walk').onclick=()=>walk(!walking);
+ $('#reset').onclick=()=>go(1);
+ $('#walk').onclick=()=>{
+  if(!walking&&tour&&(details[detail]?.[0]==='B 座门厅'||portals[detail-regular]?.name==='B 座'))tour.show('outside');
+  else if(!walking&&tour&&(details[detail]?.[0]==='C 座南立面'||portals[detail-regular]?.name==='C 座'))tour.showC('outside');
+  else walk(!walking)
+ };
  $('#labels').onclick=()=>{
   if(detail>=0)detailLabels=!detailLabels;else show=!show;
   $('#labels').setAttribute('aria-pressed',String(detail>=0?detailLabels:show));dirty=true
@@ -329,26 +362,81 @@ async function start(){
  $('#info').onclick=()=>{keys.clear();$('#guide').showModal()};$('#close').onclick=()=>$('#guide').close();
  // Keep navigation light. Once the camera stops, supersample fine rails and mullions.
  const gl=renderer.getContext(),viewportLimit=gl.getParameter(gl.MAX_VIEWPORT_DIMS);
- const edgeLimit=Math.min(5120,gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),...viewportLimit);
+ const edgeLimit=Math.min(7680,gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),gl.getParameter(gl.MAX_TEXTURE_SIZE),...viewportLimit);
+ const touch=matchMedia('(pointer:coarse)').matches;
+ const quality=$('#quality'),buttonsQ=[...document.querySelectorAll('#presets button')];
+ let level=touch?0:1,saving=false;
+ const options=touch?[[2,3400000,850000],[2.5,5000000,1300000],[3,7800000,1900000]]:
+  [[1.5,4608000,1152000],[2.5,5120*3200,2560*1600],[3.25,6144*3840,3072*1920]];
  let motionRatio,stillRatio,refineAt=0,resized=true;
  function moving(){refineAt=performance.now()+180;dirty=true}
  function resize(){
   const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight),dpr=devicePixelRatio||1;
-  const touch=matchMedia('(pointer:coarse)').matches;
+  const [scale,budget,reflection]=options[level];
   const ratio=(requested,pixels)=>Math.min(requested,Math.sqrt(pixels/(w*h)),edgeLimit/Math.max(w,h));
-  stillRatio=ratio(touch?Math.min(3,Math.max(2,dpr)):2,touch?3400000:3840*2400);
+  stillRatio=ratio(touch?Math.min(3,Math.max(scale,dpr)):Math.max(scale,Math.min(3,dpr)),budget);
   motionRatio=ratio(Math.min(1.65,dpr),touch?1800000:3400000);
   mask.width=Math.floor(w*stillRatio);mask.height=Math.floor(h*stillRatio);
   pen.setTransform(mask.width/w,0,0,mask.height/h,0,0);
   // Reflections have their own budget and stay allocated while orbiting.
-  const mirror=ratio(stillRatio*.65,touch?850000:1920*1200);
+  const mirror=ratio(stillRatio*.68,reflection);
   lake.getRenderTarget().setSize(Math.max(1,Math.round(w*mirror)),Math.max(1,Math.round(h*mirror)));
-  cam.aspect=w/h;cam.updateProjectionMatrix();resized=dirty=true
+  cam.aspect=w/h;cam.updateProjectionMatrix();resized=dirty=true;showResolution()
  }
+ function showResolution(){
+  const dims=(w,h)=>w+' × '+h
+  buttonsQ.forEach((b,i)=>b.setAttribute('aria-pressed',String(level===i)))
+  $('#resolution').textContent='静止画面　'+dims(Math.floor(innerWidth*stillRatio),Math.floor(innerHeight*stillRatio))+' 像素'
+  for(const k of [4,8])$('#save'+k+' small').textContent=dims(...dimensions(cam.aspect,k*960))
+ }
+ $('#options').onclick=()=>{
+  keys.clear();showResolution();$('#exportStatus').textContent='';quality.showModal()
+ }
+ $('#closeQuality').onclick=()=>quality.close()
+ buttonsQ.forEach((button,i)=>button.onclick=()=>{level=i;resize();moving()})
+ async function savePhoto(k){
+  if(saving)return
+  const status=$('#exportStatus')
+  saving=true;$('#save4').disabled=$('#save8').disabled=true
+  status.textContent='正在渲染 '+k+'K 画面…'
+  try{
+   const wait=()=>new Promise(r=>requestAnimationFrame(r))
+   await wait();await wait()
+   // Wait for a full stationary frame. A held navigation gesture must
+   // never leave the download pending indefinitely.
+   const until=performance.now()+6000
+   while((anim||dirty||refineAt)&&performance.now()<until)await wait()
+   const name=(tour?.active?(tour.isC?'C座内部-':'B座大厅-')+tour.label:detail>=0?details[detail][0]:selected||spots[active][0])+(warm?'黄昏':'')
+   const pending=capture({renderer,cam,scene,lake,refine,outline:!mask.hidden,drawBoundary,edge:k*960,touch})
+   resized=dirty=true
+   const blob=await pending,url=URL.createObjectURL(blob)
+   const link=document.createElement('a');link.href=url;link.download=name+'-'+k+'K.jpg'
+   link.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+   status.textContent='已生成 '+link.download
+  }catch(error){
+   console.error(error);status.textContent='导出失败，请降低输出分辨率后重试。'
+  }finally{
+   resized=dirty=true;saving=false;$('#save4').disabled=$('#save8').disabled=false
+  }
+ }
+ for(const k of [4,8])$('#save'+k).onclick=()=>savePhoto(k)
  controls.addEventListener('change',moving);
- window.addEventListener('resize',()=>{const oldAspect=cam.aspect;resize();if(!walking&&((oldAspect<1)!==(cam.aspect<1)||detail>=0&&Math.abs(oldAspect-cam.aspect)>.28)){if(detail>=0)openDetail(detail,false);else go(active,false)}});resize();go(1,false);caption();renderer.shadowMap.needsUpdate=true;
+ window.addEventListener('resize',()=>{const oldAspect=cam.aspect;resize();if(!walking&&!tour?.active&&((oldAspect<1)!==(cam.aspect<1)||detail>=0&&Math.abs(oldAspect-cam.aspect)>.28)){if(detail>=0)openDetail(detail,false);else go(active,false)}});resize();go(1,false);caption();renderer.shadowMap.needsUpdate=true;
+ if(hallEnabled){
+  tour=createHallTour({cam,canvas,keys,moving,
+   enter(){
+    if(walking)walk(false,false);
+    if(index.open)index.close();
+    anim=null;controls.enabled=false;keys.clear();canvas.setAttribute('aria-busy','true');
+    renderer.shadowMap.needsUpdate=true;
+   },
+   exit(){controls.enabled=true;keys.clear();renderer.shadowMap.needsUpdate=true},
+   campus(){openDetail(tour.isC?15:14,false)}
+  });
+ }
  // Local reference sheets can open the exact camera without a server.
  function followLink(){
+  if(tour&&tour.follow(location.hash))return;
   const entry=/^#(detail|spot|gate|prop)-(\d+)(-dusk)?$/.exec(location.hash);
   if(!entry)return;
   const mode=entry[1],j=Number(entry[2])-1;
@@ -361,7 +449,8 @@ async function start(){
  function frame(t){
   const wasJumping=!!anim;
   if(anim)step(t);
-  if(!walking){
+  if(tour?.active)tour.update(Math.min(.075,(t-prev)/1000));
+  else if(!walking){
    controls.target.y=T.MathUtils.clamp(controls.target.y,0,60);controls.target.x=T.MathUtils.clamp(controls.target.x,-200,2240);controls.target.z=T.MathUtils.clamp(controls.target.z,-200,2060);
    controls.update()
   }else move(t);
@@ -373,14 +462,19 @@ async function start(){
    if(resized||ratio!==renderer.getPixelRatio()){
     renderer.setDrawingBufferSize(Math.max(1,innerWidth),Math.max(1,innerHeight),ratio);resized=false
    }
-   const near=walking?.14:T.MathUtils.clamp(controls.getDistance()*.013,detail>=propStart?.042:.18,45);
+   const indoors=!!tour?.active;
+   const near=indoors ? .055 : walking ? .14 : T.MathUtils.clamp(controls.getDistance()*.013,detail>=propStart?.042:.18,45);
    // Fit an entrance in portrait without pulling the eye behind a neighbouring wall.
-   const fov=detail>=regular&&!walking?T.MathUtils.clamp(2*Math.atan(.46/cam.aspect)/deg,41,94):41;
+   const fov=tour?.active?tour.fov:detail>=regular&&!walking?T.MathUtils.clamp(2*Math.atan(.46/cam.aspect)/deg,41,94):41;
    if(Math.abs(cam.near-near)>.01||cam.fov!==fov){cam.near=near;cam.fov=fov;cam.updateProjectionMatrix()}
-   cam.updateMatrixWorld();sky.position.copy(cam.position);scene.fog.density=walking?.00046:Math.min(.00045,.189/Math.max(1,controls.getDistance()));
+   cam.updateMatrixWorld();sky.position.copy(cam.position);scene.fog.density=(walking||indoors) ? .00046 : Math.min(.00045,.189/Math.max(1,controls.getDistance()));
+   // No lake is in sight from the atrium. Avoid rendering a second, reflected
+   // copy of the entire campus for every step along the staircase.
+   if(tour)lake.visible=!indoors;
+   foliage(cam,level);
    if(updateProps(cam))renderer.shadowMap.needsUpdate=true;
    if(!anim)focusShadows();
-   const triangles=still&&refine?refine(scene):renderer.render(scene,cam);
+   const triangles=still&&level>0&&refine?refine(scene):renderer.render(scene,cam);
    boundary();labels();dirty=false;
    const quality=still?'still':'moving';
    if(canvas.dataset.quality!==quality)canvas.dataset.quality=quality;

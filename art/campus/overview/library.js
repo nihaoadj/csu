@@ -1,5 +1,6 @@
 import {bicycle} from './bicycle.js';
 import {T,layer,block,bar,quad,tri,rect,glass,sign,TAU,white,steel} from './core.js';
+import {doorReflection,fittings,reader,matting} from './entrance-detail.js';
 import {paving} from './land.js';
 
 // Geometry estimated from the two opposite views 02-04 and 02-01.
@@ -108,11 +109,28 @@ function entrance(){
  block(1346.18,4.18,1425,2.68,1.02,8.22,dark);
  sign('图书馆',1344.79,4.69,1425,5.4,.92,-Math.PI/2,'#cc705d');
  const doors=front(1346,1421.22,1346,1428.78);
- doors.face(0,7.56,1.4,4.22,0,'#c5d9dd',3,4);
+ const doorBox=(a,y,d,w,h,l,c)=>block(1346-d,y,1425+a,l,h,w,c);
+ doorReflection(doors.p,0,7.56,1.4,4.22,.006);
+ matting(doorBox,1.4,1.02,7.42);
+ reader(doorBox,3.99,1.4,1.085);
+ for(const s of [-1,1]){
+  doorBox(0,4.69+s*.433,1.177,8.14,.023,.032,'#bba17a');
+  const u=s*2.67;
+  doorBox(u,4.69,1.177,2.28,.019,.032,'#bba17a')
+ }
+ for(let j=-5;j<=5;j++){
+  const u=2.25*j;
+  doorBox(u,5.233,1.08,.066,.044,4.94,metal);
+  doorBox(u,5.177,2.81,1.1,.094,.216,steel);
+  doorBox(u,5.16,2.81,1.015,.02,.16,'#fff2d3')
+ }
  for(let i=0;i<=4;i++){
   const u=i*1.89;
   doors.trim(u-.05,u+.05,1.4,4.18,0,.16,metal);
-  if(i<4)pairedDoors(doors,u+.945,1.4)
+  if(i<4){
+   pairedDoors(doors,u+.945,1.4);
+   fittings(doorBox,u+.945-3.78,1.4,.006,1.89,2.52)
+  }
  }
  doors.trim(0,7.56,3.92,4.06,0,.2,sill);
  doors.trim(0,7.56,1.4,1.55,0,.2,steel);
@@ -128,10 +146,21 @@ function entrance(){
   const z=i<3?1429:1426,w=i<3?20:29.95;
   block(x,0,z,.66,h,w,'#b9b7b0');
   block(x-.288,h,z,.084,.018,w+.01,white);
+  for(let k=0;k<2;k++)block(x-.196+.052*k,h,z,.026,.006,w-.08,'#747c79');
   if(i<3)for(const s of [-1,1]){
    const side=1429+s*(10+.66*(i+.5));
    block(1344.82,.84,side,5.54,h-.84,.66,'#b9b7b0');
    block(1344.82,h,side+.28*s,5.54,.018,.084,white)
+  }
+ }
+ for(const z of [1419.55,1430.45,1438.45]){
+  for(const [x,y] of [[1343.19,1.4],[1342.09,1.4],[1340.01,.84],[1339.34,.84]]){
+   block(x,y,z,.08,.974,.08,steel);
+   block(x,y,z,.163,.064,.163,metal)
+  }
+  for(const h of [.54,.98]){
+   const pts=[[1343.2,1.4],[1342.09,1.4],[1340.01,.84],[1339.3,.84]];
+   for(let i=1;i<pts.length;i++)bar([pts[i-1][0],pts[i-1][1]+h,z],[pts[i][0],pts[i][1]+h,z],h>.6?.077:.043,steel)
   }
  }
  // Two differently glazed faces of the protruding stair tower.
@@ -300,7 +329,11 @@ function lectureHall(){
   f.face(mid-1.96,mid+1.96,11.98,12.05,2.51,reveal);
   f.face(mid-1.96,mid+1.96,12.9,12.97,2.51,reveal);
   if(i>=2&&i<6){
-   f.face(mid-1.26,mid+1.26,.24,2.76,0,'#d1e1db',3);
+   doorReflection(f.p,mid-1.26,2.52,.24,2.76,.008,(i-2)/3);
+   const box=(a,y,d,w,h,l,c)=>block(...f.p(mid+a,y,d),l,h,w,c)
+   fittings(box,0,.24,.008,2.52,2.52);
+   matting(box,.24,.89,2.49);
+   reader(box,1.31,.24,.263);
    f.face(mid-1.26,mid+1.26,2.76,4.67,0,'#b6cbd2',3);
    for(const u of [mid-1.32,mid+1.32])f.trim(u-.06,u+.06,.24,4.67,0,.23,sill);
    f.trim(mid-1.26,mid+1.26,2.76,2.95,0,.21,metal);

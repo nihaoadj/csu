@@ -3,10 +3,12 @@ import {crownGeometry,courtyardTrees} from './grove.js';
 import {leafMaterial} from './canopy.js';
 import {propFootprints,reserveProps} from './prop-layout.js';
 import {reserveEntries,forecourts} from './portals.js';
+import {avenueTrees} from './north-road.js';
+import {cuts,keepTree,replacedRoad} from './west-sites.js';
 import {streets,crossing} from './streets.js';
 import {courts} from './teaching-court.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
-const S=4096, side=2048,x0=0,z0=0,scale=S/side,ctx=surface(S),occ=surface(side);
+const S=typeof navigator!=='undefined'&&navigator.deviceMemory<=4?4096:8192, side=2048,x0=0,z0=0,scale=S/side,ctx=surface(S),occ=surface(side);
 ctx.scale(scale,scale);ctx.translate(-x0,-z0);occ.translate(-x0,-z0);
 function paint(c,ps,fill,w=0,closed=false){
  c.beginPath();for(const [x,z]of ps)c.lineTo(x,z);if(closed)c.closePath();
@@ -34,7 +36,7 @@ function laneMarkings(){
     if((id===382863584||id===382863577)&&mx>978&&mx<1228)continue;
     // The separate zebra crossing in front of the library covers both lanes.
     if(Math.abs(mx-1305)<5.3&&Math.abs(mz-1445.75)<9.2)continue;
-    if(crossing(mx,mz))continue;
+    if(crossing(mx,mz)||replacedRoad(id,mx,mz))continue;
     const corners=rect(mx,mz,b-a,.215,angle);
     if(corners.every(([u,v])=>inside(u,v,data.bound)))quad(...corners.map(([u,v])=>[u,.045,v]),'#e5e1cb')
    }
@@ -65,7 +67,7 @@ export function landscape(){
  paving([[225,1167],[434,1167],[424,1197],[225,1195]],'#b7b7a4');
  for(let x=236;x<=418;x+=18){
   paint(ctx,rect(x,1181,5,24),'#85a25d');
-  for(let z of [1174,1189])paint(ctx,rect(x+9,z,12,5.6),'#dedaca',.4,true);
+  if(x<416)for(let z of [1174,1189])paint(ctx,rect(x+9,z,12,5.6),'#dedaca',.22,true);
  }
  paving([[502,1020],[621,1018],[601,1186],[469,1182],[492,1102]],'#83a958');
  for(let x=510;x<595;x+=16)paint(ctx,rect(x,1102,8,152),'#8eb060');
@@ -183,6 +185,7 @@ export function greenery(){
   if(crowded(x,z,wide))return;
   if(x>1980&&z>1280&&z<1340||x>1262&&x<1304&&z>1545&&z<1599)return;
   trees.push([x,z,h,wide,ordered]);
+  if(!keepTree(x,z))return;
   for(let j=0;j<3;j++){
    ctx.beginPath();ctx.fillStyle=['#2539251f','#1732222a','#0f301a4a'][j];ctx.arc(x,z,wide*(1.42-.28*j),0,TAU);ctx.fill()
   }
@@ -223,17 +226,44 @@ export function greenery(){
  }
  layer('庭院树池与垂柳');
  courtyardTrees(trees);
+ // The tree rows sit on the planted dividers between parking bays in 05-02.
+ for(let x=236;x<=416;x+=18)for(const z of [1172,1181,1190]){
+  const h=4.4+1.14*Math.sin(x*.31+z*.52);
+  trees.push([x,z,h,h*.39,true]);
+  ctx.beginPath();ctx.fillStyle='#23362139';ctx.arc(x,z,h*.43,0,TAU);ctx.fill()
+ }
  layer('地面与道路');
  laneMarkings();
+ const originalCount=trees.length;
+ trees.push(...avenueTrees);
  const g=crownGeometry();
+ const checkHall=typeof __B_HALL__!=='undefined'&&__B_HALL__;
+
  const crown=new T.InstancedMesh(g,leafMaterial(),trees.length);
  const stem=new T.InstancedMesh(new T.CylinderGeometry(.16,.29,1,5),new T.MeshLambertMaterial({color:'#745d46'}),trees.length);
  const m=new T.Object3D();
  const palette=['#527f40','#759e46','#4d7847','#7ea144','#316849','#337457','#778d31','#809e36','#3d7345','#527e40','#a4b55b','#64924a','#4e8258','#82a744','#799939','#6d9542','#688b41','#4c7951','#c4ac49'];
+ let visible=0;
  trees.forEach(([x,z,h,w,order],i)=>{
-  m.position.set(x,h*.27,z);m.scale.set(1,h*.54,1);m.rotation.set(0,0,0);m.updateMatrix();stem.setMatrixAt(i,m.matrix);
-  m.position.y=h*.638;m.scale.set(w*1.046,h*(.392+.047*Math.sin(i*3.3)),w*(.784+rand()*.36));m.rotation.set(rand()*.28,rand()*TAU,rand()*.22);m.updateMatrix();crown.setMatrixAt(i,m.matrix);crown.setColorAt(i,new T.Color(order?pick(palette.slice(0,6)):pick(palette)))
+  // Preserve the random sequence, including the colour draw, outside the edits.
+  if(i<originalCount&&!keepTree(x,z)){for(let k=0;k<5;k++)rand();return}
+  const slot=visible++;
+  m.position.set(x,h*.27,z);m.scale.set(1,h*.54,1);m.rotation.set(0,0,0);m.updateMatrix();stem.setMatrixAt(slot,m.matrix);
+  m.position.y=h*.638;m.scale.set(w*1.046,h*(.392+.047*Math.sin(i*3.3)),w*(.784+rand()*.36));m.rotation.set(rand()*.28,rand()*TAU,rand()*.22);m.updateMatrix();if(checkHall&&x>1018&&x<1190&&z>1397&&z<1443){
+   const bounds=new T.Box3(),pt=new T.Vector3();
+   for(let j=0;j<g.attributes.position.count;j++)
+    bounds.expandByPoint(pt.fromBufferAttribute(g.attributes.position,j).applyMatrix4(m.matrix));
+   // Test foliage as well as trunks, independently of the building layer.
+   for(const [l,r,a,b] of [[1022.8,1072.16,1401.72,1415.22],[1113.44,1185.8,1401.72,1415.22],
+    [1022.8,1072.16,1425.05,1438.6],[1113.44,1182.4,1423.08,1436.65],[1072.16,1076.8,1411.9,1438.6],
+    [1076.8,1108.8,1411.9,1432],[1108.8,1113.44,1411.9,1436.65]]){
+    if(bounds.max.x>l&&bounds.min.x<r&&bounds.max.z>a&&bounds.min.z<b&&bounds.min.y<5.4&&bounds.max.y>3.05)
+     throw Error('Crown overlaps B interior '+[x,z]+JSON.stringify(bounds));
+   }
+  }
+  crown.setMatrixAt(slot,m.matrix);crown.setColorAt(slot,new T.Color(order?pick(palette.slice(0,6)):pick(palette)))
  });
+ crown.count=stem.count=visible;
  crown.castShadow=crown.receiveShadow=true;scene.add(crown,stem);
  // Soft edges under buildings, baked into the texture for both outputs.
  for(const [id,,lv,,p] of data.buildings){
@@ -241,7 +271,7 @@ export function greenery(){
   for(const width of [7,4,2])paint(ctx,p,'#3427130b',width,true)
  }
  const mat=new T.MeshStandardMaterial({map:map(ctx,false),roughness:1});
- // At street level one terrain texel covers half a metre. Draw the fine
+ // The main terrain raster covers 2048 m at 25 cm per texel. Draw the fine
  // pavement joints and lawn grain in world units, faded before aliasing.
  mat.onBeforeCompile=shader=>{
   shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
@@ -252,7 +282,7 @@ export function greenery(){
    vec2 pixel=fwidth(p);
    float closeUp=1.-smoothstep(.14,.6,max(pixel.x,pixel.y));
    if(closeUp>0.){
-    vec2 dx=vec2(1./4096.,0.);
+    vec2 dx=vec2(1./float(textureSize(map,0).x),0.);
     vec3 l=textureLod(map,vMapUv-dx,0.).rgb,r=textureLod(map,vMapUv+dx,0.).rgb;
     vec3 u=textureLod(map,vMapUv-dx.yx,0.).rgb,d=textureLod(map,vMapUv+dx.yx,0.).rgb;
     vec3 lo=min(min(l,r),min(u,d)),hi=max(max(l,r),max(u,d));
@@ -266,7 +296,7 @@ export function greenery(){
    float grassMix=sin(field.x*.065+sin(field.y*.085))*sin(field.y*.061+cos(p.x*.13));
    float mowing=sin(field.x*.66+.46*cos(field.y*.09));
    diffuseColor.rgb*=1.+grass*(.108*grassMix+.047*mowing)*(1.-smoothstep(1.,5.,max(pixel.x,pixel.y)));
-   vec2 uv=p/vec2(1.3,.87);
+   vec2 uv=p/vec2(.96,.64);
    vec2 span=max(fwidth(uv),vec2(.001));
    vec2 edge=abs(fract(uv+.5)-.5);
    vec2 joint=1.-smoothstep(vec2(0.),span+.009,edge);
@@ -280,18 +310,29 @@ export function greenery(){
    float grain=1.-smoothstep(.018,.055,max(pixel.x,pixel.y));
    vec2 cell=floor(uv);
    float shade=fract(52.982*fract(dot(cell,vec2(.06711,.00584))))-.5;
-   diffuseColor.rgb*=1.+grain*noise*(.124+.175*grass)+strength*stone*(.077*shade-.24*lines);
+   // Two separate length scales for road aggregate and grass, softened in the distance.
+   vec2 gravel=floor(field*vec2(118.,131.));
+   vec3 seed=fract(gravel.xyx*vec3(.1031,.1099,.0973));
+   seed+=dot(seed,seed.yzx+33.33);
+   float fine=(fract((seed.x+seed.y)*seed.z)-.5)*(1.-smoothstep(.003,.012,max(pixel.x,pixel.y)));
+   float turf=fract(52.982*fract(dot(floor(field*vec2(79.,19.)),vec2(.06711,.00584))))-.5;
+   float road=max(0.,1.-grass-stone);
+   diffuseColor.rgb*=1.+grain*(noise*(.115+.245*grass)+grass*turf*.26)+fine*(.19+.32*road+.22*grass)
+      +strength*stone*(.097*shade-.28*lines);
   `)
  };
  // The exported ground itself follows the campus polygon, including its narrow notches.
  const outline=data.bound.slice(0,-1);
  paint(ctx,outline,'#ede2bd',3,true);
- const top=new T.ShapeGeometry(new T.Shape(outline.map(([x,z])=>new T.Vector2(x,-z))));
+ const shape=new T.Shape(outline.map(([x,z])=>new T.Vector2(x,-z)));
+ const bottom=new T.ShapeGeometry(shape);
+ for(const path of cuts)shape.holes.push(new T.Path(path.map(([x,z])=>new T.Vector2(x,-z))));
+ const top=new T.ShapeGeometry(shape);
  const groundPos=top.attributes.position;
  for(let i=0;i<groundPos.count;i++)top.attributes.uv.setXY(i,groundPos.getX(i)/side,1+groundPos.getY(i)/side);
  const lawn=mesh(top,mat,0,0,0);lawn.rotation.x=-Math.PI/2;lawn.receiveShadow=true;
  walls(outline,2,-2,'#ebdabb');walls(outline,12,-14,'#51736c');walls(outline,3,-17,'#25495a');
- const bottom=top.clone();bottom.rotateX(-Math.PI/2);
+ bottom.rotateX(-Math.PI/2);
  mesh(bottom,new T.MeshLambertMaterial({color:'#25495a',side:T.BackSide}),0,-17,0);
- return trees.length
+ return visible
 }
